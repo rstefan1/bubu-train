@@ -423,7 +423,7 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
   text-align: center;
   transform: translate(-50%, -16px);
   opacity: 0;
-  transition: transform .35s cubic-bezier(.2, 1.3, .4, 1), opacity .3s;
+  transition: transform .35s cubic-bezier(.2, 1.3, .4, 1), opacity .3s, top .35s ease;
   pointer-events: none;
 }
 /* once read, a tap closes it */
@@ -494,7 +494,7 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
   box-shadow: var(--shadow-l);
   transform: translate(-50%, 0) scale(.7);
   opacity: 0;
-  transition: transform .4s cubic-bezier(.2, 1.4, .4, 1), opacity .3s;
+  transition: transform .4s cubic-bezier(.2, 1.4, .4, 1), opacity .3s, top .35s ease;
   pointer-events: none;
 }
 .mission-result.is-visible { transform: translate(-50%, 0) scale(1); opacity: 1; pointer-events: auto; cursor: pointer; }

@@ -66,12 +66,6 @@ export class MissionHud {
     /** True while a box that goes away by itself (an announcement, a result) is being read. */
     this.cardTimed = false;
     this.resultShown = false;
-    /**
-     * An announcement put aside while a result is shown: it comes back
-     * afterwards, for its whole time, so it is never lost.
-     * @type {{title: string, text: string, kicker: string, seconds: number} | null}
-     */
-    this.later = null;
     /** True while the briefing is open: the game does not advance. */
     this.paused = false;
     /** @type {{title: string, text: string, kicker: string} | null} instructions of the current mission */
@@ -85,6 +79,45 @@ export class MissionHud {
       if (what === 'stars') this.el.stars.textContent = String(state.totalStars);
     });
     this.watchHud();
+    this.watchStack();
+  }
+
+  /**
+   * Keeps the boxes that can be on screen together one below the other, so
+   * none covers another: the station's name, then the announcement card,
+   * then the result with the stars. A box alone stays in its own place.
+   * @private
+   */
+  watchStack() {
+    const banner = document.getElementById('stationBanner');
+    const boxes = [banner, this.el.card, this.el.result].filter(b => !!b);
+    const update = () => this.stack(/** @type {HTMLElement[]} */ (boxes));
+    const watch = new MutationObserver(update);
+    for (const b of boxes) watch.observe(/** @type {HTMLElement} */ (b), { attributes: true, attributeFilter: ['class', 'hidden'] });
+    if (typeof ResizeObserver === 'function') {
+      const sizes = new ResizeObserver(update);
+      for (const b of boxes) sizes.observe(/** @type {HTMLElement} */ (b));
+    }
+    window.addEventListener('resize', update);
+  }
+
+  /**
+   * @private
+   * @param {HTMLElement[]} boxes  from the top down
+   */
+  stack(boxes) {
+    let floor = 0;
+    for (const box of boxes) {
+      const shown = !box.hidden && box.classList.contains('is-visible');
+      // its own place first (offsetTop: where it stands, not where its fade-in has it now)
+      const own = box.style.top;
+      box.style.top = '';
+      const top = box.offsetTop;
+      const want = floor > top ? `${floor}px` : '';
+      box.style.top = own;
+      if (box.style.top !== want) box.style.top = want;
+      if (shown) floor = Math.max(floor, box.offsetTop + box.offsetHeight + 10);
+    }
   }
 
   /**
@@ -113,11 +146,6 @@ export class MissionHud {
   announce(title, text, kicker = 'Misiune', seconds = ANNOUNCE_SECONDS) {
     // as long as the text needs: a short one goes away soon, a long one stays
     const time = seconds > 0 ? Math.max(2.5, readingTime(`${title} ${text}`)) : 0;
-    if (this.resultShown) {
-      // the result is on screen, where the card goes: the card waits for it
-      this.later = { title, text, kicker, seconds: time };
-      return;
-    }
     const { card } = this.el;
     this.el.kicker.textContent = kicker;
     this.el.title.textContent = title;
@@ -133,7 +161,7 @@ export class MissionHud {
    * train waits for it before it leaves, the journey's end waits for it).
    */
   get reading() {
-    return this.resultShown || this.cardTimed || !!this.later;
+    return this.resultShown || this.cardTimed;
   }
 
   /**
@@ -252,15 +280,7 @@ export class MissionHud {
    * @param {string} text
    */
   showResult(stars, text) {
-    // an announcement still being read comes back after the result
-    const { card } = this.el;
-    if (this.cardTimed && !card.hidden) {
-      this.later = {
-        title: this.el.title.textContent ?? '', text: this.el.text.textContent ?? '',
-        kicker: this.el.kicker.textContent ?? '', seconds: readingTime(`${this.el.title.textContent} ${this.el.text.textContent}`),
-      };
-    }
-    this.hideAnnouncement();
+    // (an announcement still being read stays, above the result)
     const { result, resultStars, resultText } = this.el;
     resultStars.replaceChildren(...[1, 2, 3].map(i => {
       const s = document.createElement('span');
@@ -279,25 +299,16 @@ export class MissionHud {
 
   /** Takes every message off the screen at once (a chapter started again). */
   clearMessages() {
-    this.later = null;
     this.hideResult();
     this.hideAnnouncement();
   }
 
-  /** Hides the result (and shows the announcement that waited for it, if any). */
+  /** Hides the result. */
   hideResult() {
     if (!this.resultShown) return;
     clearTimeout(this.resultTimer);
     this.resultShown = false;
     hide(this.el.result);
-    const later = this.later;
-    if (!later) return;
-    // (it counts as being read until it is back on screen)
-    setTimeout(() => {
-      if (this.later !== later) return;
-      this.later = null;
-      this.announce(later.title, later.text, later.kicker, later.seconds);
-    }, 380);
   }
 }
 
