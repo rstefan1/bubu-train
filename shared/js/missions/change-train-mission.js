@@ -217,15 +217,21 @@ export class ChangeTrainMission extends SceneMission {
     if (this.step === 'board') this.drawBoard(c);
     else this.drawPlatforms(c);
     if (this.say.t < 3.5) {
+      // Bubu's message, bigger on phones (even more where there is room above the board),
+      // on two lines if need be
       const a = this.area;
       c.globalAlpha = this.fade * clamp(3.5 - this.say.t, 0, 1);
-      const w = Math.min(820, a.right - a.left);
-      fillRoundRect(c, stage.width / 2 - w / 2, a.top - 6, w, 50, 16, this.picked >= 0 || this.step !== 'board' ? 'rgba(46,157,87,0.95)' : 'rgba(198,40,40,0.95)');
+      const size = Math.round((stage.viewBottom > stage.height ? 27 : 21) * stage.ui);
+      const w = Math.min(1200, a.right - a.left);
+      c.font = `700 ${size}px "Baloo 2", system-ui, sans-serif`;
+      const lines = wrapText(c, this.say.text, w - 32);
+      const lineH = size * 1.25;
+      const h = lines.length * lineH + size * 0.9;
+      fillRoundRect(c, stage.width / 2 - w / 2, a.top - 6, w, h, 16, this.picked >= 0 || this.step !== 'board' ? 'rgba(46,157,87,0.95)' : 'rgba(198,40,40,0.95)');
       c.fillStyle = '#ffffff';
-      c.font = '700 21px "Baloo 2", system-ui, sans-serif';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillText(this.say.text, stage.width / 2, a.top + 19, w - 24);
+      lines.forEach((line, i) => c.fillText(line, stage.width / 2, a.top - 6 + h / 2 + (i - (lines.length - 1) / 2) * lineH));
     }
     this.particles.draw(c);
     c.restore();
@@ -380,4 +386,27 @@ function drawRegional(c, x, rail, len) {
     fillCircle(c, cx + w - 40, rail - 8, 11);
   }
   glow(c, x + len - 10, rail - 40, 40, 'rgba(255,240,180,0.7)', 'rgba(255,240,180,0)');
+}
+
+/**
+ * Splits a sentence into lines no wider than `width` (with the context's current font).
+ * @param {CanvasRenderingContext2D} c
+ * @param {string} text
+ * @param {number} width
+ * @returns {string[]}
+ */
+function wrapText(c, text, width) {
+  const lines = [];
+  let line = '';
+  for (const word of text.split(' ')) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && c.measureText(next).width > width) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = next;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
 }
