@@ -187,6 +187,17 @@ export class SnowySignalMission extends LineStopMission {
     }
   }
 
+  /**
+   * Close up on the signal the train waits before, until it turns green: its
+   * head, Bubu on the ladder beside it and the note above it.
+   */
+  closeUp() {
+    const p = /** @type {SnowySignal | null} */ (this.stoppedAt);
+    if (!p) return null;
+    const h = this.head(p);
+    return { x: h.x - 14, y: h.y + 16, size: 40 };
+  }
+
   /** @returns {[number, string]} */
   result() {
     const n = this.places.length;
