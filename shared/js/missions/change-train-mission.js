@@ -31,6 +31,8 @@ import { leave } from '../ui/panel.js';
 
 /** Seconds of Bubu's walk to the train. */
 const WALK = 1.6;
+/** How much the departures board may grow where there is room (a phone held upright). */
+const MAX_BOARD_GROW = 1.7;
 
 /**
  * @typedef {{time: string, to: string, via?: string, platform: number, ok?: boolean}} Departure
@@ -92,14 +94,20 @@ export class ChangeTrainMission extends SceneMission {
 
   // ------------------------------------------------------------ step 1: the board
 
-  /** Geometry of the departures board. */
+  /**
+   * Geometry of the departures board. Where there is room above and below
+   * it (a phone held upright) it grows taller, with bigger letters: `f`
+   * says how much.
+   */
   get board() {
     const a = this.area;
     const rows = this.config.departures.length;
     const w = Math.min(900, a.right - a.left);
-    const rowH = clamp((a.bottom - a.top - 110) / rows, 54, 90);
-    const h = 90 + rowH * rows;
-    return { x: (a.left + a.right) / 2 - w / 2, y: a.top + Math.max(0, (a.bottom - a.top - h) / 2), w, rowH, h };
+    const f = clamp((a.bottom - a.top) / (100 + 90 * rows), 1, MAX_BOARD_GROW);
+    const head = 80 * f;
+    const rowH = clamp((a.bottom - a.top - head - 30) / rows, 54, 90 * f);
+    const h = head + 10 * f + rowH * rows;
+    return { x: (a.left + a.right) / 2 - w / 2, y: a.top + Math.max(0, (a.bottom - a.top - h) / 2), w, rowH, h, head, f };
   }
 
   // ------------------------------------------------------------ step 2: the platforms
@@ -119,7 +127,7 @@ export class ChangeTrainMission extends SceneMission {
   pointerDown(p) {
     if (this.step === 'board') {
       const b = this.board;
-      const i = Math.floor((p.y - (b.y + 80)) / b.rowH);
+      const i = Math.floor((p.y - (b.y + b.head)) / b.rowH);
       if (p.x < b.x || p.x > b.x + b.w || i < 0 || i >= this.config.departures.length) return;
       const d = this.config.departures[i];
       if (d.ok) {
@@ -232,21 +240,26 @@ export class ChangeTrainMission extends SceneMission {
     const b = this.board;
     fillRoundRect(c, b.x - 8, b.y - 8, b.w + 16, b.h + 16, 18, '#9aa4b1');
     fillRoundRect(c, b.x, b.y, b.w, b.h, 12, '#121a2e');
+    const f = b.f;
+    const big = `800 ${Math.round(clamp(b.rowH * 0.42, 22, 32 * f))}px "Baloo 2", system-ui, sans-serif`;
     c.fillStyle = '#ffffff';
-    c.font = '800 30px "Baloo 2", system-ui, sans-serif';
+    c.font = `800 ${Math.round(30 * f)}px "Baloo 2", system-ui, sans-serif`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText('PLECĂRI', b.x + b.w / 2, b.y + 28);
-    const cols = { time: b.x + 28, to: b.x + b.w * 0.22, platform: b.x + b.w - 28 };
-    c.font = '700 17px "Baloo 2", system-ui, sans-serif';
+    c.fillText('PLECĂRI', b.x + b.w / 2, b.y + 28 * f);
+    // (the destinations start clear of the times, however big they are)
+    c.font = big;
+    const timeW = c.measureText('00:00').width;
+    const cols = { time: b.x + 28, to: Math.max(b.x + b.w * 0.22, b.x + 28 + timeW + 30), platform: b.x + b.w - 28 };
+    c.font = `700 ${Math.round(17 * f)}px "Baloo 2", system-ui, sans-serif`;
     c.fillStyle = '#9fb3d9';
     c.textAlign = 'left';
-    c.fillText('Ora', cols.time, b.y + 62);
-    c.fillText('Trenul merge spre', cols.to, b.y + 62);
+    c.fillText('Ora', cols.time, b.y + 62 * f);
+    c.fillText('Trenul merge spre', cols.to, b.y + 62 * f);
     c.textAlign = 'right';
-    c.fillText('Linia', cols.platform, b.y + 62);
+    c.fillText('Linia', cols.platform, b.y + 62 * f);
     this.config.departures.forEach((d, i) => {
-      const y = b.y + 80 + i * b.rowH;
+      const y = b.y + b.head + i * b.rowH;
       const shake = i === this.shakeRow ? Math.sin(this.shakeT * 50) * this.shakeT * 12 : 0;
       c.save();
       c.translate(shake, 0);
@@ -257,16 +270,16 @@ export class ChangeTrainMission extends SceneMission {
       c.fillStyle = 'rgba(255,255,255,0.06)';
       if (i % 2 === 0) c.fillRect(b.x + 10, y + 4, b.w - 20, b.rowH - 8);
       c.fillStyle = '#ffd23f';
-      c.font = `800 ${Math.round(clamp(b.rowH * 0.42, 22, 32))}px "Baloo 2", system-ui, sans-serif`;
+      c.font = big;
       c.textBaseline = 'middle';
       c.textAlign = 'left';
       c.fillText(d.time, cols.time, y + b.rowH / 2);
-      c.fillText(d.to, cols.to, y + b.rowH / 2 - (d.via ? 8 : 0), b.w * 0.6);
+      c.fillText(d.to, cols.to, y + b.rowH / 2 - (d.via ? 8 * f : 0), b.w * 0.6);
       if (d.via) {
-        c.font = `600 ${Math.round(clamp(b.rowH * 0.24, 13, 18))}px "Baloo 2", system-ui, sans-serif`;
+        c.font = `600 ${Math.round(clamp(b.rowH * 0.24, 13, 18 * f))}px "Baloo 2", system-ui, sans-serif`;
         c.fillStyle = '#e6c75a';
-        c.fillText(`prin ${d.via}`, cols.to, y + b.rowH / 2 + 15);
-        c.font = `800 ${Math.round(clamp(b.rowH * 0.42, 22, 32))}px "Baloo 2", system-ui, sans-serif`;
+        c.fillText(`prin ${d.via}`, cols.to, y + b.rowH / 2 + 15 * f);
+        c.font = big;
         c.fillStyle = '#ffd23f';
       }
       c.textAlign = 'right';
