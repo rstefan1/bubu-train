@@ -5,6 +5,9 @@
  *
  *   1. The children hop out of their windows, one after the other, and run
  *      to play in the snow by the snowmen; the camera moves in on them.
+ *      Each one plays in its own way, changing every few seconds: throwing
+ *      snowballs at a friend, running about, rolling a snowball that grows,
+ *      waving at the train, jumping for joy, looking around.
  *   2. "Toți în tren!": they run back and hop up to their windows, all but
  *      one, who runs to hide behind a snowman (its hat peeks out).
  *   3. The child counts the faces at the windows and chooses the number.
@@ -60,7 +63,11 @@ const KID = 24;
 const AT_WINDOW = KID * 2.2 - 10;
 /** Seconds between two children getting off (or on), and the seconds they play before the call. */
 const ONE_BY_ONE = 0.22;
-const PLAY = 2.2;
+const PLAY = 4;
+/** What the children do while they play (each one goes through them in its own order). */
+const GAMES = /** @type {const} */ (['throw', 'run', 'roll', 'wave', 'jump', 'look']);
+/** Seconds a child keeps at one game before the next. */
+const GAME_SECONDS = 3.6;
 /** The camera never moves in more than this on the players. */
 const MAX_CLOSE = 2.2;
 const EMOJI_FONT = '"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
@@ -366,15 +373,21 @@ export class HeadcountMission extends Mission {
       const w = kid.walker;
       const p = this.at(w.x, w.y);
       const play = kid.playing && (this.step === 'play' || this.step === 'call');
-      const hop = play ? Math.abs(Math.sin(this.time * 4 + kid.index * 1.7)) * 14 : w.lift;
-      const face = play ? (kid.index % 2 ? -1 : 1) : w.face;
       const cheer = kid === hider && this.step === 'found';
-      drawChild(c, p.x, p.y - KID * 2.2 - hop, KID, CHILD_LOOKS[this.config.children[kid.index].look], { full: true, wave: play ? hop / 14 : cheer ? 1 : 0, face });
-      if (play && kid.index % 2 === 0) {
-        // a snowball flying to the friend on the right
-        const u = (this.time * 0.8 + kid.index * 0.37) % 1;
+      const g = play ? playPose(kid.index, this.time) : { dx: 0, lift: w.lift, wave: cheer ? 1 : 0, face: w.face };
+      const x = p.x + g.dx;
+      if (g.roll) {
+        // the snowball being rolled, on the ground in front of the child
         c.fillStyle = '#ffffff';
-        fillCircle(c, p.x + u * 90, p.y - 52 - Math.sin(u * Math.PI) * 50, 8);
+        fillCircle(c, x + g.face * (KID + g.roll), p.y - g.roll, g.roll);
+        c.fillStyle = 'rgba(150,170,200,0.35)';
+        fillCircle(c, x + g.face * (KID + g.roll) + g.roll * 0.3, p.y - g.roll * 0.7, g.roll * 0.55);
+      }
+      drawChild(c, x, p.y - KID * 2.2 - g.lift, KID, CHILD_LOOKS[this.config.children[kid.index].look], { full: true, wave: g.wave, face: g.face });
+      if (g.ball) {
+        // a snowball flying to a friend
+        c.fillStyle = '#ffffff';
+        fillCircle(c, x + g.face * g.ball.u * 110, p.y - 56 - Math.sin(g.ball.u * Math.PI) * 50, 8);
       }
     }
     // the hidden child laughs: big words, like in a comic
@@ -439,4 +452,46 @@ function drawSnowman(c, x, groundY, tilt, size) {
   c.fillStyle = '#c62828';
   c.fillRect(-18, -202, 36, 6);
   c.restore();
+}
+
+/**
+ * How a child playing in the snow moves now: each child goes through the
+ * games in its own order and at its own moment, so they never all do the
+ * same thing at once.
+ * @param {number} index  the child
+ * @param {number} time   seconds
+ * @returns {{dx: number, lift: number, wave: number, face: number, ball?: {u: number}, roll?: number}}
+ *   dx: a step aside from its place; lift: off the ground; wave: the arm raised (0..1);
+ *   face: 1 right, −1 left; ball: a snowball thrown (u: how far it has flown, 0..1);
+ *   roll: the radius of the snowball it rolls
+ */
+function playPose(index, time) {
+  const t = time + index * 1.37;
+  const round = Math.floor(t / GAME_SECONDS);
+  const lt = t - round * GAME_SECONDS;
+  const game = GAMES[(round + index * 2) % GAMES.length];
+  const side = index % 2 ? -1 : 1;
+  switch (game) {
+    case 'throw': {
+      // the arm goes up, then the snowball flies to a friend
+      const k = (lt * 0.8) % 1;
+      return { dx: 0, lift: 0, wave: k < 0.5 ? k * 2 : 0, face: side, ...(k >= 0.5 ? { ball: { u: (k - 0.5) * 2 } } : {}) };
+    }
+    case 'run': {
+      const a = lt * 1.7;
+      return { dx: Math.sin(a) * 42 * side, lift: Math.abs(Math.sin(lt * 9)) * 6, wave: 0, face: Math.cos(a) * side >= 0 ? 1 : -1 };
+    }
+    case 'roll':
+      // pushing a snowball that grows as it rolls
+      return { dx: side * (lt * 10 - 18), lift: Math.abs(Math.sin(lt * 5)) * 2, wave: 0, face: side, roll: Math.min(20, 6 + lt * 4.5) };
+    case 'wave':
+      return { dx: 0, lift: 0, wave: 0.55 + 0.45 * Math.sin(lt * 9), face: -side };
+    case 'jump': {
+      const h = Math.abs(Math.sin(lt * 3.6));
+      return { dx: 0, lift: h * 26, wave: h, face: side };
+    }
+    default:
+      // looking around: one way, then the other
+      return { dx: 0, lift: 0, wave: 0, face: Math.sin(lt * 1.8 + index) >= 0 ? 1 : -1 };
+  }
 }
