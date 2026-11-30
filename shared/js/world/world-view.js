@@ -273,7 +273,9 @@ export class WorldView {
     if (this.panMax > 0 && dt > 0) {
       // a calm glide: never faster than the limit, and gathering or losing speed gently
       // (a glide that starts at full speed all at once looks like a jolt)
-      const want = clamp((pan - this.pan) / dt, -this.panMax, this.panMax);
+      // (and no faster near the target than it can stop from: it never overshoots)
+      const max = Math.min(this.panMax, Math.sqrt(2 * PAN_EASE * Math.abs(this.panTarget - this.pan)));
+      const want = clamp((pan - this.pan) / dt, -max, max);
       this.panSpeed += clamp(want - this.panSpeed, -PAN_EASE * dt, PAN_EASE * dt);
       this.pan += this.panSpeed * dt;
     } else {
