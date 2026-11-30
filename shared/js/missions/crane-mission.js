@@ -43,7 +43,7 @@ import { Mission, starsForMistakes } from './mission.js';
  * @property {CraneGood} spec
  * @property {import('../gfx/cargo.js').CargoSlot} slot   its place on the wagon
  * @property {boolean} heavy      it goes in the bottom row
- * @property {number} groundX     where it waits (stage x)
+ * @property {number} groundX     where it waits (train x: it stays by the wagon when the view pans)
  * @property {'ground' | 'lifted' | 'placed'} state
  */
 
@@ -78,7 +78,7 @@ export class CraneMission extends Mission {
     this.mistakes = 0;
     this.time = 0;
     this.idleSince = 0;
-    /** The crane: trolley x, hook y, and the moves still to make for the good it carries. */
+    /** The crane: trolley x (train x), hook y, and the moves still to make for the good it carries. */
     this.trolleyX = NaN;
     this.hookY = HOOK_REST;
     /** @type {Array<{x?: number, y?: number, then?: () => void}>} */
@@ -97,24 +97,41 @@ export class CraneMission extends Mission {
   }
 
   /**
-   * The camera moves in on the crane, the goods and the wagon (every frame:
-   * the wagon moves on screen if the window changes size).
+   * The view pans so the crane is all on screen (on a phone held upright the
+   * first wagon is near the left edge), and the camera moves in on the
+   * crane, the goods and the wagon (every frame: the window may change size).
    * @private
    */
   zoomOnCrane() {
-    const { left, right } = this.craneSpan();
-    const cam = this.ctx.world.cameraY;
-    this.ctx.world.zoomOn({ left: left - 60, right: right + 60, top: BEAM_Y - 110 - cam, bottom: GROUND_Y + 60 - cam });
+    const world = this.ctx.world;
+    const span = this.craneSpan();
+    world.showSpan({ left: span.left - 60, right: span.right + 60 });
+    // (where the crane will be once the view has slid)
+    const shift = world.panTarget - world.pan;
+    const left = this.toStageX(span.left) - shift;
+    const right = this.toStageX(span.right) - shift;
+    const cam = world.cameraY;
+    world.zoomOn({ left: left - 60, right: right + 60, top: BEAM_Y - 110 - cam, bottom: GROUND_Y + 60 - cam });
   }
 
   /**
-   * Where the legs of the crane stand (stage x): around the goods on the
+   * Where the legs of the crane stand (train x): around the goods on the
    * ground and their places on the wagon.
    * @private
    */
   craneSpan() {
-    const xs = this.goods.flatMap(g => [g.groundX, this.slotOnStage(g).x]);
+    const wagon = this.wagonCar().left;
+    const xs = this.goods.flatMap(g => [g.groundX, wagon + g.slot.x]);
     return { left: Math.min(...xs) - 70, right: Math.max(...xs) + 70 };
+  }
+
+  /**
+   * Stage x of a train x (as the train stands on screen now).
+   * @private
+   * @param {number} x
+   */
+  toStageX(x) {
+    return this.ctx.world.anchorX + x;
   }
 
   /**
@@ -131,18 +148,9 @@ export class CraneMission extends Mission {
       if (light.length) row.push(/** @type {Good} */ (light.shift()));
       if (heavy.length) row.push(/** @type {Good} */ (heavy.shift()));
     }
-    const wagon = this.wagonLeft();
-    const stage = this.ctx.stage;
-    // under the wagon and the one behind it, kept on screen
-    const right = Math.min(wagon + 230, stage.viewRight - 70);
-    const left = Math.max(stage.viewLeft + 70, right - GROUND_SPACING * (row.length - 1));
-    const step = row.length > 1 ? (right - left) / (row.length - 1) : 0;
-    row.forEach((g, i) => { g.groundX = left + i * step; });
-  }
-
-  /** @private Stage x of the rear end of the wagon being loaded. */
-  wagonLeft() {
-    return this.ctx.world.trainToStage({ x: this.wagonCar().left, y: 0 }).x;
+    // under the wagon and the one behind it (the view pans to show them)
+    const right = this.wagonCar().left + 230;
+    row.forEach((g, i) => { g.groundX = right - GROUND_SPACING * (row.length - 1 - i); });
   }
 
   /** @private The wagon being loaded (laid out by the train renderer). */
@@ -166,7 +174,7 @@ export class CraneMission extends Mission {
   pointerDown(p) {
     if (this.carried || this.doneAt >= 0) return;
     const g = this.goods.find(x => x.state === 'ground'
-      && Math.abs(p.x - x.groundX) < x.slot.w / 2 + 16 && p.y > GROUND_Y - x.slot.h - 30 && p.y < GROUND_Y + 40);
+      && Math.abs(p.x - this.toStageX(x.groundX)) < x.slot.w / 2 + 16 && p.y > GROUND_Y - x.slot.h - 30 && p.y < GROUND_Y + 40);
     if (!g) return;
     this.idleSince = this.time;
     if (!g.heavy && this.goods.some(x => x.heavy && x.state !== 'placed')) {
@@ -189,9 +197,9 @@ export class CraneMission extends Mission {
     const slot = this.slotOnStage(g);
     this.moves = [
       { x: g.groundX },
-      { y: GROUND_Y - g.slot.h, then: () => { g.state = 'lifted'; this.sound('thud', g.groundX); } },
+      { y: GROUND_Y - g.slot.h, then: () => { g.state = 'lifted'; this.sound('thud', this.toStageX(g.groundX)); } },
       { y: HOOK_REST },
-      { x: slot.x },
+      { x: this.wagonCar().left + g.slot.x },
       { y: slot.y - g.slot.h, then: () => this.place(g) },
       { y: HOOK_REST },
     ];
@@ -248,8 +256,9 @@ export class CraneMission extends Mission {
     // the goods on the ground, with their weights
     for (const g of this.goods) {
       if (g.state !== 'ground') continue;
-      drawCargoItem(c, g.spec.item, g.groundX, GROUND_Y, g.slot.w, g.slot.h);
-      drawWeightTag(c, g.groundX, GROUND_Y + 6, g.spec.kg, g.heavy);
+      const x = this.toStageX(g.groundX);
+      drawCargoItem(c, g.spec.item, x, GROUND_Y, g.slot.w, g.slot.h);
+      drawWeightTag(c, x, GROUND_Y + 6, g.spec.kg, g.heavy);
     }
     // the goods already on the wagon (until the wagon draws them itself)
     if (!this.ctx.state.flags.has(this.config.flag)) {
@@ -266,7 +275,7 @@ export class CraneMission extends Mission {
     const next = this.goods.find(g => g.state === 'ground' && (g.heavy || this.goods.every(x => !x.heavy || x.state === 'placed')));
     if (waiting && next) {
       const bob = Math.sin(this.time * 5) * 5;
-      drawTouchNote(c, this.ctx.stage, next.groundX, GROUND_Y - next.slot.h - 10 - cam + bob, `Încarcă ${next.spec.label.toLowerCase()}`);
+      drawTouchNote(c, this.ctx.stage, this.toStageX(next.groundX), GROUND_Y - next.slot.h - 10 - cam + bob, `Încarcă ${next.spec.label.toLowerCase()}`);
     }
     this.particles.draw(c);
   }
@@ -278,7 +287,9 @@ export class CraneMission extends Mission {
    * @param {CanvasRenderingContext2D} c
    */
   drawCrane(c) {
-    const { left, right } = this.craneSpan();
+    const span = this.craneSpan();
+    const left = this.toStageX(span.left);
+    const right = this.toStageX(span.right);
     const steel = '#f2b705';
     // the legs stand in front of the train
     for (const x of [left, right]) {
@@ -298,7 +309,7 @@ export class CraneMission extends Mission {
     }
     c.stroke();
     // the trolley, the cable and the hook
-    const tx = this.trolleyX;
+    const tx = this.toStageX(this.trolleyX);
     fillRoundRect(c, tx - 26, BEAM_Y - 4, 52, 22, 5, '#59606c');
     c.strokeStyle = '#2d323c';
     c.lineWidth = 3;
@@ -327,6 +338,7 @@ export class CraneMission extends Mission {
 
   dispose() {
     this.ctx.hud.hideCounter();
+    this.ctx.world.showSpan(null);
     this.ctx.world.zoomOn(null);
   }
 }
