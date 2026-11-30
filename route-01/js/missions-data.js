@@ -346,7 +346,7 @@ export const WINTER_MISSIONS = {
         text: 'Pe deal s-a deschis un târg fermecat, unde vând doar animalele pădurii! Bubu urcă până acolo cu sania.',
         climbText: 'Mișcă sania în sus și în jos și prinde bănuții 🪙. Cu ei vei cumpăra un brad!',
         fairText: 'Alege un brad pentru bunici. Pe vagon încape un brad de cel mult 1,80 m. Ai grijă să ai destui bănuți!',
-        trees: [{ height: 1.2, price: 5 }, { height: 1.6, price: 8 }, { height: 2.1, price: 6 }, { height: 2.6, price: 9 }],
+        trees: [{ height: 1.2, price: 4 }, { height: 1.6, price: 6 }, { height: 2.1, price: 8 }, { height: 2.6, price: 10 }],
         maxHeight: 1.8,
         flag: 'tree-bought',
         doneText: 'Bradul e pe vagon și merge cu noi până la Putna!',

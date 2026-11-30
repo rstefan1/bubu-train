@@ -10,30 +10,29 @@
  */
 
 import { TAU, clamp } from '../../core/math.js';
+import { drawAnimalIcon } from '../animals.js';
 import { fillCircle, fillRoundRect, glow } from '../shapes.js';
 
-const EMOJI_FONT = '"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
-
 /**
- * @typedef {{emoji: string}} Seller
+ * @typedef {{animal: import('../animals.js').AnimalKind, flip?: boolean}} Seller
  * @typedef {{name: string, seller: Seller, stripe: string, goods: string, steam?: boolean}} StallKind
  */
 
 /** The stalls, in the order they stand. @type {StallKind[]} */
 const STALLS = [
-  { name: 'Turtă dulce', seller: { emoji: '🐰' }, stripe: '#c62828', goods: 'hearts' },
-  { name: 'Jucării de lemn', seller: { emoji: '🦫' }, stripe: '#1565c0', goods: 'toys' },
-  { name: 'Ceai fierbinte', seller: { emoji: '🦊' }, stripe: '#2e7d32', goods: 'cups', steam: true },
-  { name: 'Castane coapte', seller: { emoji: '🐿️' }, stripe: '#6d4c41', goods: 'chestnuts', steam: true },
-  { name: 'Miere', seller: { emoji: '🐻' }, stripe: '#f9a825', goods: 'honey' },
-  { name: 'Ciorapi de lână', seller: { emoji: '🐑' }, stripe: '#6a1b9a', goods: 'socks' },
+  { name: 'Turtă dulce', seller: { animal: 'hare' }, stripe: '#c62828', goods: 'hearts' },
+  { name: 'Jucării de lemn', seller: { animal: 'beaver', flip: true }, stripe: '#1565c0', goods: 'toys' },
+  { name: 'Ceai fierbinte', seller: { animal: 'fox' }, stripe: '#2e7d32', goods: 'cups', steam: true },
+  { name: 'Castane coapte', seller: { animal: 'squirrel', flip: true }, stripe: '#6d4c41', goods: 'chestnuts', steam: true },
+  { name: 'Miere', seller: { animal: 'bear' }, stripe: '#f9a825', goods: 'honey' },
+  { name: 'Ciorapi de lână', seller: { animal: 'sheep', flip: true }, stripe: '#6a1b9a', goods: 'socks' },
 ];
 
 /** Visitors strolling in front of the stalls. */
 const VISITORS = [
-  { emoji: '🦌', speed: 34, offset: 0, dir: 1 },
-  { emoji: '🐇', speed: 28, offset: 0.45, dir: -1 },
-  { emoji: '🦔', speed: 22, offset: 0.7, dir: 1 },
+  { animal: /** @type {const} */ ('deer'), speed: 34, offset: 0, dir: 1 },
+  { animal: /** @type {const} */ ('hare'), speed: 28, offset: 0.45, dir: -1 },
+  { animal: /** @type {const} */ ('hedgehog'), speed: 22, offset: 0.7, dir: 1 },
 ];
 
 /**
@@ -57,16 +56,9 @@ export function drawFairStalls(c, v, time) {
     const pos = (((time * vis.speed) / span + vis.offset) % 1) * span;
     const x = vis.dir > 0 ? v.left - 120 + pos : v.right + 120 - pos;
     const step = Math.abs(Math.sin(time * 5 + vis.offset * 10)) * 4;
-    if (vis.emoji) {
-      c.save();
-      c.translate(x, v.ground - 6 - step);
-      if (vis.dir > 0) c.scale(-1, 1);   // emoji face left; walking right means flipping
-      c.font = `${Math.round(h * 0.34)}px ${EMOJI_FONT}`;
-      c.textAlign = 'center';
-      c.textBaseline = 'bottom';
-      c.fillText(vis.emoji, 0, 0);
-      c.restore();
-    }
+    // (the animals look left: walking right, they are turned round)
+    const size = h * 0.4;
+    drawAnimalIcon(c, vis.animal, x, v.ground - 6 - step - size / 2, size, time + vis.offset * 7, { flip: vis.dir > 0 });
   }
 }
 
@@ -171,10 +163,8 @@ function drawStall(c, x, g, w, h, kind, t) {
  */
 function drawSeller(c, x, counterTop, h, s, t) {
   const bob = Math.sin(t * 2.2) * 3;
-  c.font = `${Math.round(h * 0.36)}px ${EMOJI_FONT}`;
-  c.textAlign = 'center';
-  c.textBaseline = 'bottom';
-  c.fillText(s.emoji, x, counterTop + h * 0.08 + bob);
+  const size = h * 0.42;
+  drawAnimalIcon(c, s.animal, x, counterTop + h * 0.08 + bob - size / 2, size, t, { flip: s.flip });
 }
 
 /**

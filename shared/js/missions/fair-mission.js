@@ -7,10 +7,11 @@
  *      sleigh follows the mouse or the finger up and down, and catches the
  *      coins floating in the night;
  *   2. the enchanted fair — among stalls run by forest animals, four
- *      trees are for sale, each with its height and price.
- *      Bubu must choose one that fits on the train's flat wagon (at most
- *      1,80 m) and that she can pay for with the coins she caught. A wrong
- *      choice only gets a friendly explanation;
+ *      trees are for sale, each with its height and price (the taller, the
+ *      dearer). A note up in the sky says what fits on the train's flat
+ *      wagon (at most 1,80 m): Bubu must choose a tree that fits and that
+ *      she can pay for with the coins she caught. A wrong choice only gets
+ *      a friendly explanation;
  *   3. down to the train — the sleigh glides back with the tree, and from
  *      now on a flat wagon with the tree travels at the back of the train.
  *
@@ -27,7 +28,7 @@ import { drawFir, fillCircle, fillRoundRect, fillStar, glow } from '../gfx/shape
 import { drawFairStalls } from '../gfx/scenes/fair-stalls.js';
 import { drawWinterValley } from '../gfx/scenes/winter-valley.js';
 import { drawSleighTeam } from '../gfx/sleigh.js';
-import { zoomed } from '../gfx/ui-style.js';
+import { drawGlassBox, zoomed } from '../gfx/ui-style.js';
 import { SceneMission } from './scene-mission.js';
 
 /** Seconds of the ride up the hill and down again. */
@@ -347,8 +348,8 @@ export class FairMission extends SceneMission {
   }
 
   /**
-   * The fair: stalls with lights, and the trees for sale with their
-   * height and price, and a measuring stick showing what fits on the wagon.
+   * The fair: stalls with lights, the trees for sale with their height and
+   * price, and up in the sky a note saying what fits on the wagon.
    * @private
    * @param {CanvasRenderingContext2D} c
    * @param {{top: number, bottom: number, left: number, right: number, w: number}} L
@@ -380,32 +381,45 @@ export class FairMission extends SceneMission {
         c.fillText(`🪙 ${offer.price}`, t.x, ly + 39);
       });
     });
-    // the measuring stick: the largest tree that fits on the wagon
-    const unit = this.treeSpot(0).unit;
-    const sx = L.left + 50;
-    const top = ground - max * unit;
-    c.fillStyle = '#ffffff';
-    c.fillRect(sx - 5, top, 10, ground - top);
-    c.fillStyle = '#e53935';
-    for (let m = 0; m < max; m += 0.2) c.fillRect(sx - 5, ground - (m + 0.1) * unit, 10, 0.1 * unit);
-    c.strokeStyle = '#ffd23f';
-    c.lineWidth = 3;
-    c.setLineDash([10, 8]);
-    c.beginPath();
-    c.moveTo(sx, top);
-    c.lineTo(L.right - 40, top);
-    c.stroke();
-    c.setLineDash([]);
-    c.fillStyle = '#ffd23f';
-    c.font = `800 ${Math.round(18 * stage.ui)}px "Baloo 2", system-ui, sans-serif`;
-    c.textAlign = 'left';
-    c.fillText(`încape pe vagon: cel mult ${fmt(max)} m`, sx + 14, top - 14);
+    this.drawWagonNote(c, L, max);
     const chosen = this.chosen ? this.trees.indexOf(this.chosen) : -1;
     if (chosen >= 0) {
       c.fillStyle = '#ffd23f';
       const t = this.treeSpot(chosen);
       fillStar(c, t.x, t.y - t.h - 18, 18, 8);
     }
+  }
+
+  /**
+   * What fits on the wagon, written up in the sky over the mountains,
+   * between the messages at the top and the tallest tree.
+   * @private
+   * @param {CanvasRenderingContext2D} c
+   * @param {{top: number, left: number, w: number}} L
+   * @param {number} max  metres
+   */
+  drawWagonNote(c, L, max) {
+    const stage = this.ctx.stage;
+    const W = 440;
+    const H = 96;
+    const tallest = Math.min(...this.trees.map((_, i) => { const t = this.treeSpot(i); return t.y - t.h; }));
+    const from = L.top + 64;
+    const to = tallest - 24;
+    const k = clamp(Math.min((L.w - 30) / W, (to - from) / H), 0.6, stage.ui);
+    const cx = L.left + L.w / 2;
+    const y = Math.max(from, (from + to) / 2 - (H * k) / 2);
+    zoomed(c, k, cx, y, () => {
+      drawGlassBox(c, cx - W / 2, y, W, H);
+      drawFir(c, cx - W / 2 + 44, y + H - 14, 64, { snowy: true });
+      c.textAlign = 'left';
+      c.textBaseline = 'middle';
+      c.fillStyle = '#ffffff';
+      c.font = '700 24px "Baloo 2", system-ui, sans-serif';
+      c.fillText('Pe vagon încape un brad', cx - W / 2 + 92, y + 32);
+      c.fillStyle = '#ffd23f';
+      c.font = '800 28px "Baloo 2", system-ui, sans-serif';
+      c.fillText(`de cel mult ${fmt(max)} m`, cx - W / 2 + 92, y + 66);
+    });
   }
 
   dispose() {
