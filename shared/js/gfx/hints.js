@@ -8,6 +8,18 @@ import { clamp } from '../core/math.js';
 import { fillRoundRect } from './shapes.js';
 import { zoomed } from './ui-style.js';
 
+/** Height of the label (before it is enlarged), and the room between it and its tip. */
+const NOTE_H = 44;
+const NOTE_TIP = 14;
+
+/**
+ * How high a note above a point reaches, in the units drawn now: a mission
+ * checks with it whether the note fits under the HUD.
+ * @param {import('../core/stage.js').Stage} stage
+ * @param {number} [size=1]
+ */
+export const touchNoteHeight = (stage, size = 1) => (NOTE_H + NOTE_TIP) * stage.zoomedUi * size;
+
 /**
  * Draws the note with its tip on a point (the label is kept on screen, and
  * bigger on phones). It is drawn through the camera's zoom, like the
@@ -19,26 +31,48 @@ import { zoomed } from './ui-style.js';
  * @param {string} text   what to do there
  * @param {boolean} [below=false]  the label hangs under the point, its tip upwards
  *        (when the room above is taken, e.g. by a card at the top of the screen)
- * @param {{fill?: string, size?: number}} [o]  fill: its colour (white for words said by
- *        someone, not something to touch); size: how much bigger than a usual note
+ * @param {{fill?: string, size?: number, side?: boolean}} [o]  fill: its colour (white for words said by
+ *        someone, not something to touch); size: how much bigger than a usual note;
+ *        side: the label stands to the right of the point, its tip to the left (when
+ *        there is no room above or below, e.g. under the HUD on a low screen)
  */
 export function drawTouchNote(c, stage, x, y, text, below = false, o = {}) {
   const fill = o.fill ?? '#ffcf3f';
   c.font = '800 21px "Baloo 2", system-ui, sans-serif';
   const w = Math.max(150, c.measureText(text).width + 30);
-  const h = 44;
+  const h = NOTE_H;
   // the edges of the canvas in the units drawn now (through the camera's zoom, if any)
   const m = c.getTransform();
   const left = Math.max(stage.viewLeft, (0 - m.e) / m.a);
   const right = Math.min(stage.viewRight, (c.canvas.width - m.e) / m.a);
   // as big as on the usual UI, but never wider than the screen
   const k = Math.min(stage.zoomedUi * (o.size ?? 1), (right - left - 20) / w);
+  if (o.side) {
+    zoomed(c, k, x, y, () => {
+      c.font = '800 21px "Baloo 2", system-ui, sans-serif';
+      const bx = x + 14;
+      const by = y - h / 2;
+      fillRoundRect(c, bx, by, w, h, 14, fill);
+      c.fillStyle = fill;
+      c.beginPath();
+      c.moveTo(bx + 1, y - 10);
+      c.lineTo(bx + 1, y + 10);
+      c.lineTo(x, y);
+      c.closePath();
+      c.fill();
+      c.fillStyle = '#1b2440';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText(text, bx + w / 2, by + h / 2 + 1);
+    });
+    return;
+  }
   // the label is kept on screen once enlarged (it is enlarged around the tip)
   const shown = clamp(x - (w * k) / 2, left + 10, right - 10 - w * k);
   const bx = x + (shown - x) / k;
   zoomed(c, k, x, y, () => {
     c.font = '800 21px "Baloo 2", system-ui, sans-serif';
-    const by = below ? y + 14 : y - 14 - h;
+    const by = below ? y + NOTE_TIP : y - NOTE_TIP - h;
     const base = below ? by + 1 : by + h - 1;
     fillRoundRect(c, bx, by, w, h, 14, fill);
     c.fillStyle = fill;

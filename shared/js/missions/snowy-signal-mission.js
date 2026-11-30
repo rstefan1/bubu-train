@@ -20,7 +20,7 @@
  */
 
 import { clamp } from '../core/math.js';
-import { drawTouchNote } from '../gfx/hints.js';
+import { drawTouchNote, touchNoteHeight } from '../gfx/hints.js';
 import { Particles } from '../gfx/particles.js';
 import { fillCircle, fillRoundRect, glow } from '../gfx/shapes.js';
 import { TRACK_Y } from '../world/track.js';
@@ -258,7 +258,16 @@ export class SnowySignalMission extends LineStopMission {
     const p = this.covered;
     if (p && (p.snow > 0.85 || this.lastX === null)) {
       const h = this.head(p);
-      drawTouchNote(c, this.ctx.stage, h.x, h.y - HEAD_H / 2 - 28, 'Curăță zăpada de pe semnal! ⟷');
+      const text = 'Curăță zăpada de pe semnal! ⟷';
+      const tip = h.y - HEAD_H / 2 - 28;
+      // the HUD and the announcement card, in the units drawn now (through the camera's zoom)
+      const hud = this.ctx.hud;
+      const m = c.getTransform();
+      const free = ((Math.max(hud.hudBottom, hud.cardBottom) + 8) * this.ctx.stage.dpr - m.f) / m.d;
+      if (tip - touchNoteHeight(this.ctx.stage) >= free) drawTouchNote(c, this.ctx.stage, h.x, tip, text);
+      // no room above (a low screen, the camera close): beside the signal, on the right
+      // (Bubu climbs her ladder on its left)
+      else drawTouchNote(c, this.ctx.stage, h.x + HEAD_W / 2 + 26, h.y - HEAD_H / 4, text, false, { side: true });
     }
     this.particles.draw(c);
   }
