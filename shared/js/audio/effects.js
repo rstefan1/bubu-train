@@ -149,6 +149,47 @@ function strike(ctx, out, t, f, partials, level) {
 }
 
 /**
+ * A diesel engine's throb: a buzzing tone, bright enough for a phone's small
+ * speaker to play it, beating a few times a second.
+ * @param {BaseAudioContext} ctx
+ * @param {AudioNode} out
+ * @param {number} t
+ * @param {number} length  seconds
+ * @param {number} level
+ * @param {number} from    engine tone at the start (Hz)…
+ * @param {number} to      …and at the end
+ * @param {number} [swell] seconds to grow to full loudness (a short attack if not given)
+ */
+function dieselThrob(ctx, out, t, length, level, from, to, swell = 0.15) {
+  const osc = ctx.createOscillator();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(hz(from), t);
+  osc.frequency.linearRampToValueAtTime(hz(to), t + length);
+  const tone = ctx.createBiquadFilter();
+  tone.type = 'lowpass';
+  tone.frequency.value = playable(ctx, 900);
+  tone.Q.value = 2;
+  // the beat of the cylinders
+  const beat = ctx.createGain();
+  beat.gain.value = 0.65;
+  const lfo = ctx.createOscillator();
+  lfo.frequency.value = 9;
+  const depth = ctx.createGain();
+  depth.gain.value = 0.35;
+  lfo.connect(depth).connect(beat.gain);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(level, t + swell);
+  g.gain.setValueAtTime(level, t + Math.max(swell, length - 0.3));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + length + 0.5);
+  osc.connect(tone).connect(beat).connect(g).connect(out);
+  osc.start(t);
+  lfo.start(t);
+  osc.stop(t + length + 0.6);
+  lfo.stop(t + length + 0.6);
+}
+
+/**
  * A puff of filtered noise (the raw material of whooshes, crunches, wind…).
  * @param {BaseAudioContext} ctx
  * @param {AudioNode} out
@@ -161,10 +202,13 @@ function strike(ctx, out, t, f, partials, level) {
  * @param {number} [o.to]       …and at the end
  * @param {number} [o.q=1]
  * @param {number} [o.attack=0.005]
+ * @param {boolean} [o.loop=false]  repeat the second of noise, for a puff longer than it
+ *        (otherwise the noise ends with the buffer, at most a second in)
  */
-function noisePuff(ctx, out, { t, length, level, type, from, to = from, q = 1, attack = 0.005 }) {
+function noisePuff(ctx, out, { t, length, level, type, from, to = from, q = 1, attack = 0.005, loop = false }) {
   const src = ctx.createBufferSource();
   src.buffer = noiseOf(ctx);
+  src.loop = loop;
   const f = ctx.createBiquadFilter();
   f.type = type;
   f.Q.value = q;
@@ -430,30 +474,20 @@ const SOUNDS = {
   },
   /** The snow plough going by: a long rumble with snow thrown aside. */
   plough(ctx, out, t) {
-    // the blade pushing through the snow: a heavy rush and the snow thrown aside
-    noisePuff(ctx, out, { t, length: 2.2, level: 0.16, type: 'lowpass', from: 350, to: 550, q: 0.7, attack: 0.3 });
+    // the blade pushing through the snow: a heavy rush for the whole push…
+    noisePuff(ctx, out, { t, length: 2.4, level: 0.3, type: 'lowpass', from: 500, to: 900, q: 0.7, attack: 0.25, loop: true });
+    // …the engine working hard behind it…
+    dieselThrob(ctx, out, t, 2.4, 0.16, 92, 84);
+    // …and the snow thrown aside in heaps
     for (let i = 0; i < 9; i++) {
-      noisePuff(ctx, out, { t: t + 0.1 + i * 0.22 + Math.random() * 0.08, length: 0.14, level: 0.07, type: 'lowpass', from: 1800, to: 600 });
+      noisePuff(ctx, out, { t: t + 0.1 + i * 0.24 + Math.random() * 0.08, length: 0.18, level: 0.12, type: 'bandpass', from: 1600, to: 700, q: 0.8 });
     }
   },
-  /** The plough engine coming down the line: a diesel's low throb that grows. */
+  /** The plough engine coming down the line: a diesel's throb that grows. */
   ploughEngine(ctx, out, t) {
-    const length = 2.4;
-    const osc = ctx.createOscillator();
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(hz(48), t);
-    osc.frequency.linearRampToValueAtTime(hz(56), t + length);
-    const dark = ctx.createBiquadFilter();
-    dark.type = 'lowpass';
-    dark.frequency.value = 260;
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.12, t + length * 0.7);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + length + 0.6);
-    osc.connect(dark).connect(g).connect(out);
-    osc.start(t);
-    osc.stop(t + length + 0.7);
-    noisePuff(ctx, out, { t, length: length + 0.5, level: 0.05, type: 'lowpass', from: 400, attack: length * 0.6 });
+    const length = 2.6;
+    dieselThrob(ctx, out, t, length, 0.2, 70, 86, length * 0.75);
+    noisePuff(ctx, out, { t, length: length + 0.4, level: 0.08, type: 'lowpass', from: 600, to: 900, attack: length * 0.6, loop: true });
   },
   /** The big bell of a monastery's bell tower. */
   churchBell(ctx, out, t) {
