@@ -106,8 +106,8 @@ export class BridgeRepairMission extends LineStopMission {
     }
     if (!best) return;
     const x = x0 + best.x;
-    // Bubu steps onto the bridge, next to the plank, and works there
-    this.worker?.goTo(b.worldX + best.x - 34, DECK_FEET);
+    // Bubu steps onto the bridge, just left of the plank (never hiding it), and works there
+    this.worker?.goTo(b.worldX + best.x - 62, DECK_FEET);
     this.worker?.work(best.state === 'hole' ? 'push' : 'hammer');
     if (best.state === 'hole') {
       best.state = 'flying';
@@ -143,6 +143,15 @@ export class BridgeRepairMission extends LineStopMission {
         this.sound('hop');
       }
     }
+  }
+
+  /** The camera moves in on the next plank to lay or to nail (phones). */
+  closeUp() {
+    const b = this.stoppedAt ? this.bridge : null;
+    const k = b && (b.planks.find(q => q.state === 'loose' || q.state === 'flying') ?? b.planks.find(q => q.state === 'hole'));
+    if (!b || !k) return null;
+    // a little above the deck: the note over the plank and Bubu working on it are seen too
+    return { x: this.toScreen(b.worldX) + k.x, y: TRACK_Y - 40 - this.ctx.world.cameraY, size: PLANK };
   }
 
   /** The bridge, framed until it is behind the train, off the screen. */
@@ -248,13 +257,20 @@ export class BridgeRepairMission extends LineStopMission {
       c.fillStyle = 'rgba(0,0,0,0.18)';
       c.fillRect(px + dx, py + 9, PLANK - 4, 3);
       if (k.state === 'loose' || k.state === 'fixed') {
-        // the nails: sticking up until they are hammered in
-        c.fillStyle = '#5f6b7a';
+        // the nails: big shiny heads sticking up until they are hammered in
         for (let n = 0; n < NAILS; n++) {
           const nx = px + 7 + n * (PLANK - 18);
-          const up = n < k.nails ? 0 : 7;
-          c.fillRect(nx, py - up, 3, up + 2);
-          c.fillRect(nx - 2, py - up - 2, 7, 3);
+          const up = n < k.nails ? 0 : 12;
+          c.fillStyle = '#3d4654';
+          c.fillRect(nx - 1, py - up, 5, up + 3);
+          fillRoundRect(c, nx - 4, py - up - 4, 11, 5, 2, n < k.nails ? '#5f6b7a' : '#cfd8e3');
+        }
+        if (k.state === 'loose' && this.stoppedAt) {
+          // a pulsing ring: these nails are still to hammer
+          const pulse = 0.5 + 0.5 * Math.sin(this.time * 6);
+          c.strokeStyle = `rgba(255,214,90,${0.5 + 0.5 * pulse})`;
+          c.lineWidth = 4;
+          c.strokeRect(px - 5 - pulse * 2, py - 20 - pulse * 2, PLANK + 6 + pulse * 4, 38 + pulse * 4);
         }
       }
     }

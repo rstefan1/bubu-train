@@ -18,6 +18,7 @@
  * train waits for her before it goes on.
  */
 
+import { approach } from '../core/math.js';
 import { fillRoundRect } from '../gfx/shapes.js';
 import { TrainPace } from './pace.js';
 import { Mission } from './mission.js';
@@ -47,6 +48,10 @@ import { Mission } from './mission.js';
 const FOCUS_AHEAD = 1700;
 /** The front of the train always stays at least this far from the left edge of the screen. */
 const KEEP_LOCO = 420;
+/** The close-up makes the thing to touch at least this wide on screen (CSS pixels: a finger). */
+const FINGER = 46;
+/** The close-up never moves in more than this (the place must still be recognised). */
+const MAX_CLOSE_UP = 3.4;
 
 export class LineStopMission extends Mission {
   /**
@@ -70,6 +75,8 @@ export class LineStopMission extends Mission {
     this.worker = null;
     /** How far the view has panned forward so far (holdView: it never goes back). */
     this.framedPan = 0;
+    /** Where the close-up looks (it slides there smoothly); null while there is none. */
+    this.closeFocus = /** @type {{x: number, y: number} | null} */ (null);
   }
 
   /** @param {{duration?: number, window?: {from: number, to: number}}} hints */
@@ -172,9 +179,47 @@ export class LineStopMission extends Mission {
         this.pace.cruise();
       }
     }
+    this.frameCloseUp(dt);
     const done = this.places.length > 0 && this.places.every(x => x.done) && (!this.worker || this.worker.aboard);
     this.endT = done ? this.endT + dt : 0;
     if ((this.endT > 1.2 && this.canEnd) || this.phase === 'wrapping') this.finishMission();
+  }
+
+  /**
+   * What the camera shows close up while the train waits at a place: the
+   * point of the stage (camera lift included) of the next thing to touch
+   * and its size. On small screens (phones) the camera moves in until that
+   * thing is big enough for a finger; null: no close-up (the usual view).
+   * @protected
+   * @returns {{x: number, y: number, size: number} | null}
+   */
+  closeUp() {
+    return null;
+  }
+
+  /**
+   * Moves the camera in on {@link closeUp} (sliding along as the next thing
+   * to touch changes), or back out.
+   * @private
+   * @param {number} dt
+   */
+  frameCloseUp(dt) {
+    const w = this.ctx.world;
+    const s = this.ctx.stage;
+    const want = this.phase === 'running' ? this.closeUp() : null;
+    const k = want ? Math.min(MAX_CLOSE_UP, FINGER / (want.size * s.scale)) : 1;
+    if (!want || k < 1.15) {
+      if (this.closeFocus) w.zoomOn(null);
+      this.closeFocus = null;
+      return;
+    }
+    const f = this.closeFocus ?? { x: want.x, y: want.y };
+    f.x = approach(f.x, want.x, 3, dt);
+    f.y = approach(f.y, want.y, 3, dt);
+    this.closeFocus = f;
+    const hw = (s.viewRight - s.viewLeft) / k / 2;
+    const hh = (s.viewBottom - s.viewTop) / k / 2;
+    w.zoomOn({ left: f.x - hw, right: f.x + hw, top: f.y - hh, bottom: f.y + hh });
   }
 
   /**
@@ -254,6 +299,7 @@ export class LineStopMission extends Mission {
 
   dispose() {
     this.ctx.world.panTarget = 0;
+    if (this.closeFocus) this.ctx.world.zoomOn(null);
     if (this.worker && !this.worker.aboard) this.ctx.world.train.setBubuVisible(true);
     this.pace?.release();
     this.ctx.hud.hideCounter();
