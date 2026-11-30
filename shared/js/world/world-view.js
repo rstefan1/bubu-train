@@ -31,6 +31,9 @@ const LOW_SCREEN = window.matchMedia?.('(max-height: 520px) and (orientation: la
 /** The most {@link WorldView#frameBand} raises the camera. */
 const MAX_FRAME_LIFT = 320;
 
+/** How quickly a limited pan gathers or loses speed (stage units/s²; see WorldView#panMax). */
+const PAN_EASE = 320;
+
 export class WorldView {
   /**
    * @param {import('../core/stage.js').Stage} stage
@@ -54,6 +57,8 @@ export class WorldView {
     this.panTarget = 0;
     /** The fastest the view may pan (stage units/s), or 0 for no limit: a mission that wants a calm glide sets it. */
     this.panMax = 0;
+    /** How fast the view pans now (stage units/s): with a limit, it also starts and stops gently. */
+    this.panSpeed = 0;
     /**
      * The camera's zoom: how far it has moved in (0 = not at all, 1 = fully)
      * and what it shows close up (see {@link zoomOn}).
@@ -265,7 +270,16 @@ export class WorldView {
     const target = Math.max(this.minLift, this.features.cameraLift(j.distance, this.train.length));
     this.cameraY = approach(this.cameraY, target, 1.6, dt);
     const pan = approach(this.pan, this.panTarget, 1.6, dt);
-    this.pan = this.panMax > 0 ? this.pan + clamp(pan - this.pan, -this.panMax * dt, this.panMax * dt) : pan;
+    if (this.panMax > 0 && dt > 0) {
+      // a calm glide: never faster than the limit, and gathering or losing speed gently
+      // (a glide that starts at full speed all at once looks like a jolt)
+      const want = clamp((pan - this.pan) / dt, -this.panMax, this.panMax);
+      this.panSpeed += clamp(want - this.panSpeed, -PAN_EASE * dt, PAN_EASE * dt);
+      this.pan += this.panSpeed * dt;
+    } else {
+      this.panSpeed = dt > 0 ? (pan - this.pan) / dt : 0;
+      this.pan = pan;
+    }
     this.zoom = approach(this.zoom, this.zoomTarget, 2.2, dt);
     if (Math.abs(this.zoom - this.zoomTarget) < 0.002) this.zoom = this.zoomTarget;
     this.stage.zoom = this.zoomTransform.k;
