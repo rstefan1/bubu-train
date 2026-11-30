@@ -23,6 +23,11 @@ import { Mission } from './mission.js';
 import { TrainPace } from './pace.js';
 import { leave } from '../ui/panel.js';
 
+/** Distance from the start of the mission to the first group, and the most between two groups. */
+const FIRST_GROUP = 2200;
+const GROUP_SPACING = 2600;
+/** The last group stands this far before the end of the mission's stretch of line, so the train reaches it. */
+const LAST_BEFORE_END = 300;
 /** Seconds the whistle lasts on screen. */
 const WHISTLE_TIME = 1.4;
 /** A group hears the whistle when it is this close to the locomotive (stage units). */
@@ -64,12 +69,19 @@ export class WhistleMission extends Mission {
     };
   }
 
+  /** @param {{duration?: number, window?: {from: number, to: number}}} hints */
   start(hints) {
     super.start(hints);
     const j = this.ctx.journey;
-    const first = j.distance + 2200;
-    this.groups = Array.from({ length: this.config.groups }, (_, i) => ({
-      worldX: first + i * 2600,
+    const n = this.config.groups;
+    // every group stands where the train passes while the mission lasts (before its window
+    // closes): evenly spread, never further apart than GROUP_SPACING
+    const seg = j.segment;
+    const end = hints?.window ? seg.start + hints.window.to * seg.length - LAST_BEFORE_END : Infinity;
+    const first = Math.min(j.distance + FIRST_GROUP, end);
+    const spacing = n > 1 ? Math.min(GROUP_SPACING, (end - first) / (n - 1)) : 0;
+    this.groups = Array.from({ length: n }, (_, i) => ({
+      worldX: first + i * spacing,
       kids: 2 + (i % 2),
       state: 'waiting',
       t: 0,
