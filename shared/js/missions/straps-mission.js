@@ -29,8 +29,12 @@ const FIRST_AFTER = 1.5;
 const PAUSE = 2.5;
 /** A tap within this many seconds is quick enough for a star. */
 const QUICK = 4;
-/** Room around a good that still counts as touching it (stage units). */
+/** Room around a good that still counts as touching it (stage units)… */
 const TOUCH_MARGIN = 30;
+/** …and at least this much on screen (CSS pixels), for a finger. */
+const FINGER_MARGIN = 26;
+/** The camera never moves in on the wagon more than this. */
+const MAX_CLOSE = 2.6;
 
 export class StrapsMission extends Mission {
   /**
@@ -78,8 +82,9 @@ export class StrapsMission extends Mission {
   pointerDown(p) {
     const w = this.wobbler();
     if (!w) return;
-    const inside = Math.abs(p.x - w.x) < w.slot.w / 2 + TOUCH_MARGIN
-      && p.y > w.y - w.slot.h - TOUCH_MARGIN && p.y < w.y + TOUCH_MARGIN;
+    const m = Math.max(TOUCH_MARGIN, FINGER_MARGIN / (this.ctx.stage.scale * this.ctx.world.zoomTransform.k));
+    const inside = Math.abs(p.x - w.x) < w.slot.w / 2 + m
+      && p.y > w.y - w.slot.h - m && p.y < w.y + m;
     if (!inside) return;
     if (this.t <= QUICK) this.quick += 1;
     this.particles.burst(w.x, w.y - w.slot.h / 2, SPARKS, 16, 200);
@@ -90,11 +95,43 @@ export class StrapsMission extends Mission {
     this.t = -PAUSE;
   }
 
+  /**
+   * The camera shows the wagon with its load close up, as big as the screen
+   * allows (on a phone held upright the goods are too small otherwise), with
+   * room above it for the note; every frame, as the line climbs and turns.
+   * @private
+   */
+  frameWagon() {
+    const world = this.ctx.world;
+    const done = this.current >= this.config.shakes.length;
+    if (this.phase !== 'running' || (done && !this.wobbling)) {
+      world.showSpan(null);
+      world.zoomOn(null);
+      return;
+    }
+    const car = this.wagonCar();
+    const span = { left: car.left - 30, right: car.left + car.spec.length + 30 };
+    world.showSpan(span);
+    // (where the wagon will be once the view has slid)
+    const shift = world.panTarget - world.pan;
+    const a = world.trainToStage({ x: span.left, y: 0 });
+    const b = world.trainToStage({ x: span.right, y: 0 });
+    const stage = this.ctx.stage;
+    const viewW = stage.viewRight - stage.viewLeft;
+    const viewH = stage.viewBottom - stage.viewTop;
+    // the wagon fills the width, but never closer than MAX_CLOSE
+    const k = Math.min(MAX_CLOSE, viewW / (b.x - a.x));
+    const cx = (a.x + b.x) / 2 - shift;
+    const cy = a.y - 110;
+    world.zoomOn({ left: cx - viewW / k / 2, right: cx + viewW / k / 2, top: cy - viewH / k / 2, bottom: cy + viewH / k / 2 });
+  }
+
   /** @param {number} dt */
   update(dt) {
     this.time += dt;
     this.t += dt;
     this.particles.update(dt);
+    this.frameWagon();
     const done = this.current >= this.config.shakes.length;
     if (!this.wobbling && !done && this.t >= 0 && this.phase === 'running') {
       this.wobbling = true;
@@ -155,6 +192,8 @@ export class StrapsMission extends Mission {
   }
 
   dispose() {
+    this.ctx.world.showSpan(null);
+    this.ctx.world.zoomOn(null);
     this.ctx.hud.hideCounter();
   }
 }
