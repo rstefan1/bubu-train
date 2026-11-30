@@ -206,7 +206,8 @@ export class EyesMission extends SceneMission {
     if (h.found) {
       const k = Math.min(1, h.t / 0.3);
       glow(c, q.x, q.y, 70, 'rgba(255,240,180,0.45)', 'rgba(255,240,180,0)');
-      drawAnimalIcon(c, h.animal, q.x, q.y, 84 * k, this.time + h.phase);
+      // as big as each other as in the forest: the deer and the bear the biggest, the owl and the squirrel small
+      drawAnimalIcon(c, h.animal, q.x, q.y, 120 * k, this.time + h.phase, { lifelike: true });
       return;
     }
     const blink = Math.sin(this.time * 1.3 + h.phase) > 0.93;

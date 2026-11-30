@@ -12,7 +12,7 @@
  *             to be photographed (see TrainPace)
  */
 
-import { drawAnimalIcon } from '../gfx/animals.js';
+import { drawAnimalIcon, drawAnimalStanding } from '../gfx/animals.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { fillRoundRect, glow } from '../gfx/shapes.js';
 import { NEAR_GROUND_Y } from '../world/biomes/terrain.js';
@@ -136,7 +136,8 @@ export class PhotoMission extends Mission {
       if (s.state === 'waiting' && lifted) {
         glow(c, q.x, q.y, 70 * ui, `rgba(255,240,170,${0.25 + 0.15 * Math.sin(this.time * 4)})`, 'rgba(255,240,170,0)');
       }
-      drawAnimalIcon(c, s.animal, q.x, q.y, 96 * ui, this.time + s.phase);
+      // standing on the ground, as big as each other as in nature (the deer the biggest, the owl and the hare small)
+      drawAnimalStanding(c, s.animal, q.x, q.y + 34, 130 * ui, this.time + s.phase);
     }
     // the photo is taken from what is on screen right now
     if (this.pending) this.takePhoto(this.pending);

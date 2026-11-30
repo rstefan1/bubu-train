@@ -33,8 +33,45 @@ const BOXES = Object.freeze({
 });
 
 /**
+ * How big each animal is next to the others, when they are seen together
+ * (1 = the deer and the bear, the biggest): a little closer together than
+ * in nature, so that the small ones are still easy to see and to touch.
+ * @type {Readonly<Record<AnimalKind, number>>}
+ */
+export const LIFE_SIZE = Object.freeze({
+  deer: 1, bear: 1, boar: 0.85, sheep: 0.8, fox: 0.75, beaver: 0.65,
+  hare: 0.45, owl: 0.42, squirrel: 0.4, hedgehog: 0.34,
+});
+
+/**
  * An animal fitted in a square of side `size` centred on (x, y), the way
  * an emoji of that size would sit (used for the animals of the missions).
+ * With `lifelike`, only the biggest animals fill the square, and the others
+ * are as much smaller as {@link LIFE_SIZE} says (a hare is then smaller
+ * than a fox, and a fox smaller than a deer).
+ * @param {CanvasRenderingContext2D} c
+ * @param {AnimalKind} kind
+ * @param {number} x
+ * @param {number} y
+ * @param {number} size
+ * @param {number} t
+ * @param {{flip?: boolean, running?: boolean, lifelike?: boolean}} [options]  flip: it looks right
+ */
+export function drawAnimalIcon(c, kind, x, y, size, t, options = {}) {
+  const [l, top, r, bottom] = BOXES[kind] ?? BOXES.fox;
+  const k = (size * (options.lifelike ? LIFE_SIZE[kind] ?? 1 : 1)) / Math.max(r - l, bottom - top);
+  c.save();
+  c.translate(x, y);
+  if (options.flip) c.scale(-1, 1);
+  c.translate(-((l + r) / 2) * k, -((top + bottom) / 2) * k);
+  drawAnimal(c, kind, 0, 0, 100 * k, t, options.running);
+  c.restore();
+}
+
+/**
+ * An animal standing with its feet at (x, y), centred on x, as big next to
+ * the others as {@link LIFE_SIZE} says: `size` is the side of the square
+ * the biggest animals (the deer, the bear) fill.
  * @param {CanvasRenderingContext2D} c
  * @param {AnimalKind} kind
  * @param {number} x
@@ -43,15 +80,9 @@ const BOXES = Object.freeze({
  * @param {number} t
  * @param {{flip?: boolean, running?: boolean}} [options]  flip: it looks right
  */
-export function drawAnimalIcon(c, kind, x, y, size, t, options = {}) {
+export function drawAnimalStanding(c, kind, x, y, size, t, options = {}) {
   const [l, top, r, bottom] = BOXES[kind] ?? BOXES.fox;
-  const k = size / Math.max(r - l, bottom - top);
-  c.save();
-  c.translate(x, y);
-  if (options.flip) c.scale(-1, 1);
-  c.translate(-((l + r) / 2) * k, -((top + bottom) / 2) * k);
-  drawAnimal(c, kind, 0, 0, 100 * k, t, options.running);
-  c.restore();
+  drawAnimalIcon(c, kind, x, y - ((bottom - top) / 2) * ((size * (LIFE_SIZE[kind] ?? 1)) / Math.max(r - l, bottom - top)), size, t, { ...options, lifelike: true });
 }
 
 /**
