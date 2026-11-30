@@ -286,14 +286,19 @@ function drawValley(c, v, f, kind) {
 
   // 3. the near slopes and the valley floor
   const slope = kind === 'viaduct' ? VIADUCT_SLOPE : undefined;
+  //    (from a little outside the valley: it is the colour of the ground there, and
+  //    it hides the edge of the valley's far side, which falls between pixels and
+  //    would otherwise show as a thin dark line down the snow)
   c.fillStyle = ground;
   c.beginPath();
-  c.moveTo(x0 - 1, v.bottom);
+  c.moveTo(x0 - 2, v.bottom);
+  c.lineTo(x0 - 2, valleyGround(0, depth, slope));
   for (let i = 0; i <= 40; i++) {
     const u = i / 40;
     c.lineTo(x0 + u * w, valleyGround(u, depth, slope));
   }
-  c.lineTo(x1 + 1, v.bottom);
+  c.lineTo(x1 + 2, valleyGround(1, depth, slope));
+  c.lineTo(x1 + 2, v.bottom);
   c.closePath();
   c.fill();
 
