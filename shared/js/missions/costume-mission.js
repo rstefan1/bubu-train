@@ -20,6 +20,9 @@ import { drawBubu } from '../train/bubu.js';
 import { el } from '../ui/dom.js';
 import { SceneMission } from './scene-mission.js';
 
+/** Phones held sideways: the hats beside Bubu, not under her. */
+const SIDEWAYS = window.matchMedia?.('(max-height: 520px) and (orientation: landscape)');
+
 
 /**
  * @typedef {import('./mission.js').MissionConfig & {doneText: string, fact: string}} CostumeConfig
@@ -41,6 +44,8 @@ export class CostumeMission extends SceneMission {
     this.particles = new Particles();
     /** @type {HTMLButtonElement | null} */
     this.ready = null;
+    /** @type {number | undefined} top of the "Gata!" button on a phone held sideways (stage units) */
+    this.readyTop = undefined;
   }
 
   start() {
@@ -108,6 +113,16 @@ export class CostumeMission extends SceneMission {
     const top = stage.toStage(0, Math.max(hud.hudBottom, hud.cardBottom)).y + 20;
     const card = this.ctx.panel.hidden ? null : this.ctx.panel.firstElementChild;
     const panel = card ? card.getBoundingClientRect() : null;
+    // phones held sideways: the hats stand left and right of Bubu, who gets
+    // the whole height down to the "Gata!" button, so every hat is seen big
+    const ready = this.ready?.getBoundingClientRect();
+    if (SIDEWAYS?.matches) {
+      // (after "Gata!" the button is gone: Bubu stays where she was)
+      if (card && ready?.height) this.readyTop = stage.toStage(0, ready.top).y;
+      const bottom = (this.readyTop ?? stage.viewBottom - 90) - 20;
+      const size = Math.max(130, Math.min(460, (bottom - top) * 0.62));
+      return { x: stage.width / 2, y: bottom - size * 0.55, size };
+    }
     const bottom = panel ? stage.toStage(0, panel.top).y - 20 : stage.viewBottom - 40;
     const size = Math.max(130, Math.min(300, (bottom - top) * 0.6));
     return { x: stage.width / 2, y: bottom - size * 0.55, size };
