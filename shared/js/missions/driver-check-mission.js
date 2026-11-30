@@ -262,13 +262,25 @@ export class DriverCheckMission extends Mission {
     const check = this.config.checks[this.current];
     const rect = check && this.partsOnStage()[check.part]?.[0];
     const needK = rect ? Math.min(MAX_CLOSE, PART_PX / (Math.max(rect[2], rect[3]) * stage.scale)) : 0;
-    if (!rect || needK <= allK * 1.1) {
+    // on a phone (held either way) the camera always moves in on the part to find, so the
+    // checklist never hides it: the part stands in the middle of the free part of the screen
+    const phone = stage.ui > 1;
+    if (!rect || (!phone && needK <= allK * 1.1)) {
       this.closeFocus = null;
       w.zoomOn(all);
       return;
     }
-    // (the part a little below the middle: the facts are told at the top)
-    const want = { x: rect[0] + rect[2] / 2, y: rect[1] + rect[3] / 2 - viewH / needK * 0.08, k: needK };
+    const k = phone ? Math.min(MAX_CLOSE, Math.max(needK, allK * 1.6)) : needK;
+    const free = this.freeArea();
+    const px = rect[0] + rect[2] / 2;
+    const py = rect[1] + rect[3] / 2;
+    // the middle of the free area, seen from the middle of the screen, through the zoom
+    const midX = (stage.viewLeft + stage.viewRight) / 2;
+    const midY = (stage.viewTop + stage.viewBottom) / 2;
+    const want = phone
+      ? { x: px - ((free.left + free.right) / 2 - midX) / k, y: py - ((free.top + free.bottom) / 2 - midY) / k, k }
+      // (the part a little below the middle: the facts are told at the top)
+      : { x: px, y: py - viewH / k * 0.08, k };
     const f = this.closeFocus ?? { ...want, k: allK };
     f.x = approach(f.x, want.x, 3, dt);
     f.y = approach(f.y, want.y, 3, dt);
@@ -277,6 +289,22 @@ export class DriverCheckMission extends Mission {
     const hw = viewW / f.k / 2;
     const hh = viewH / f.k / 2;
     w.zoomOn({ left: f.x - hw, right: f.x + hw, top: f.y - hh, bottom: f.y + hh });
+  }
+
+  /**
+   * The part of the screen not covered by the HUD or the checklist (on the
+   * left, at the bottom), in stage units. (The facts told for a moment at the
+   * top are left out: the camera would jump each time one comes and goes.)
+   * @private
+   */
+  freeArea() {
+    const stage = this.ctx.stage;
+    const top = stage.toStage(0, this.ctx.hud.hudBottom).y;
+    let left = stage.viewLeft;
+    const r = this.chip?.getBoundingClientRect();
+    // the checklist takes a column on the left when it reaches above the middle of the free height
+    if (r && r.width && stage.toStage(0, r.top).y < (top + stage.viewBottom) / 2) left = Math.max(left, stage.toStage(r.right, 0).x);
+    return { left, right: stage.viewRight, top, bottom: stage.viewBottom };
   }
 
   /** @private Bubu walks to the part to find now and waits next to it. */
