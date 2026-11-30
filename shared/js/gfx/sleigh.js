@@ -144,7 +144,7 @@ export function drawReindeer(c, x, y, s, phase, redNose) {
  * @param {number} y
  * @param {number} k
  * @param {number} phase
- * @param {(c: CanvasRenderingContext2D, x: number, y: number) => void} [cargo]  something carried in the sleigh (e.g. a tree)
+ * @param {(c: CanvasRenderingContext2D, x: number, y: number, k: number) => void} [cargo]  something carried in the sleigh (e.g. a tree), drawn at the same scale k
  */
 export function drawSleighTeam(c, x, y, k, phase, cargo) {
   c.strokeStyle = '#7a5a43';
@@ -155,7 +155,7 @@ export function drawSleighTeam(c, x, y, k, phase, cargo) {
   c.stroke();
   drawReindeer(c, x + 155 * k, y - 25 * k, 70 * k, phase, true);
   drawReindeer(c, x + 78 * k, y - 20 * k, 70 * k, phase + 0.4, false);
-  if (cargo) cargo(c, x - 25 * k, y - 28 * k);
+  if (cargo) cargo(c, x - 25 * k, y - 28 * k, k);
   drawBubu(c, x + 5 * k, y - 48 * k, 62 * k, Math.sin(phase * 3) * 0.06);
   drawSleigh(c, x, y + 15 * k, 100 * k);
 }

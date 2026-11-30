@@ -340,11 +340,17 @@ export class FairMission extends SceneMission {
       });
     }
     const sx = L.left + L.w * 0.22;
-    const y = this.act === 'down' ? (L.top + L.bottom) / 2 + Math.sin(this.time * 2) * 20 : this.sleighY;
+    const k = 1.15 * ui;
+    // the tree bought, tall in the sleigh (more than twice Bubu's height), and taller the taller it is
+    const treeH = 90 * (this.chosen?.height ?? 1.6);
+    // going down: low enough for the top of the tree to stay below the messages
+    const y = this.act === 'down'
+      ? Math.max((L.top + L.bottom) / 2, L.top + 30 + (18 + treeH) * k) + Math.sin(this.time * 2) * 20
+      : this.sleighY;
     const cargo = this.act === 'down'
-      ? (/** @type {CanvasRenderingContext2D} */ cc, /** @type {number} */ x, /** @type {number} */ yy) => drawFir(cc, x, yy + 10, 110, { snowy: true })
+      ? (/** @type {CanvasRenderingContext2D} */ cc, /** @type {number} */ x, /** @type {number} */ yy, /** @type {number} */ k) => drawFir(cc, x, yy + 10 * k, treeH * k, { snowy: true })
       : undefined;
-    drawSleighTeam(c, sx, y, 1.15 * ui, this.time, cargo);
+    drawSleighTeam(c, sx, y, k, this.time, cargo);
   }
 
   /**
