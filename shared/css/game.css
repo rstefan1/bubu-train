@@ -840,6 +840,25 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
   .puzzle { margin: 0; }
   .puzzle-grid { width: min(440px, calc(100dvh - var(--hud-bottom, 70px) - 110px)); }
   .puzzle.is-solved .puzzle-grid { width: min(320px, calc(100dvh - var(--hud-bottom, 70px) - 190px)); }
+  /* the picture as tall as the whole panel; the title, the model and the
+     words beside it */
+  .puzzle-panel {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    column-gap: 20px;
+    align-items: center;
+  }
+  .puzzle-panel > .puzzle { display: contents; }
+  .puzzle-panel .puzzle-grid,
+  .puzzle-panel .puzzle.is-solved .puzzle-grid {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    width: min(560px, calc(100dvh - var(--hud-bottom, 70px) - 44px));
+  }
+  .puzzle-panel > :not(.puzzle) { grid-column: 2; }
+  .puzzle-panel .puzzle-hint { grid-column: 2; grid-row: 2; }
+  .puzzle-panel .puzzle-preview { width: clamp(110px, 32dvh, 170px); }
 }
 
 /* ---------- Panel at the bottom (the scene above stays visible) ---------- */

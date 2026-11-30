@@ -92,7 +92,7 @@ export class RotatePuzzleMission extends Mission {
     this.footer = el('div', { class: 'puzzle-footer' }, [
       el('p', { class: 'panel-text' }, ['Atinge o piesă ca să o rotești.']),
     ]);
-    this.setPanel(el('div', { class: 'panel panel--wide' }, [
+    this.setPanel(el('div', { class: 'panel panel--wide puzzle-panel' }, [
       el('p', { class: 'panel-kicker' }, ['Misiune']),
       el('h2', { class: 'panel-title' }, [this.config.title]),
       el('div', { class: 'puzzle' }, [
