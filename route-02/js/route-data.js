@@ -69,17 +69,19 @@ export const FREIGHT_ROUTE = {
     },
     // Vatra Dornei → Ilva Mică: the forests and viaducts of the Christmas night, now by day
     // (the train slows down on every viaduct, while the child counts its arches; none is
-    // longer than 800, so each fits whole on the screen, even on a phone held upright), then
-    // a tunnel longer than the train, far enough from the viaducts that the view is
-    // no longer lifted over a valley, and left by the whole train before Ilva Mică
+    // longer than 800, so each fits whole on the screen, even on a phone held upright; they
+    // are far apart, so between them the train and the view glide calmly on to the next
+    // one, without hurrying), then a tunnel longer than the train, far enough from the
+    // viaducts that the view is no longer lifted over a valley, and left by the whole
+    // train before Ilva Mică
     {
-      duration: 24,
-      biomes: [[0, 'city'], [0.06, 'forest']],
+      duration: 36,
+      biomes: [[0, 'city'], [0.05, 'forest']],
       features: [
-        { type: 'viaduct', at: 0.11, length: 720, depth: 420 },
-        { type: 'viaduct', at: 0.28, length: 780, depth: 480 },
-        { type: 'viaduct', at: 0.46, length: 600, depth: 380 },
-        { type: 'tunnel', at: 0.7, length: 1560 },
+        { type: 'viaduct', at: 0.08, length: 720, depth: 420 },
+        { type: 'viaduct', at: 0.3, length: 780, depth: 480 },
+        { type: 'viaduct', at: 0.52, length: 600, depth: 380 },
+        { type: 'tunnel', at: 0.78, length: 1560 },
       ],
       snowfall: [[0, 0]],
       cover: [[0, 1]],
