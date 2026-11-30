@@ -332,9 +332,9 @@ const SOUNDS = {
   },
   /**
    * A firework bursts high in the sky: a sharp crack, a bright bang and a
-   * boom under it, then the sparks crackling as they fall, a scatter of
-   * tiny clicks. The boom is pitched high enough for a phone's small
-   * speaker to play it (a real one, under 100 Hz, would be lost there).
+   * boom under it, with its echo. The boom is pitched high enough for a
+   * phone's small speaker to play it (a real one, under 100 Hz, would be
+   * lost there).
    */
   rocketBurst(ctx, out, t) {
     // the bang, with its echo off the mountains (a recorded-like blast of
@@ -349,11 +349,7 @@ const SOUNDS = {
     g.gain.value = 0.9;
     src.connect(g).connect(out);
     src.start(t);
-    for (let i = 0; i < 22; i++) {
-      const at = t + 0.25 + Math.random() * 1.3;
-      const fade = 1 - (at - t) / 1.8;
-      noisePuff(ctx, out, { t: at, length: 0.018 + Math.random() * 0.02, level: (0.05 + Math.random() * 0.07) * fade, type: 'highpass', from: 2800 + Math.random() * 3500, attack: 0.001 });
-    }
+    // (no crackle of tiny high clicks after it: made in code, they rattled like stones on tin)
   },
   /** A hammer drives a nail or a spike: the bright "tink" of steel on steel and the knock of the wood. */
   hammer(ctx, out, t) {
