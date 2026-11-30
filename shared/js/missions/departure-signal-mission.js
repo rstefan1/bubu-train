@@ -68,6 +68,8 @@ const BUBU_HOP = 0.8;
 /** Vertical extent of a painted train, relative to its rail. */
 const TOP = -262;
 const BOTTOM = 8;
+/** What must be seen on screen: Bubu's train (with Bubu hopping down) down to the lever's arrow. */
+const BAND = { top: TRACK_Y - 290, bottom: RAIL_Y + 70 };
 /** Speed of a train leaving (stage units/s), and how fast it gets there. */
 const LEAVE_SPEED = 330;
 const LEAVE_ACCEL = 160;
@@ -238,6 +240,8 @@ export class DepartureSignalMission extends Mission {
         }
       }
     }
+    // phones held sideways: both trains (and Bubu, and the lever) in the middle, above the button
+    this.frameBand(BAND, { button: this.button });
     if (this.button) {
       this.button.classList.toggle('is-urgent', this.step === 'paddle');
       this.button.disabled = this.step !== 'lever' && this.step !== 'paddle';
@@ -397,6 +401,7 @@ export class DepartureSignalMission extends Mission {
   }
 
   dispose() {
+    this.ctx.world.frameBand(null);
     this.ctx.world.train.setBubuVisible(true);
     leave(this.button);
     this.ctx.hud.hideCounter();

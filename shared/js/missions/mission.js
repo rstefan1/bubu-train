@@ -142,6 +142,23 @@ export class Mission {
     playSound(this.ctx.audio, name, { pan });
   }
 
+  /**
+   * On phones held sideways, keeps a band of the world (e.g. two trains on
+   * their tracks, in stage units without the camera) in the middle of the
+   * free screen: below the HUD (and `below`, stage units), above a button
+   * of the mission. See WorldView#frameBand.
+   * @protected
+   * @param {{top: number, bottom: number}} band
+   * @param {{button?: HTMLElement | null, below?: number}} [o]
+   */
+  frameBand(band, o = {}) {
+    const { stage, hud, world } = this.ctx;
+    const top = stage.toStage(0, hud.hudBottom).y + (o.below ?? 0);
+    const r = o.button?.getBoundingClientRect();
+    const bottom = r && r.height ? stage.toStage(0, r.top).y : stage.viewBottom;
+    world.frameBand(band, { top, bottom });
+  }
+
   /** Called by the director after the mission has finished (remove panels, listeners). */
   dispose() {}
 }

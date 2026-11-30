@@ -51,6 +51,11 @@ const LOCO_COLORS = ['#2f6fd0', '#2e8b57'];
 const WAGON_L = FREIGHT_TRAIN.cars[1].length;
 const GAP = FREIGHT_TRAIN.gap;
 const WAGON_H = 160;
+/** What must be seen on screen: the passing train, whose wagons the child touches. */
+const BAND = { top: RAIL_Y - WAGON_H - 40, bottom: RAIL_Y + 20 };
+/** The card that shows what to find: its height, and its distance below the HUD. */
+const CARD_H = 170;
+const CARD_TOP = 24;
 
 export class PassingTrainMission extends Mission {
   /**
@@ -135,6 +140,8 @@ export class PassingTrainMission extends Mission {
   update(dt) {
     this.time += dt;
     this.particles.update(dt);
+    // phones held sideways: the passing train in the middle of the screen below the card, not at its bottom
+    this.frameBand(BAND, { below: CARD_TOP + CARD_H * this.ctx.stage.ui + 10 });
     // the passing train moves left, faster than ours moves right
     this.front -= (THEIR_SPEED + this.ctx.journey.speed) * dt;
     if (this.want) {
@@ -151,6 +158,7 @@ export class PassingTrainMission extends Mission {
   /** @private */
   finishMission() {
     if (this.phase === 'finished') return;
+    this.ctx.world.frameBand(null);
     if (this.controls) {
       this.controls = null;
       this.ctx.journey.releaseControl();
@@ -159,6 +167,10 @@ export class PassingTrainMission extends Mission {
     const total = this.config.finds;
     const stars = this.got >= total && this.mistakes <= 1 ? 3 : this.got >= total - 1 ? 2 : 1;
     this.complete(stars, stars === 3 ? 'Bravo! Recunoști vagoanele ca un mecanic adevărat.' : `Ai găsit ${this.got} vagoane din ${total}.`);
+  }
+
+  dispose() {
+    this.ctx.world.frameBand(null);
   }
 
   /** @param {CanvasRenderingContext2D} c */
@@ -209,10 +221,10 @@ export class PassingTrainMission extends Mission {
     if (!this.want) return;
     const stage = this.ctx.stage;
     const right = stage.viewRight - 20;
-    const top = stage.toStage(0, this.ctx.hud.hudBottom).y + 24;
+    const top = stage.toStage(0, this.ctx.hud.hudBottom).y + CARD_TOP;
     zoomed(c, stage.ui, right, top, () => {
       const w = 250;
-      const h = 170;
+      const h = CARD_H;
       fillRoundRect(c, right - w, top, w, h, 18, '#fffaf0');
       c.fillStyle = '#1f4f9c';
       c.font = '800 16px "Baloo 2", system-ui, sans-serif';

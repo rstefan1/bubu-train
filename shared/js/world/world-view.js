@@ -26,6 +26,10 @@ import { Snowfall } from './weather.js';
 
 /** Fewer flakes when the user prefers less motion. */
 const REDUCED_MOTION = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+/** Phones held sideways (as in the CSS): little height, the train sits low under a lot of sky. */
+const LOW_SCREEN = window.matchMedia?.('(max-height: 520px) and (orientation: landscape)');
+/** The most {@link WorldView#frameBand} raises the camera. */
+const MAX_FRAME_LIFT = 320;
 
 export class WorldView {
   /**
@@ -104,6 +108,25 @@ export class WorldView {
     const hi = stage.viewRight - span.right;
     const base = this.baseAnchorX;
     this.panTarget = base - (lo > hi ? (lo + hi) / 2 : clamp(base, lo, hi));
+  }
+
+  /**
+   * Raises the camera so that a band of the world (in stage units, as drawn
+   * without the camera: e.g. two trains on their tracks) sits in the middle
+   * of the free part of the screen, between `free.top` and `free.bottom`
+   * (stage units: below the HUD, above a button). Only on phones held
+   * sideways, where the trains otherwise sit at the bottom, under the
+   * buttons, with a lot of sky above them. null lets the camera come back.
+   * @param {{top: number, bottom: number} | null} band
+   * @param {{top: number, bottom: number}} [free]
+   */
+  frameBand(band, free) {
+    if (!band || !free || !LOW_SCREEN?.matches) {
+      this.minLift = 0;
+      return;
+    }
+    const lift = (band.top + band.bottom) / 2 - (free.top + free.bottom) / 2;
+    this.minLift = clamp(lift, 0, MAX_FRAME_LIFT);
   }
 
   /**
