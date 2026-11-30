@@ -111,8 +111,6 @@ const fq = note => freqOf(note) * pitch;
  */
 const hz = f => f * pitch;
 
-/** The bang of a firework, made once for each context. @type {WeakMap<BaseAudioContext, AudioBuffer>} */
-const boomBuffers = new WeakMap();
 
 /** @param {BaseAudioContext} ctx */
 function noiseOf(ctx) {
@@ -329,25 +327,14 @@ const SOUNDS = {
     sweep(ctx, out, { t: t + 0.05, from: 1100, to: 2900, slide: 1.1, level: 0.035, length: 1.2, attack: 0.15 });
   },
   /**
-   * A firework bursts high in the sky: a sharp crack, a bright bang and a
-   * boom under it, with its echo. The boom is pitched high enough for a
-   * phone's small speaker to play it (a real one, under 100 Hz, would be
-   * lost there).
+   * A firework bursts high in the sky: a simple, deep boom (a low thump,
+   * a knock a phone's small speaker can play, and a soft rumble of air).
+   * No bright crack or echoes: made in code, they rattled like stones on tin.
    */
   rocketBurst(ctx, out, t) {
-    // the bang, with its echo off the mountains (a recorded-like blast of
-    // noise, not tones: tones are what made it sound like a machine)
-    let b = boomBuffers.get(ctx);
-    if (!b) boomBuffers.set(ctx, b = boomSamples(ctx));
-    const src = ctx.createBufferSource();
-    src.buffer = b;
-    // (every rocket a little bigger or smaller)
-    src.playbackRate.value = 0.85 + Math.random() * 0.3;
-    const g = ctx.createGain();
-    g.gain.value = 0.9;
-    src.connect(g).connect(out);
-    src.start(t);
-    // (no crackle of tiny high clicks after it: made in code, they rattled like stones on tin)
+    sweep(ctx, out, { t, from: 110, to: 40, slide: 0.5, level: 0.5, length: 0.9, attack: 0.004 });
+    sweep(ctx, out, { t, from: 220, to: 90, slide: 0.25, level: 0.25, length: 0.4, attack: 0.004 });
+    noisePuff(ctx, out, { t, length: 1.2, level: 0.35, type: 'lowpass', from: 500, to: 120, attack: 0.004 });
   },
   /** A hammer drives a nail or a spike: the bright "tink" of steel on steel and the knock of the wood. */
   hammer(ctx, out, t) {
@@ -395,12 +382,9 @@ const SOUNDS = {
     noisePuff(ctx, out, { t, length: 1.2, level: 0.16, type: 'highpass', from: 3500, to: 2600, attack: 0.03 });
     noisePuff(ctx, out, { t, length: 1, level: 0.06, type: 'bandpass', from: 1500, q: 0.8, attack: 0.05 });
   },
-  /** A fuse catching and fizzing along. */
+  /** A fuse catching and fizzing along (a soft hiss: tiny clicks over it rattled like metal). */
   fuse(ctx, out, t) {
     noisePuff(ctx, out, { t, length: 1.2, level: 0.08, type: 'highpass', from: 5000, to: 4000, attack: 0.02 });
-    for (let k = 0; k < 14; k++) {
-      noisePuff(ctx, out, { t: t + Math.random() * 1.1, length: 0.015, level: 0.1, type: 'highpass', from: 3000 + Math.random() * 3000, attack: 0.001 });
-    }
   },
   /** A mug of hot tea handed over: the soft clink of a porcelain mug set down on its saucer. */
   cup(ctx, out, t) {
@@ -813,76 +797,6 @@ export const chimeSound = engine => playSound(engine, 'chime');
 export function starSound(engine, index) {
   starIndex = index;
   playSound(engine, 'star');
-}
-
-/**
- * The bang of a firework high in the air, worked out sample by sample: a
- * sharp snap of noise, a blast whose brightness falls away fast, a low
- * thump under it, and the echo coming back from the mountains, softer and
- * duller, twice.
- * @param {BaseAudioContext} ctx
- * @returns {AudioBuffer}
- */
-function boomSamples(ctx) {
-  const sr = ctx.sampleRate;
-  const n = Math.round(sr * 2.6);
-  const buffer = ctx.createBuffer(1, n, sr);
-  const d = buffer.getChannelData(0);
-  /** @param {number} f */
-  const pole = f => 1 - Math.exp(-2 * Math.PI * Math.min(f, sr * 0.45) / sr);
-  // the blast (kept apart: the echoes are made from it)
-  const blast = new Float32Array(Math.round(sr * 0.9));
-  let lp = 0;
-  let lp2 = 0;
-  let body = 0;
-  let body2 = 0;
-  for (let i = 0; i < blast.length; i++) {
-    const t = i / sr;
-    const x = Math.random() * 2 - 1;
-    const snap = x * Math.exp(-t / 0.004);
-    // the brightness falls from very high to low in a quarter of a second
-    const a = pole(250 + 7000 * Math.exp(-t / 0.06));
-    lp += a * (x - lp);
-    lp2 += a * (lp - lp2);
-    const roar = lp2 * Math.exp(-t / 0.16) * Math.min(1, t / 0.002);
-    // the thump: very low noise, swelling in a few milliseconds
-    const b = pole(140);
-    body += b * (x - body);
-    body2 += b * (body - body2);
-    const thump = body2 * 5 * Math.min(1, t / 0.008) * Math.exp(-t / 0.28);
-    blast[i] = snap * 0.8 + roar * 2.2 + thump;
-  }
-  for (let i = 0; i < blast.length; i++) d[i] += blast[i];
-  // the echoes: later, softer, duller
-  for (const [delay, level, cut] of [[0.42, 0.32, 1400], [0.95, 0.16, 800]]) {
-    const at = Math.round(sr * delay);
-    const a = pole(cut);
-    let e1 = 0;
-    let e2 = 0;
-    for (let i = 0; i < blast.length && at + i < n; i++) {
-      e1 += a * (blast[i] - e1);
-      e2 += a * (e1 - e2);
-      d[at + i] += e2 * level;
-    }
-  }
-  // the sky rumbling softly after it
-  let r1 = 0;
-  let r2 = 0;
-  const ra = pole(500);
-  for (let i = Math.round(sr * 0.03); i < n; i++) {
-    const t = i / sr;
-    const x = Math.random() * 2 - 1;
-    r1 += ra * (x - r1);
-    r2 += ra * (r1 - r2);
-    d[i] += r2 * 0.5 * Math.min(1, t / 0.15) * Math.exp(-t / 0.7);
-  }
-  let peak = 0;
-  for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(d[i]));
-  for (let i = 0; i < n; i++) d[i] *= 0.95 / peak;
-  // (no click at the end)
-  const fade = Math.round(sr * 0.1);
-  for (let i = 0; i < fade; i++) d[n - 1 - i] *= i / fade;
-  return buffer;
 }
 
 /**
