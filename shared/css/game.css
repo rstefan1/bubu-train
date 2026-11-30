@@ -1047,8 +1047,9 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 .gear-btn[aria-pressed="true"] { background: var(--gear); border-color: #fff; opacity: 1; transform: scale(1.06); }
 
 @media (max-height: 520px) and (orientation: landscape) {
-  /* sideways phones: the gears side by side, so the train stays in view */
-  .gearbox { flex-direction: row; align-items: stretch; padding: 6px; gap: 6px; }
+  /* sideways phones: the gears side by side, up in the sky under the HUD,
+     so the train stays in view */
+  .gearbox { top: calc(var(--hud-bottom, 70px) + 8px); bottom: auto; flex-direction: row; align-items: stretch; padding: 6px; gap: 6px; }
   .gearbox__title { display: none; }
   .gear-btn { min-width: 0; padding: 4px 12px; font-size: 17px; }
 }

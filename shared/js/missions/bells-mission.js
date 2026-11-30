@@ -28,6 +28,9 @@ import { Mission } from './mission.js';
 import { drawGlassBox, zoomed } from '../gfx/ui-style.js';
 import { leave } from '../ui/panel.js';
 
+/** Phones held sideways: the gearbox and the speedometer go up in the sky. */
+const SIDEWAYS = window.matchMedia?.('(max-height: 520px) and (orientation: landscape)');
+
 /** Train speed (world units/s) → the km/h shown to the child. */
 const KMH = 0.2;
 
@@ -84,6 +87,8 @@ export class BellsMission extends Mission {
     this.gearbox = null;
     /** @type {Gear} */
     this.gear = 'fast';
+    /** @type {{left: number, right: number} | null} where the next bells' card may go (sideways phones) */
+    this.cardRoom = null;
     /** @type {(e: KeyboardEvent) => void} */
     this.onKey = e => {
       const order = /** @type {const} */ (['slow', 'fast']);
@@ -320,32 +325,43 @@ export class BellsMission extends Mission {
 
   /**
    * Speedometer, bottom left, just to the right of the gearbox (measured,
-   * so the two never overlap whatever the screen size).
+   * so the two never overlap whatever the screen size). On phones held
+   * sideways the gearbox is at the top left, and the speedometer at the
+   * top right: both in the sky, so the train stays clear.
    * @private
    * @param {CanvasRenderingContext2D} c
    */
   drawDashboard(c) {
     const stage = this.ctx.stage;
-    const j = this.ctx.journey;
     const box = this.gearbox?.getBoundingClientRect();
+    this.cardRoom = null;
+    if (box && box.height && SIDEWAYS?.matches) {
+      const top = stage.toStage(box.left, box.top);
+      const k = clamp(Math.min((stage.viewRight - stage.viewLeft) * 0.2 / 270, (TRACK_Y - 260 - this.ctx.world.cameraY - top.y) / 150), 1, stage.ui);
+      const left = stage.viewRight - 15 - 270 * k;
+      const bottom = top.y + 175 * k;
+      this.cardRoom = { left: stage.toStage(box.right, box.top).x + 16, right: left - 16 };
+      zoomed(c, k, left, bottom, () => this.drawSpeedometer(c, left, bottom));
+      return;
+    }
     const left = box ? stage.toStage(box.right, box.bottom).x + 16 : stage.viewLeft + 15;
     // bigger on phones, as far as there is room next to the gearbox and
     // under the train's windows
     const room = Math.min((stage.viewRight - 10 - left) / 270, (stage.viewBottom - TRACK_Y + 100 + this.ctx.world.cameraY) / 175);
     const k = clamp(room, 1, stage.ui);
-    zoomed(c, k, left, stage.viewBottom - 20, () => this.drawSpeedometer(c, left));
+    zoomed(c, k, left, stage.viewBottom - 20, () => this.drawSpeedometer(c, left, stage.viewBottom - 20));
   }
 
   /**
    * @private
    * @param {CanvasRenderingContext2D} c
    * @param {number} left
+   * @param {number} bottom  20 units below the panel
    */
-  drawSpeedometer(c, left) {
-    const stage = this.ctx.stage;
+  drawSpeedometer(c, left, bottom) {
     const j = this.ctx.journey;
     const cx = left + 135;
-    const cy = stage.viewBottom - 70;
+    const cy = bottom - 50;
     const R = 105;
     // panel
     drawGlassBox(c, cx - 135, cy - 125, 270, 150);
@@ -397,8 +413,14 @@ export class BellsMission extends Mission {
     // bells' signs; bigger on phones, as far as there is room
     const below = stage.toStage(0, Math.max(hud.hudBottom, hud.cardBottom) + 12).y;
     const above = WIRE_Y - 60 - 50 * stage.ui - this.ctx.world.cameraY;
-    const k = clamp((above - below) / h, 1, stage.ui);
-    const x0 = stage.width / 2 - (w * k) / 2;
+    let k = clamp((above - below) / h, 1, stage.ui);
+    let x0 = stage.width / 2 - (w * k) / 2;
+    const room = this.cardRoom;
+    if (room) {
+      // sideways phones: between the gearbox and the speedometer
+      k = Math.min(k, Math.max(0.6, (room.right - room.left) / w));
+      x0 = (room.left + room.right) / 2 - (w * k) / 2;
+    }
     const y0 = Math.max(below, above - h * k);
     zoomed(c, k, x0, y0, () => this.drawNextBell(c, x0, y0, upcoming, ok));
   }
