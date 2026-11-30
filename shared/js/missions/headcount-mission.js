@@ -3,14 +3,21 @@
  * snowball fight by the snowmen of a forest station, and before the train
  * leaves, the conductor must know that all of them are back.
  *
- *   1. The children hop out of the coaches and play in the snow.
- *   2. "Toți în tren!": they climb back to their windows, all but one.
+ *   1. The children hop out of their windows, one after the other, and run
+ *      to play in the snow by the snowmen; the camera moves in on them.
+ *   2. "Toți în tren!": they run back and hop up to their windows, all but
+ *      one, who runs to hide behind a snowman (its hat peeks out).
  *   3. The child counts the faces at the windows and chooses the number.
  *      The list has one more name: someone is missing!
  *   4. One of the snowmen hides the missing child; the child touches the
  *      snowmen until it is found (a wrong one only wobbles; after a wrong
  *      one, a mitten peeks out from behind the right one). The little one
- *      laughs, runs to the train and sits at the window.
+ *      laughs ("Aici sunt!"), runs to the train and hops up to its window.
+ *
+ * The snowmen and the children belong to the train's place (they are
+ * placed in the train's coordinates), so they stay where they are while the
+ * camera pans and moves in: on the players while they play and while the
+ * hidden child is looked for, on the coaches while the children are counted.
  *
  * Configuration (besides id/title/text):
  *   children   [{look, seat}] — the children on the list (their look in CHILD_LOOKS), and their window seats
@@ -20,9 +27,11 @@
  *   fact       shown at the end
  */
 
+import { approach } from '../core/math.js';
 import { CHILD_LOOKS, drawChild } from '../gfx/children.js';
 import { drawTouchNote } from '../gfx/hints.js';
 import { fillCircle } from '../gfx/shapes.js';
+import { Walker } from '../gfx/walker.js';
 import { TRACK_Y } from '../world/track.js';
 import { el } from '../ui/dom.js';
 import { leave } from '../ui/panel.js';
@@ -33,17 +42,27 @@ import { Mission, starsForMistakes } from './mission.js';
  * @typedef {import('./mission.js').MissionConfig & {
  *   children: ListedChild[], hiding: number, snowmen: number, hideIn: number, fact: string,
  * }} HeadcountConfig
+ * @typedef {{index: number, walker: Walker, aboard: boolean, playing: boolean}} Kid
  */
 
-/** The ground where the children play, in front of the train (the snowmen are small enough
- *  not to hide the windows, where the children are counted). */
-const GROUND_Y = TRACK_Y + 104;
-/** Size of the snowmen (1 = as tall as a child's arm can reach). */
-const SNOWMAN = 0.62;
+/** In the train's coordinates (x: 0 is the front of the locomotive, the coaches are behind it;
+ *  y: 0 is the rail): the ground where the children play, in front of the coaches… */
+const GROUND = 112;
+/** …the stretch of it with the snowmen, and the rows the children play on. */
+const PLAY_LEFT = -560;
+const PLAY_RIGHT = -110;
+const ROWS = [96, 132];
+/** Size of the snowmen (1 = 226 stage units tall). */
+const SNOWMAN = 0.74;
 /** Size of the head of a child playing in the snow (stage units). */
-const KID = 20;
-/** Seconds the children play before they can be called back. */
-const PLAY = 2.6;
+const KID = 24;
+/** The feet of a child at its window (it hops from there), below the window's middle. */
+const AT_WINDOW = KID * 2.2 - 10;
+/** Seconds between two children getting off (or on), and the seconds they play before the call. */
+const ONE_BY_ONE = 0.22;
+const PLAY = 2.2;
+/** The camera never moves in more than this on the players. */
+const MAX_CLOSE = 2.2;
 const EMOJI_FONT = '"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
 
 export class HeadcountMission extends Mission {
@@ -54,13 +73,13 @@ export class HeadcountMission extends Mission {
   constructor(ctx, config) {
     super(ctx, config);
     this.config = config;
-    /** @type {'play' | 'call' | 'board' | 'count' | 'find' | 'found' | 'done'} */
-    this.step = 'play';
+    /** @type {'out' | 'play' | 'call' | 'board' | 'count' | 'find' | 'found' | 'done'} */
+    this.step = 'out';
     this.mistakes = 0;
     this.time = 0;
     this.stepT = 0;
-    /** Children still playing in the snow (indexes in the list). */
-    this.playing = config.children.map((_, i) => i).filter(i => i !== config.hiding);
+    /** @type {Kid[]} every child on the list */
+    this.kids = [];
     /** A snowman wobbling after a wrong touch: its index and when. */
     this.wobble = { index: -1, t: -9 };
     this.peek = false;
@@ -68,21 +87,60 @@ export class HeadcountMission extends Mission {
     this.button = null;
     /** @type {HTMLElement | null} */
     this.bar = null;
+    /** What the camera shows (x in the train's coordinates, y on the stage); it slides to each new view. */
+    this.view = /** @type {{left: number, right: number, top: number, bottom: number} | null} */ (null);
+    /** Seconds since everybody has reached their place after the call. */
+    this.settleT = 0;
   }
 
   start() {
     super.start();
-    // everybody out, to play in the snow
-    this.ctx.world.train.leaveAll();
+    // everybody out, one after the other, to play in the snow
+    this.kids = this.config.children.map((c, i) => {
+      const w = this.seatPoint(c.seat);
+      const walker = new Walker(w.x, w.y);
+      const spot = this.spot(i);
+      walker.wait(i * ONE_BY_ONE).hop(w.x + 30, GROUND).run(spot.x, spot.y);
+      return { index: i, walker, aboard: true, playing: false };
+    });
   }
 
-  /** Stage x of a snowman. */
+  /**
+   * Where the child sitting at a window hops from (train coordinates).
+   * @private
+   * @param {number} seat
+   */
+  seatPoint(seat) {
+    const w = this.ctx.world.train.passengerWindows[seat];
+    return { x: w?.x ?? -400, y: (w?.y ?? -120) + AT_WINDOW };
+  }
+
+  /**
+   * Where a child plays (train coordinates).
+   * @private
+   * @param {number} i  index in the list
+   */
+  spot(i) {
+    const n = this.config.children.length;
+    return { x: PLAY_LEFT + 20 + ((PLAY_RIGHT - PLAY_LEFT - 40) * i) / Math.max(1, n - 1), y: ROWS[i % 2] };
+  }
+
+  /** Train x of a snowman. */
   snowmanX(/** @type {number} */ i) {
-    const s = this.ctx.stage;
-    return s.viewLeft + (s.viewRight - s.viewLeft) * (0.3 + (0.45 * i) / Math.max(1, this.config.snowmen - 1));
+    return PLAY_LEFT + 70 + ((PLAY_RIGHT - PLAY_LEFT - 140) * i) / Math.max(1, this.config.snowmen - 1);
   }
 
-  /** @private The bell: everybody back on the train. */
+  /**
+   * A point of the train's coordinates on the stage.
+   * @private
+   * @param {number} x
+   * @param {number} y
+   */
+  at(x, y) {
+    return this.ctx.world.trainToStage({ x, y });
+  }
+
+  /** @private The bell: everybody back on the train (the one who hides runs behind a snowman). */
   call() {
     if (this.step !== 'call') return;
     leave(this.button);
@@ -90,6 +148,19 @@ export class HeadcountMission extends Mission {
     this.step = 'board';
     this.stepT = 0;
     this.sound('ding');
+    let k = 0;
+    for (const kid of this.kids) {
+      const w = kid.walker;
+      w.moves = [];
+      kid.playing = false;
+      if (kid.index === this.config.hiding) {
+        // behind the snowman, a little to its right: only the hat and a shoulder show
+        w.run(this.snowmanX(this.config.hideIn) + 28, GROUND - 8);
+        continue;
+      }
+      const win = this.seatPoint(this.config.children[kid.index].seat);
+      w.wait(k++ * ONE_BY_ONE).run(win.x + 30, GROUND).hop(win.x, win.y);
+    }
   }
 
   /** @private Asks how many children are at the windows. */
@@ -134,10 +205,13 @@ export class HeadcountMission extends Mission {
   /** @param {import('../core/input.js').PointerInfo} p */
   pointerDown(p) {
     if (this.step !== 'find') return;
-    const y = GROUND_Y - this.ctx.world.cameraY;
+    // the touch in the train's coordinates
+    const o = this.at(0, 0);
+    const tx = p.x - o.x;
+    const ty = p.y - o.y;
     for (let i = 0; i < this.config.snowmen; i++) {
       const x = this.snowmanX(i);
-      if (Math.abs(p.x - x) > 60 || p.y < y - 150 || p.y > y + 20) continue;
+      if (Math.abs(tx - x) > 70 || ty < GROUND - 200 || ty > GROUND + 30) continue;
       if (i !== this.config.hideIn) {
         this.mistakes += 1;
         this.oops();
@@ -147,66 +221,99 @@ export class HeadcountMission extends Mission {
       }
       this.step = 'found';
       this.stepT = 0;
-      this.sound('hop', x);
+      this.sound('hop', p.x);
+      // out from behind the snowman, a little jump of joy, then back to the train
+      const kid = this.kids[this.config.hiding];
+      const win = this.seatPoint(this.config.children[kid.index].seat);
+      kid.walker.hop(x + 60, GROUND, 40).wait(0.9).run(win.x + 30, GROUND).hop(win.x, win.y);
       return;
     }
   }
 
   /**
-   * While the children climb back in and are counted, the camera shows the
-   * coaches' windows, as big as the screen allows: all of them (on a phone
-   * held upright the view slides back so the last coach is not beyond the
-   * left edge; on one held sideways it moves in), with room above them for
-   * the question (every frame: the window may change size).
+   * The camera: on the children playing (and on the snowmen while the hidden
+   * child is looked for), moved in as far as fits; on the coaches' windows
+   * while the children climb back in and are counted (on a phone held
+   * upright the view slides back so the last coach is not beyond the left
+   * edge). It slides from one view to the other.
    * @private
+   * @param {number} dt
    */
-  frameWindows() {
+  frameView(dt) {
     const world = this.ctx.world;
+    const stage = this.ctx.stage;
+    const rail = TRACK_Y - world.cameraY;
     const windows = world.train.passengerWindows;
-    if (!windows.length || (this.step !== 'board' && this.step !== 'count')) {
-      world.showSpan(null);
-      world.zoomOn(null);
-      return;
+    /** @type {{left: number, right: number, top: number, bottom: number}} */
+    let want;
+    if ((this.step === 'board' || this.step === 'count') && windows.length) {
+      const xs = windows.map(w => w.x);
+      const top = rail + Math.min(...windows.map(w => w.y));
+      want = { left: Math.min(...xs) - 70, right: Math.max(...xs) + 70, top: top - 170, bottom: rail + (this.step === 'board' ? GROUND + 40 : 20) };
+      world.showSpan({ left: want.left, right: want.right });
+    } else {
+      // the players, as big as the screen allows (never too close)
+      const k = Math.min(MAX_CLOSE, (stage.viewRight - stage.viewLeft) / (PLAY_RIGHT - PLAY_LEFT + 30));
+      const cx = (PLAY_LEFT + PLAY_RIGHT) / 2;
+      const cy = rail + GROUND - 90;
+      const hw = (stage.viewRight - stage.viewLeft) / k / 2;
+      const hh = (stage.viewBottom - stage.viewTop) / k / 2;
+      want = { left: cx - hw, right: cx + hw, top: cy - hh, bottom: cy + hh };
+      world.showSpan({ left: PLAY_LEFT - 40, right: PLAY_RIGHT + 40 });
     }
-    const xs = windows.map(w => w.x);
-    const ys = windows.map(w => w.y);
-    const span = { left: Math.min(...xs) - 70, right: Math.max(...xs) + 70 };
-    world.showSpan(span);
-    // (where the coaches will be once the view has slid)
-    const shift = world.panTarget - world.pan;
-    const a = world.trainToStage({ x: span.left, y: Math.min(...ys) });
-    const b = world.trainToStage({ x: span.right, y: 0 });
-    world.zoomOn({ left: a.x - shift, right: b.x - shift, top: a.y - 170, bottom: b.y + 20 });
+    const v = this.view ?? { ...want };
+    for (const key of /** @type {const} */ (['left', 'right', 'top', 'bottom'])) v[key] = approach(v[key], want[key], 2.5, dt);
+    this.view = v;
+    const o = this.at(0, 0);
+    world.zoomOn({ left: o.x + v.left, right: o.x + v.right, top: v.top, bottom: v.bottom });
   }
 
   /** @param {number} dt */
   update(dt) {
     this.time += dt;
     this.stepT += dt;
-    this.frameWindows();
+    this.frameView(dt);
     const train = this.ctx.world.train;
-    if (this.step === 'play' && this.stepT > PLAY) {
+    for (const kid of this.kids) {
+      const w = kid.walker;
+      const wasBusy = w.busy;
+      // a child leaves its window as it hops off
+      if (kid.aboard && w.move?.kind === 'hop' && this.step === 'out') {
+        kid.aboard = false;
+        const seat = this.config.children[kid.index].seat;
+        train.passengers = train.passengers.filter(p => p.seat !== seat);
+      }
+      w.update(dt);
+      if (!wasBusy || w.busy) continue;
+      if (this.step === 'out') {
+        kid.playing = true;
+      } else if (!kid.aboard && (this.step === 'board' || this.step === 'found') && kid.index !== this.config.hiding) {
+        // back at the window: the journey draws the child there from now on
+        kid.aboard = true;
+        train.addPassenger('', this.config.children[kid.index].seat);
+        this.sound('hop');
+      } else if (this.step === 'found' && kid.index === this.config.hiding) {
+        kid.aboard = true;
+        train.addPassenger('', this.config.children[kid.index].seat);
+        this.sound('collect');
+        this.step = 'done';
+        this.stepT = 0;
+        this.ctx.hud.announce('Toți sunt în tren!', this.config.fact, 'Misiune', 4);
+      }
+    }
+    if (this.step === 'out' && this.kids.every(k => k.playing)) {
+      this.step = 'play';
+      this.stepT = 0;
+    } else if (this.step === 'play' && this.stepT > PLAY) {
       this.step = 'call';
       this.button = /** @type {HTMLButtonElement} */ (el('button', { class: 'brake-btn is-stopped is-urgent', type: 'button' }, ['🔔 Toți în tren!']));
       this.button.addEventListener('click', () => this.call());
       document.body.append(this.button);
     } else if (this.step === 'board') {
-      // one after the other, back to their windows
-      if (this.playing.length && this.stepT > 0.3) {
-        this.stepT = 0;
-        const i = /** @type {number} */ (this.playing.shift());
-        const c = this.config.children[i];
-        // (the train only keeps the seat: the journey draws the child at the window)
-        train.addPassenger('', c.seat);
-        this.sound('hop');
-      } else if (!this.playing.length && this.stepT > 0.8) this.ask();
-    } else if (this.step === 'found' && this.stepT > 1.6) {
-      const c = this.config.children[this.config.hiding];
-      train.addPassenger('', c.seat);
-      this.sound('collect');
-      this.step = 'done';
-      this.stepT = 0;
-      this.ctx.hud.announce('Toți sunt în tren!', this.config.fact, 'Misiune', 4);
+      // a moment after the last one is in (and the one who hides is behind the snowman), the question
+      const settled = this.kids.every(k => k.aboard || !k.walker.busy);
+      this.settleT = settled ? (this.settleT ?? 0) + dt : 0;
+      if (this.settleT > 0.8) this.ask();
     } else if (this.step === 'done' && this.stepT > 2.5 && this.phase !== 'finished') {
       this.complete(starsForMistakes(this.mistakes, 1, 0), this.mistakes === 0
         ? 'Perfect! Ai numărat bine și ai găsit copilul ascuns.'
@@ -216,60 +323,62 @@ export class HeadcountMission extends Mission {
 
   /** @param {CanvasRenderingContext2D} c */
   draw(c) {
-    const cam = this.ctx.world.cameraY;
-    const y = GROUND_Y - cam;
     const s = this.ctx.stage;
+    const hider = this.kids[this.config.hiding];
+    const hidden = hider && (this.step === 'count' || this.step === 'find' || (this.step === 'board' && !hider.walker.busy));
+    // the hidden child, behind its snowman: its hat peeks out
+    if (hidden) {
+      const p = this.at(hider.walker.x, hider.walker.y);
+      const bob = this.step === 'find' ? Math.abs(Math.sin(this.time * 2.5)) * 5 : 0;
+      drawChild(c, p.x, p.y - KID * 2.2 - bob, KID, CHILD_LOOKS[this.config.children[hider.index].look], { full: true, face: -1 });
+    }
     // the snowmen
     for (let i = 0; i < this.config.snowmen; i++) {
-      const x = this.snowmanX(i);
+      const p = this.at(this.snowmanX(i), GROUND);
       const since = this.time - this.wobble.t;
       const tilt = this.wobble.index === i && since < 0.6 ? Math.sin(since * 30) * 0.12 * (1 - since / 0.6) : 0;
-      const hider = i === this.config.hideIn;
-      if (hider && this.peek && this.step === 'find') {
+      if (i === this.config.hideIn && this.peek && this.step === 'find') {
         // a mitten peeks out from behind
         c.font = `34px ${EMOJI_FONT}`;
         c.textAlign = 'center';
         c.textBaseline = 'middle';
-        c.fillText('🧤', x + 36 + Math.sin(this.time * 4) * 4, y - 48);
+        c.fillText('🧤', p.x + 44 + Math.sin(this.time * 4) * 4, p.y - 60);
       }
-      drawSnowman(c, x, y, tilt, SNOWMAN);
+      drawSnowman(c, p.x, p.y, tilt, SNOWMAN);
       if (this.step === 'find') {
         const pulse = 0.5 + 0.5 * Math.sin(this.time * 6 + i);
         c.strokeStyle = `rgba(255,214,90,${0.35 + 0.45 * pulse})`;
         c.lineWidth = 4;
         c.beginPath();
-        c.ellipse(x, y - 52, 50 + pulse * 4, 76 + pulse * 4, 0, 0, Math.PI * 2);
+        c.ellipse(p.x, p.y - 84, 56 + pulse * 4, 96 + pulse * 4, 0, 0, Math.PI * 2);
         c.stroke();
       }
     }
-    // the children playing, throwing snowballs
-    // (they appear once they have hopped out of the coaches)
-    if ((this.step === 'play' && this.stepT > 1.4) || this.step === 'call' || this.step === 'board') {
-      this.playing.forEach((i, k) => {
-        const x = s.viewLeft + (s.viewRight - s.viewLeft) * (0.26 + (k * 0.52) / Math.max(1, this.config.children.length - 2));
-        const hop = Math.abs(Math.sin(this.time * 4 + k * 1.7)) * 14;
-        drawChild(c, x, y - KID * 2.2 - hop, KID, CHILD_LOOKS[this.config.children[i].look], { full: true, wave: hop / 14, face: k % 2 ? -1 : 1 });
-        // a snowball flying between two of them
-        const u = (this.time * 0.8 + k * 0.37) % 1;
+    // the children in the snow: getting off, playing, getting back on
+    for (const kid of this.kids) {
+      if (kid.aboard || (kid === hider && hidden)) continue;
+      const w = kid.walker;
+      const p = this.at(w.x, w.y);
+      const play = kid.playing && (this.step === 'play' || this.step === 'call');
+      const hop = play ? Math.abs(Math.sin(this.time * 4 + kid.index * 1.7)) * 14 : w.lift;
+      const face = play ? (kid.index % 2 ? -1 : 1) : w.face;
+      const cheer = kid === hider && this.step === 'found';
+      drawChild(c, p.x, p.y - KID * 2.2 - hop, KID, CHILD_LOOKS[this.config.children[kid.index].look], { full: true, wave: play ? hop / 14 : cheer ? 1 : 0, face });
+      if (play && kid.index % 2 === 0) {
+        // a snowball flying to the friend on the right
+        const u = (this.time * 0.8 + kid.index * 0.37) % 1;
         c.fillStyle = '#ffffff';
-        fillCircle(c, x + u * 110, y - 44 - Math.sin(u * Math.PI) * 50, 7);
-      });
+        fillCircle(c, p.x + u * 90, p.y - 52 - Math.sin(u * Math.PI) * 50, 8);
+      }
     }
-    // the hidden child jumps out laughing and runs to the train
-    if (this.step === 'found') {
-      const x0 = this.snowmanX(this.config.hideIn) + 50;
-      const u = Math.min(1, this.stepT / 1.6);
-      const hop = Math.abs(Math.sin(u * Math.PI * 4)) * 26;
-      drawChild(c, x0 - u * 260, y - KID * 2.2 - hop - u * 60, KID, CHILD_LOOKS[this.config.children[this.config.hiding].look], { full: true, wave: 1, face: -1 });
-      c.font = '800 26px "Baloo 2", system-ui, sans-serif';
-      c.lineWidth = 6;
-      c.strokeStyle = '#1b2440';
-      c.strokeText('Aici sunt! Hi-hi!', x0, y - 110);
-      c.fillStyle = '#fff6d8';
-      c.fillText('Aici sunt! Hi-hi!', x0, y - 110);
+    // the hidden child laughs: big words, like in a comic
+    if (this.step === 'found' && this.stepT < 2.4) {
+      const p = this.at(this.snowmanX(this.config.hideIn) + 60, GROUND);
+      drawTouchNote(c, s, p.x, p.y - KID * 4.2, 'Aici sunt! Hi-hi!', false, { fill: '#ffffff', size: 1.3 });
     }
     if (this.step === 'find' && this.mistakes === 0) {
-      drawTouchNote(c, s, this.snowmanX(0), y - 140, 'Cine se ascunde?');
+      const p = this.at(this.snowmanX(0), GROUND);
+      drawTouchNote(c, s, p.x, p.y - 190, 'Cine se ascunde?');
     }
   }
 

@@ -19,8 +19,11 @@ import { zoomed } from './ui-style.js';
  * @param {string} text   what to do there
  * @param {boolean} [below=false]  the label hangs under the point, its tip upwards
  *        (when the room above is taken, e.g. by a card at the top of the screen)
+ * @param {{fill?: string, size?: number}} [o]  fill: its colour (white for words said by
+ *        someone, not something to touch); size: how much bigger than a usual note
  */
-export function drawTouchNote(c, stage, x, y, text, below = false) {
+export function drawTouchNote(c, stage, x, y, text, below = false, o = {}) {
+  const fill = o.fill ?? '#ffcf3f';
   c.font = '800 21px "Baloo 2", system-ui, sans-serif';
   const w = Math.max(150, c.measureText(text).width + 30);
   const h = 44;
@@ -29,7 +32,7 @@ export function drawTouchNote(c, stage, x, y, text, below = false) {
   const left = Math.max(stage.viewLeft, (0 - m.e) / m.a);
   const right = Math.min(stage.viewRight, (c.canvas.width - m.e) / m.a);
   // as big as on the usual UI, but never wider than the screen
-  const k = Math.min(stage.zoomedUi, (right - left - 20) / w);
+  const k = Math.min(stage.zoomedUi * (o.size ?? 1), (right - left - 20) / w);
   // the label is kept on screen once enlarged (it is enlarged around the tip)
   const shown = clamp(x - (w * k) / 2, left + 10, right - 10 - w * k);
   const bx = x + (shown - x) / k;
@@ -37,8 +40,8 @@ export function drawTouchNote(c, stage, x, y, text, below = false) {
     c.font = '800 21px "Baloo 2", system-ui, sans-serif';
     const by = below ? y + 14 : y - 14 - h;
     const base = below ? by + 1 : by + h - 1;
-    fillRoundRect(c, bx, by, w, h, 14, '#ffcf3f');
-    c.fillStyle = '#ffcf3f';
+    fillRoundRect(c, bx, by, w, h, 14, fill);
+    c.fillStyle = fill;
     c.beginPath();
     c.moveTo(x - 10, base);
     c.lineTo(x + 10, base);
