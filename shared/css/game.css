@@ -760,6 +760,10 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
   }
   body:has(> .ticket-chip--sky:not(.is-leaving)) .mission-card.is-visible { transform: none; }
 }
+/* sideways phones, changing trains: the ticket on the left, beside the departures board */
+@media (max-height: 520px) and (orientation: landscape) {
+  .ticket-chip--side { top: calc(var(--hud-bottom, 70px) + 12px); bottom: auto; width: min(190px, 24vw); max-width: none; padding: 6px 12px 8px; }
+}
 
 @media (max-width: 640px) {
   .stars-card { padding: 2px 10px; }

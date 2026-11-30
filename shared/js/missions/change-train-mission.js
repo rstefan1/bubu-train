@@ -74,7 +74,7 @@ export class ChangeTrainMission extends SceneMission {
   start() {
     this.phase = 'running';
     this.ctx.hud.instruct(this.config.title, this.config.text);
-    this.ticket = el('div', { class: 'ticket-chip' }, [
+    this.ticket = el('div', { class: 'ticket-chip ticket-chip--side' }, [
       el('span', { class: 'ticket-chip__label' }, ['Biletul lui Bubu']),
       el('span', {}, [`Suceava → ${this.config.destination}`]),
       el('small', {}, ['Tren regional']),
@@ -88,6 +88,10 @@ export class ChangeTrainMission extends SceneMission {
     const hud = this.ctx.hud;
     const top = stage.toStage(0, Math.max(hud.hudBottom, hud.cardBottom)).y + 20;
     const chip = this.ticket ? this.ticket.getBoundingClientRect() : null;
+    // phones held sideways: the ticket stands on the left, beside the board
+    if (chip && chip.width && chip.top < window.innerHeight / 2) {
+      return { left: stage.toStage(chip.right, 0).x + 30, right: stage.viewRight - 30, top, bottom: stage.viewBottom - 30 };
+    }
     const bottom = chip && chip.top > window.innerHeight / 2 ? stage.toStage(0, chip.top).y - 16 : stage.viewBottom - 30;
     return { left: stage.viewLeft + 30, right: stage.viewRight - 30, top, bottom };
   }
@@ -227,11 +231,12 @@ export class ChangeTrainMission extends SceneMission {
       const lines = wrapText(c, this.say.text, w - 32);
       const lineH = size * 1.25;
       const h = lines.length * lineH + size * 0.9;
-      fillRoundRect(c, stage.width / 2 - w / 2, a.top - 6, w, h, 16, this.picked >= 0 || this.step !== 'board' ? 'rgba(46,157,87,0.95)' : 'rgba(198,40,40,0.95)');
+      const mid = (a.left + a.right) / 2;
+      fillRoundRect(c, mid - w / 2, a.top - 6, w, h, 16, this.picked >= 0 || this.step !== 'board' ? 'rgba(46,157,87,0.95)' : 'rgba(198,40,40,0.95)');
       c.fillStyle = '#ffffff';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      lines.forEach((line, i) => c.fillText(line, stage.width / 2, a.top - 6 + h / 2 + (i - (lines.length - 1) / 2) * lineH));
+      lines.forEach((line, i) => c.fillText(line, mid, a.top - 6 + h / 2 + (i - (lines.length - 1) / 2) * lineH));
     }
     this.particles.draw(c);
     c.restore();
