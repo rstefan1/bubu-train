@@ -111,6 +111,9 @@ const fq = note => freqOf(note) * pitch;
  */
 const hz = f => f * pitch;
 
+/** Pouring water for the tea, made once for each context. @type {WeakMap<BaseAudioContext, AudioBuffer>} */
+const pourBuffers = new WeakMap();
+
 /** @param {BaseAudioContext} ctx */
 function noiseOf(ctx) {
   let b = noiseBuffers.get(ctx);
@@ -398,8 +401,20 @@ const SOUNDS = {
   },
   /** Hot tea poured into a mug: water running, higher as the mug fills. */
   pour(ctx, out, t) {
-    noisePuff(ctx, out, { t, length: 0.6, level: 0.12, type: 'bandpass', from: 700, to: 1700, q: 3, attack: 0.04 });
-    noisePuff(ctx, out, { t, length: 0.6, level: 0.05, type: 'highpass', from: 4000, attack: 0.04 });
+    let b = pourBuffers.get(ctx);
+    if (!b) pourBuffers.set(ctx, b = waterSamples(ctx, 1.2));
+    const src = ctx.createBufferSource();
+    src.buffer = b;
+    // (a little higher as the mug fills)
+    src.playbackRate.setValueAtTime(0.95, t);
+    src.playbackRate.linearRampToValueAtTime(1.15, t + 0.8);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.3, t + 0.06);
+    g.gain.setValueAtTime(0.3, t + 0.55);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+    src.connect(g).connect(out);
+    src.start(t, 0, 1);
   },
   /** A boot in the deep snow: a soft crunch. */
   snowStep(ctx, out, t) {
@@ -848,41 +863,69 @@ export async function makeRiver(ctx) {
 }
 
 /**
- * A few seconds of water pouring from a hose into a tank: the rush of the
- * falling water (noise in a wide band), its splashing hiss, and the gurgle
- * of air bubbles (short notes that rise quickly), rendered once into a
- * sound to loop.
+ * A few seconds of water pouring from a hose into a tank, worked out sample
+ * by sample to loop without a seam: a soft rush (noise, low-passed, that
+ * swells and settles slowly) under a stream of air bubbles. Each bubble is
+ * what makes water sound like water: a tiny tone that dies in a few
+ * milliseconds while its pitch rises, at a random size (big ones low, small
+ * ones high), many of them overlapping.
  * @param {AudioContext} ctx
  * @returns {Promise<AudioBuffer>}
  */
 export async function makeWaterPour(ctx) {
-  const Offline = window.OfflineAudioContext || /** @type {any} */ (window).webkitOfflineAudioContext;
-  const seconds = 4;
-  const off = new Offline(1, Math.round(ctx.sampleRate * seconds), ctx.sampleRate);
-  const noise = off.createBuffer(1, off.length, off.sampleRate);
-  const nd = noise.getChannelData(0);
-  for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-  for (const [type, freq, q, level] of /** @type {Array<[BiquadFilterType, number, number, number]>} */ ([
-    ['bandpass', 700, 0.6, 0.55], ['bandpass', 2200, 0.9, 0.3], ['highpass', 5000, 0.7, 0.08],
-  ])) {
-    const src = off.createBufferSource();
-    src.buffer = noise;
-    const f = off.createBiquadFilter();
-    f.type = type;
-    f.frequency.value = freq;
-    f.Q.value = q;
-    const g = off.createGain();
-    // the stream wavers a little
-    for (let at = 0; at <= seconds; at += 0.15) g.gain.linearRampToValueAtTime(level * (0.8 + Math.random() * 0.35), at);
-    src.connect(f).connect(g).connect(off.destination);
-    src.start(0);
+  return waterSamples(ctx, 4);
+}
+
+/**
+ * Seconds of pouring water (see makeWaterPour).
+ * @param {BaseAudioContext} ctx
+ * @param {number} seconds
+ */
+function waterSamples(ctx, seconds) {
+  const sr = ctx.sampleRate;
+  const n = Math.round(sr * seconds);
+  const buffer = ctx.createBuffer(1, n, sr);
+  const d = buffer.getChannelData(0);
+  // the rush: noise through two gentle low-pass steps, a little hiss on top;
+  // its slow swell has a whole number of waves in the loop, so it joins up
+  const a1 = 1 - Math.exp(-2 * Math.PI * 900 / sr);
+  const a2 = 1 - Math.exp(-2 * Math.PI * 1600 / sr);
+  let y1 = 0;
+  let y2 = 0;
+  let last = 0;
+  const p1 = Math.random() * 6.3;
+  const p2 = Math.random() * 6.3;
+  for (let i = 0; i < n; i++) {
+    const x = Math.random() * 2 - 1;
+    y1 += a1 * (x - y1);
+    y2 += a2 * (y1 - y2);
+    const hiss = (x - last) * 0.035;
+    last = x;
+    const u = i / n;
+    const swell = 1 + 0.18 * Math.sin(2 * Math.PI * 3 * u + p1) + 0.1 * Math.sin(2 * Math.PI * 7 * u + p2);
+    d[i] = (y2 * 0.9 + hiss) * swell;
   }
-  for (let i = 0; i < 70; i++) {
-    const at = Math.random() * (seconds - 0.1);
-    const f = 300 + Math.random() * 900;
-    sweep(off, off.destination, { t: at, from: f, to: f * 1.8, slide: 0.04, level: 0.04 + Math.random() * 0.06, length: 0.06, attack: 0.004 });
+  // the bubbles (wrapping round the end of the loop)
+  const count = Math.round(65 * seconds);
+  for (let k = 0; k < count; k++) {
+    const f0 = Math.exp(Math.log(320) + Math.random() * (Math.log(2400) - Math.log(320)));
+    const tau = 1 / (Math.PI * f0 * 0.055);
+    const rise = 0.35 / (3 * tau);
+    const amp = (0.05 + Math.random() * 0.09) * Math.min(1.4, Math.sqrt(900 / f0));
+    const start = Math.floor(Math.random() * n);
+    const len = Math.floor(sr * tau * 5);
+    let phase = 0;
+    for (let j = 0; j < len; j++) {
+      const t = j / sr;
+      phase += 2 * Math.PI * f0 * (1 + rise * t) / sr;
+      const env = Math.min(1, t / 0.0012) * Math.exp(-t / tau);
+      d[(start + j) % n] += amp * env * Math.sin(phase);
+    }
   }
-  return off.startRendering();
+  let peak = 0;
+  for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(d[i]));
+  for (let i = 0; i < n; i++) d[i] *= 0.85 / peak;
+  return buffer;
 }
 
 /**
@@ -923,9 +966,10 @@ export class LoopSound {
       src.buffer = /** @type {AudioBuffer} */ (e.buffers.get(this.name));
       src.loop = true;
       const tone = ctx.createBiquadFilter();
+      // (a broad, gentle lift: a narrow one rings like a machine)
       tone.type = 'peaking';
-      tone.Q.value = 2.5;
-      tone.gain.value = 9;
+      tone.Q.value = 0.7;
+      tone.gain.value = 4;
       const gain = ctx.createGain();
       gain.gain.setValueAtTime(0.0001, now);
       gain.gain.exponentialRampToValueAtTime(this.volume, now + 0.12);
@@ -935,7 +979,7 @@ export class LoopSound {
     }
     if (!this.voice) return;
     if (on) {
-      this.voice.tone.frequency.setTargetAtTime(400 + 1400 * Math.max(0, Math.min(1, tone)), now, 0.1);
+      this.voice.tone.frequency.setTargetAtTime(500 + 900 * Math.max(0, Math.min(1, tone)), now, 0.3);
       return;
     }
     const { src, gain } = this.voice;
