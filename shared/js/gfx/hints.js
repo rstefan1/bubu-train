@@ -21,11 +21,20 @@ import { zoomed } from './ui-style.js';
  *        (when the room above is taken, e.g. by a card at the top of the screen)
  */
 export function drawTouchNote(c, stage, x, y, text, below = false) {
-  zoomed(c, stage.zoomedUi, x, y, () => {
+  c.font = '800 21px "Baloo 2", system-ui, sans-serif';
+  const w = Math.max(150, c.measureText(text).width + 30);
+  const h = 44;
+  // the edges of the canvas in the units drawn now (through the camera's zoom, if any)
+  const m = c.getTransform();
+  const left = Math.max(stage.viewLeft, (0 - m.e) / m.a);
+  const right = Math.min(stage.viewRight, (c.canvas.width - m.e) / m.a);
+  // as big as on the usual UI, but never wider than the screen
+  const k = Math.min(stage.zoomedUi, (right - left - 20) / w);
+  // the label is kept on screen once enlarged (it is enlarged around the tip)
+  const shown = clamp(x - (w * k) / 2, left + 10, right - 10 - w * k);
+  const bx = x + (shown - x) / k;
+  zoomed(c, k, x, y, () => {
     c.font = '800 21px "Baloo 2", system-ui, sans-serif';
-    const w = Math.max(150, c.measureText(text).width + 30);
-    const h = 44;
-    const bx = clamp(x - w / 2, stage.viewLeft + 10, stage.viewRight - 10 - w);
     const by = below ? y + 14 : y - 14 - h;
     const base = below ? by + 1 : by + h - 1;
     fillRoundRect(c, bx, by, w, h, 14, '#ffcf3f');
