@@ -69,6 +69,10 @@ import { depotBodyColor } from '../depot/style.js';
  * @property {PartCheck[]} checks  in the order of the checklist
  */
 
+/** On a small screen, a part to find is shown at least this big (CSS pixels)… */
+const PART_PX = 50;
+/** …but the camera never moves in more than this. */
+const MAX_CLOSE = 3;
 /** Seconds of Bubu's hop into the cab. */
 const HOP_TIME = 0.9;
 /** Room around a part that still counts as touching it (stage units)… */
@@ -89,6 +93,8 @@ export class DriverCheckMission extends Mission {
     super(ctx, config);
     this.config = config;
     this.mistakes = 0;
+    /** @type {{x: number, y: number, k: number} | null} where the camera looks close up (small screens) */
+    this.closeFocus = null;
     /** @type {'letter' | 'waybill' | 'check' | 'hop' | 'done'} */
     this.step = 'letter';
     this.time = 0;
@@ -230,11 +236,15 @@ export class DriverCheckMission extends Mission {
   /**
    * The camera moves in on the locomotive and the first wagon, so that the
    * parts to check are seen (and touched) easily; the checklist stays on the
-   * left, over the wagon's far end. Called every frame of the check.
+   * left, over the wagon's far end; on a small screen it moves in on the
+   * part to find, until it is big enough for a finger. Called every frame
+   * of the check.
    * @private
+   * @param {number} [dt]
    */
-  zoomOnLoco() {
+  zoomOnLoco(dt = 0) {
     const w = this.ctx.world;
+    const stage = this.ctx.stage;
     const loco = w.train.cars[0];
     const wagon = w.train.cars.find(car => car.spec.kind === 'platform') ?? loco;
     const right = w.trainToStage({ x: loco.left + loco.spec.length, y: 0 }).x;
@@ -243,7 +253,30 @@ export class DriverCheckMission extends Mission {
     // room above for the facts told at the top of the screen (they must not hide
     // the horn on the roof) and for the notes, below for Bubu, and on the left
     // for the checklist
-    w.zoomOn({ left: left - 40, right: right + 220, top: rail - 440, bottom: rail + 110 });
+    const all = { left: left - 40, right: right + 220, top: rail - 440, bottom: rail + 110 };
+    const viewW = stage.viewRight - stage.viewLeft;
+    const viewH = stage.viewBottom - stage.viewTop;
+    const allK = Math.min(viewW / (all.right - all.left), viewH / (all.bottom - all.top));
+    // on a small screen (a phone held upright) the whole locomotive leaves its
+    // parts too small for a finger: the camera moves in on the part to find
+    const check = this.config.checks[this.current];
+    const rect = check && this.partsOnStage()[check.part]?.[0];
+    const needK = rect ? Math.min(MAX_CLOSE, PART_PX / (Math.max(rect[2], rect[3]) * stage.scale)) : 0;
+    if (!rect || needK <= allK * 1.1) {
+      this.closeFocus = null;
+      w.zoomOn(all);
+      return;
+    }
+    // (the part a little below the middle: the facts are told at the top)
+    const want = { x: rect[0] + rect[2] / 2, y: rect[1] + rect[3] / 2 - viewH / needK * 0.08, k: needK };
+    const f = this.closeFocus ?? { ...want, k: allK };
+    f.x = approach(f.x, want.x, 3, dt);
+    f.y = approach(f.y, want.y, 3, dt);
+    f.k = approach(f.k, want.k, 3, dt);
+    this.closeFocus = f;
+    const hw = viewW / f.k / 2;
+    const hh = viewH / f.k / 2;
+    w.zoomOn({ left: f.x - hw, right: f.x + hw, top: f.y - hh, bottom: f.y + hh });
   }
 
   /** @private Bubu walks to the part to find now and waits next to it. */
@@ -377,7 +410,7 @@ export class DriverCheckMission extends Mission {
     if (this.step === 'check') {
       // the camera and Bubu follow the locomotive (it moves on screen if the
       // window changes size, e.g. in full screen)
-      this.zoomOnLoco();
+      this.zoomOnLoco(dt);
       this.walkToCurrent();
     }
     this.bubuX = approach(this.bubuX, this.bubuTargetX, 3, dt);
