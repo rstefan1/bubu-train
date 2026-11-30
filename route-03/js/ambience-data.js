@@ -13,7 +13,8 @@
 /** @typedef {import('../../shared/js/audio/ambience.js').Place} ForestPlace */
 
 /** @type {import('../../shared/js/audio/ambience.js').AmbienceLayer} */
-const RIVER = { sound: 'river', level: 0.45 };
+// (soft: it is heard all the way, so it must never cover the train)
+const RIVER = { sound: 'river', level: 0.25 };
 
 /**
  * What is heard in the forest by day, now and then: birds singing (great

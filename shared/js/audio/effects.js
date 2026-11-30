@@ -810,10 +810,9 @@ export function starSound(engine, index) {
 }
 
 /**
- * A few seconds of a mountain stream heard from the train: rushing water
- * (noise in a few bright bands that swells and settles) and the babbling of
- * small waves (short notes that rise quickly), rendered once into a sound
- * to loop.
+ * A few seconds of a river heard from the train: rushing water (noise in two
+ * low bands that swells and settles) and the babbling of small waves (short
+ * notes that rise quickly), rendered once into a sound to loop.
  * @param {AudioContext} ctx
  * @returns {Promise<AudioBuffer>}
  */
@@ -826,8 +825,8 @@ export async function makeRiver(ctx) {
   const noise = off.createBuffer(1, off.length, off.sampleRate);
   const nd = noise.getChannelData(0);
   for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-  // (a mountain stream is bright: its rush lies high, where it is heard clearly, not a low rumble)
-  for (const [freq, q, level] of [[1100, 0.7, 0.32], [2600, 0.9, 0.24], [5200, 0.8, 0.08]]) {
+  // (the rush lies low and warm: a high, bright band would hiss like steam all the way)
+  for (const [freq, q, level] of [[420, 0.8, 0.5], [1100, 1.1, 0.2]]) {
     const src = off.createBufferSource();
     src.buffer = noise;
     const band = off.createBiquadFilter();
@@ -840,10 +839,10 @@ export async function makeRiver(ctx) {
     src.connect(band).connect(g).connect(off.destination);
     src.start(t0);
   }
-  for (let i = 0; i < 180; i++) {
+  for (let i = 0; i < 110; i++) {
     const at = t0 + Math.random() * (seconds - 0.1);
-    const f = 700 + Math.random() * 1600;
-    sweep(off, off.destination, { t: at, from: f, to: f * 1.5, slide: 0.025, level: 0.03 + Math.random() * 0.05, length: 0.04, attack: 0.003 });
+    const f = 380 + Math.random() * 800;
+    sweep(off, off.destination, { t: at, from: f, to: f * 1.6, slide: 0.03, level: 0.05 + Math.random() * 0.05, length: 0.05, attack: 0.004 });
   }
   return off.startRendering();
 }
