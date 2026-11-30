@@ -125,10 +125,11 @@ export class MemoryMission extends SceneMission {
       b.addEventListener('click', () => this.turn(i));
       return b;
     });
+    // in the middle of the screen: the cards are all there is to look at
     this.setPanel(el('div', { class: 'panel memory-panel' }, [
       el('p', { class: 'program-title' }, ['Întoarce câte două cartonașe și găsește lingurile la fel.']),
       el('div', { class: 'memory-grid', style: `--cols: ${Math.min(4, this.cards.length / 2)}` }, this.buttons),
-    ]));
+    ]), false);
     for (const b of this.buttons) b.classList.add('is-up');
   }
 

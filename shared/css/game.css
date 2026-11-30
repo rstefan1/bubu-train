@@ -1408,6 +1408,11 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 @media (max-height: 560px) {
   .memory-card { aspect-ratio: 1; }
 }
+/* phones held upright (tall enough): three bigger cards a row, the last row centred */
+@media (max-width: 640px) and (min-height: 720px) and (orientation: portrait) {
+  .memory-grid { display: flex; flex-wrap: wrap; justify-content: center; }
+  .memory-card { width: calc((100% - 24px) / 3); }
+}
 /* sideways phones: all the cards in one row, so they fit under the HUD */
 @media (max-height: 520px) and (orientation: landscape) {
   .memory-panel { width: min(860px, 100%); }
