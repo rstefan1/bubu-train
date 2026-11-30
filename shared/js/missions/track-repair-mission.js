@@ -124,7 +124,8 @@ export class TrackRepairMission extends LineStopMission {
     /** @type {Sleeper} */
     const s = place.sleeper;
     const cx = x0 + SLEEPER_W / 2;
-    this.worker?.goTo(place.worldX + SLEEPER_W / 2 - 44);
+    // (just left of the sleeper: she never hides it)
+    this.worker?.goTo(place.worldX + SLEEPER_W / 2 - 80);
     this.worker?.work(s.step === 'spikes' ? 'hammer' : 'push');
     if (s.step === 'broken') {
       s.step = 'empty';
@@ -158,6 +159,14 @@ export class TrackRepairMission extends LineStopMission {
         }
       }
     }
+  }
+
+  /** The camera moves in on the cracked sleeper while it is mended (phones). */
+  closeUp() {
+    const place = /** @type {any} */ (this.stoppedAt);
+    if (!place || place.kind !== 'sleeper') return null;
+    // a little above the line: the note over the sleeper and Bubu working beside it are seen too
+    return { x: this.toScreen(place.worldX) + SLEEPER_W / 2, y: TRACK_Y - 40 - this.ctx.world.cameraY, size: 36 };
   }
 
   /** @returns {[number, string]} */
@@ -234,12 +243,12 @@ export class TrackRepairMission extends LineStopMission {
       c.fillRect(cx - w / 2 + 4, y + 4 + (1 - k) * 90, w - 8, 3);
       if (s.step === 'spikes') {
         // the spikes beside the rail: sticking up until hammered in
-        c.fillStyle = '#4a5160';
         for (let n = 0; n < this.config.spikes; n++) {
-          const sx = cx + (n % 2 ? 1 : -1) * (12 + Math.floor(n / 2) * 8);
-          const up = n < s.spikes ? 0 : 10;
-          c.fillRect(sx - 2, y - 2 - up, 4, up + 4);
-          c.fillRect(sx - 4, y - 4 - up, 8, 3);
+          const sx = cx + (n % 2 ? 1 : -1) * (13 + Math.floor(n / 2) * 8);
+          const up = n < s.spikes ? 0 : 14;
+          c.fillStyle = '#3d4654';
+          c.fillRect(sx - 2.5, y - 2 - up, 5, up + 5);
+          fillRoundRect(c, sx - 6, y - 6 - up, 12, 5, 2, n < s.spikes ? '#5f6b7a' : '#cfd8e3');
         }
       }
     }
