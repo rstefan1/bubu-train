@@ -10,6 +10,9 @@
  *      deeper with every stroke, sawdust flies, and the two halves roll off
  *      the track. Then the train climbs on.
  *
+ * Bubu gets off her train and saws with the child: she holds the handle of
+ * the saw and goes back and forth with it, then climbs back in.
+ *
  * A note with arrows ("Taie cu fierăstrăul!") shows the gesture. A tree cut
  * within a few seconds of the train stopping earns a star in the counter.
  * The mission takes the controls of the train and gives them back at the end.
@@ -26,6 +29,7 @@ import { drawFir, fillRoundRect } from '../gfx/shapes.js';
 import { TRACK_Y } from '../world/track.js';
 import { el } from '../ui/dom.js';
 import { leave } from '../ui/panel.js';
+import { BubuWorker, WORKER_SIZE } from './bubu-worker.js';
 import { Mission } from './mission.js';
 import { TrainPace } from './pace.js';
 
@@ -60,6 +64,10 @@ const SAW_TRAVEL = 2600;
 /** A tree cut within this many seconds of the stop earns a star. */
 const QUICK = 8;
 const SAWDUST = ['#e6c08a', '#d9b46a', '#f4e3c3'];
+/** Where Bubu's feet are while she saws: on the line, beside the trunk. */
+const SAW_FEET = TRACK_Y - 10;
+/** Half the length of the saw: Bubu holds its left end. */
+const SAW_HALF = 60;
 
 export class SawMission extends Mission {
   /**
@@ -86,6 +94,8 @@ export class SawMission extends Mission {
     /** @type {HTMLButtonElement | null} */
     this.button = null;
     this.particles = new Particles();
+    /** Bubu on foot, sawing. */
+    this.worker = new BubuWorker(ctx);
     /** @type {(e: KeyboardEvent) => void} */
     this.onKey = e => {
       if (e.code !== 'Space' || this.ctx.hud.paused) return;
@@ -156,6 +166,7 @@ export class SawMission extends Mission {
     const t = this.sawable();
     if (!t) return;
     t.cut = Math.min(1, t.cut + travel / SAW_TRAVEL);
+    if (this.worker.workT > 0.3) this.worker.work(null);
     const x = this.toScreen(t.worldX);
     this.particles.burst(x, TRACK_Y - 46 - this.ctx.world.cameraY, SAWDUST, 3, 140);
     if (Math.random() < 0.3) this.sound('brush', x);
@@ -166,7 +177,29 @@ export class SawMission extends Mission {
       if (this.time - t.reachedAt <= QUICK) this.quick += 1;
       this.ctx.hud.setCounter('🪓', this.trees.filter(x => x.state !== 'lying').length, this.trees.length);
       if (!this.next) this.ctx.hud.announce('Linia e liberă!', this.config.fact, 'Misiune', 4);
+      // Bubu climbs back in; the train waits for her
+      this.worker.comeBack();
     }
+  }
+
+  /**
+   * How far the saw is from the cut, sideways (it swings by itself while
+   * nobody saws, to show the gesture).
+   * @private
+   * @param {FallenTree} t
+   */
+  sawSwing(t) {
+    const x = this.toScreen(t.worldX);
+    return this.lastX === null ? Math.sin(this.time * 6) * 40 : (Number.isNaN(this.sawX) ? x : this.sawX) - x;
+  }
+
+  /**
+   * Where Bubu stands to hold the handle of the saw (world x of her middle).
+   * @private
+   * @param {FallenTree} t
+   */
+  handleX(t) {
+    return t.worldX + this.sawSwing(t) - SAW_HALF - WORKER_SIZE * 0.42;
   }
 
   /** @param {import('../core/input.js').PointerInfo} p */
@@ -198,6 +231,7 @@ export class SawMission extends Mission {
   update(dt) {
     this.time += dt;
     this.particles.update(dt);
+    this.worker.update(dt);
     const j = this.ctx.journey;
     for (const t of this.trees) {
       t.t += dt;
@@ -213,13 +247,24 @@ export class SawMission extends Mission {
     if (this.step === 'trees' && this.pace) {
       if (t) {
         const gap = t.worldX - STOP_BEFORE - j.distance;
-        this.pace.stopAt(gap);
-        if (t.reachedAt < 0 && gap < 6 && j.speed < 3) t.reachedAt = this.time;
-      } else {
+        // (not before Bubu is back in her window)
+        this.pace.stopAt(this.worker.aboard ? gap : 0);
+        if (t.reachedAt < 0 && gap < 6 && j.speed < 3) {
+          t.reachedAt = this.time;
+          this.worker.getOff(this.handleX(t), SAW_FEET);
+        }
+        // once there, she goes back and forth with the saw
+        if (t.reachedAt >= 0 && this.worker.arrived) {
+          this.worker.x = this.handleX(t);
+          this.worker.facing = 1;
+        }
+      } else if (this.worker.aboard) {
         this.pace.cruise();
+      } else {
+        this.pace.stopAt(0);
       }
     }
-    const done = this.step === 'trees' && this.trees.every(x => x.state === 'gone');
+    const done = this.step === 'trees' && this.trees.every(x => x.state === 'gone') && this.worker.aboard;
     this.endT = done ? this.endT + dt : 0;
     if (this.endT > 1 || this.phase === 'wrapping') this.finishMission();
   }
@@ -263,12 +308,14 @@ export class SawMission extends Mission {
       }
     }
     c.restore();
+    // Bubu, sawing
+    this.worker.draw(c);
     // the saw and the note showing the gesture
     const t = this.sawable();
     if (t) {
       const x = this.toScreen(t.worldX);
       const y = TRACK_Y - 30 - cam;
-      const swing = this.lastX === null ? Math.sin(this.time * 6) * 40 : (Number.isNaN(this.sawX) ? x : this.sawX) - x;
+      const swing = this.sawSwing(t);
       drawSaw(c, x + swing, y - 28 + t.cut * 22);
       if (t.cut < 0.15 || this.lastX === null) drawTouchNote(c, stage, x, y - 70, 'Taie cu fierăstrăul! ⟷');
     }
@@ -276,6 +323,7 @@ export class SawMission extends Mission {
   }
 
   dispose() {
+    if (!this.worker.aboard) this.ctx.world.train.setBubuVisible(true);
     this.ctx.world.panTarget = 0;
     this.pace?.release();
     this.ctx.hud.hideCounter();
