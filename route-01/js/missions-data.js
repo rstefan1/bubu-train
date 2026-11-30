@@ -141,8 +141,8 @@ export const WINTER_MISSIONS = {
         id: 'snowflakes-campulung-gura',
         title: 'Fulgii gemeni',
         text: 'Uită-te la fulgul din căsuța de sus, din stânga. Atinge fulgii care arată exact la fel!',
-        goal: 7,
-        models: 2,
+        goal: 9,
+        models: 3,
       },
     },
     {

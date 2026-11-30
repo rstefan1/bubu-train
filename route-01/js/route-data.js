@@ -131,8 +131,10 @@ export const WINTER_ROUTE = {
       cover: [[0, 1]],
     },
     // Câmpulung Moldovenesc → Gura Humorului: down the Moldova valley
+    // (slower while the snowflakes are caught; once they are, the station is near)
     {
-      duration: 36,
+      duration: 24,
+      slow: [[0.08, 0.9, 225]],
       biomes: [[0, 'city'], [0.12, 'hills'], [0.4, 'forest'], [0.7, 'hills'], [0.9, 'city']],
       snowfall: [[0, 0.3], [1, 0.2]],
       cover: [[0, 1]],
