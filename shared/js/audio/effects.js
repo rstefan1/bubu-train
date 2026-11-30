@@ -900,41 +900,16 @@ function boomSamples(ctx) {
 }
 
 /**
- * A few seconds of a river heard from the train: rushing water (noise in two
- * low bands that swells and settles) and the babbling of small waves (short
- * notes that rise quickly), rendered once into a sound to loop.
+ * A few seconds of a mountain river heard from the train, looping without a
+ * seam: a deep, soft rush of water and, over it, sparse bubbles of the
+ * water breaking over stones (the same bubbles as in pouring water, fewer,
+ * lower and softer). Tones that slide (the old "babble") sounded like a
+ * machine: real water is noise and bubbles.
  * @param {AudioContext} ctx
  * @returns {Promise<AudioBuffer>}
  */
 export async function makeRiver(ctx) {
-  const Offline = window.OfflineAudioContext || /** @type {any} */ (window).webkitOfflineAudioContext;
-  const seconds = 8;
-  const off = new Offline(1, Math.round(ctx.sampleRate * seconds), ctx.sampleRate);
-  const t0 = 0;
-  // noise as long as the whole sound, so no pattern repeats inside it
-  const noise = off.createBuffer(1, off.length, off.sampleRate);
-  const nd = noise.getChannelData(0);
-  for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-  // (the rush lies low and warm: a high, bright band would hiss like steam all the way)
-  for (const [freq, q, level] of [[420, 0.8, 0.5], [1100, 1.1, 0.2]]) {
-    const src = off.createBufferSource();
-    src.buffer = noise;
-    const band = off.createBiquadFilter();
-    band.type = 'bandpass';
-    band.frequency.value = freq;
-    band.Q.value = q;
-    const g = off.createGain();
-    // the water swells and settles, slowly and unevenly
-    for (let at = 0; at <= seconds; at += 0.5) g.gain.linearRampToValueAtTime(level * (0.7 + Math.random() * 0.5), t0 + at);
-    src.connect(band).connect(g).connect(off.destination);
-    src.start(t0);
-  }
-  for (let i = 0; i < 110; i++) {
-    const at = t0 + Math.random() * (seconds - 0.1);
-    const f = 380 + Math.random() * 800;
-    sweep(off, off.destination, { t: at, from: f, to: f * 1.6, slide: 0.03, level: 0.05 + Math.random() * 0.05, length: 0.05, attack: 0.004 });
-  }
-  return off.startRendering();
+  return waterSamples(ctx, 8, { rush: [700, 1300], hiss: 0.02, bubbles: 22, low: 220, high: 1500, size: 0.6 });
 }
 
 /**

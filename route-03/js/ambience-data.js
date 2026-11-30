@@ -14,7 +14,7 @@
 
 /** @type {import('../../shared/js/audio/ambience.js').AmbienceLayer} */
 // (soft: it is heard all the way, so it must never cover the train)
-const RIVER = { sound: 'river', level: 0.25 };
+const RIVER = { sound: 'river', level: 0.12 };
 
 /**
  * What is heard in the forest by day, now and then: birds singing (great
