@@ -7,8 +7,11 @@
  * of the bear, the split hoof of the deer, the "Y" of the hare (its long
  * hind feet land in front of the front ones), the straight line of the fox.
  * One track at a time; the animals are buttons, with one more than the
- * tracks (the boar). A wrong animal is a gentle mistake with a hint about
- * the shape; after a mistake, or a few seconds, the right one pulses.
+ * tracks (the boar). The child is left to think: no button ever shows the
+ * answer. A wrong animal is a gentle mistake ("look again"); only after a
+ * second one does Bubu say something about the shape of the track. Once
+ * the right animal is found, the next track comes soon, while Bubu's fact
+ * about the animal stays to be read.
  *
  * Configuration (besides id/title/text):
  *   animals   [{id, icon, label}] — the buttons
@@ -26,12 +29,12 @@ import { Mission, starsForMistakes } from './mission.js';
  * @typedef {import('./mission.js').MissionConfig & {animals: AnimalButton[], tracks: TrackSpec[]}} TracksConfig
  */
 
-/** Seconds without a choice before the right animal pulses. */
-const HINT_AFTER = 6;
 /** Seconds between the right animal and the next track (the fact stays in Bubu's bubble meanwhile). */
 const NEXT_TRACK = 1.2;
 /** Seconds after the last animal before the mission's end (time to read its fact). */
 const LAST_FACT = 3.5;
+/** Wrong choices on a track before Bubu says something about its shape. */
+const HINT_AFTER_MISTAKES = 2;
 
 /** One footprint of each animal, as SVG (fixed markup only), drawn round (0, 0) pointing up. */
 const PRINTS = {
@@ -86,7 +89,6 @@ export class TracksMission extends Mission {
     this.mistakes = 0;
     this.wrongHere = 0;
     this.time = 0;
-    this.idleSince = 0;
     this.busy = false;
     this.doneAt = -1;
     /** @type {Map<string, HTMLButtonElement>} */
@@ -135,7 +137,6 @@ export class TracksMission extends Mission {
     this.ui.count.textContent = `Urma ${this.current + 1} din ${this.config.tracks.length}`;
     if (!keepSays) this.ui.says.textContent = 'Ce animal a lăsat aceste urme?';
     this.wrongHere = 0;
-    this.idleSince = this.time;
   }
 
   /**
@@ -145,7 +146,6 @@ export class TracksMission extends Mission {
    */
   choose(a, button) {
     if (this.busy || this.doneAt >= 0) return;
-    this.idleSince = this.time;
     const t = this.config.tracks[this.current];
     if (a.id !== t.animal) {
       this.mistakes += 1;
@@ -154,11 +154,10 @@ export class TracksMission extends Mission {
       button.classList.remove('is-wrong');
       void button.offsetWidth;   // restart the shake animation
       button.classList.add('is-wrong');
-      this.ui.says.textContent = t.hint;
+      this.ui.says.textContent = this.wrongHere >= HINT_AFTER_MISTAKES ? t.hint : `Nu e ${a.label.toLowerCase()}. Mai uită-te la urme!`;
       return;
     }
     this.sound('collect');
-    this.buttons.get(t.animal)?.classList.remove('is-hint');
     // the fact is told by Bubu, inside the panel (a card above would be hidden by it)
     this.ui.says.textContent = `Da! Sunt urme de ${a.label.toLowerCase()}. ${t.fact}`;
     this.current += 1;
@@ -174,11 +173,6 @@ export class TracksMission extends Mission {
   /** @param {number} dt */
   update(dt) {
     this.time += dt;
-    const t = this.config.tracks[this.current];
-    if (t && this.doneAt < 0) {
-      const hint = this.wrongHere > 0 || this.time - this.idleSince > HINT_AFTER;
-      this.buttons.get(t.animal)?.classList.toggle('is-hint', hint);
-    }
     if (this.doneAt >= 0 && this.time - this.doneAt > 0.6) {
       this.complete(starsForMistakes(this.mistakes, 2, 0), this.mistakes === 0
         ? 'Perfect! Citești urmele ca un pădurar adevărat.'
