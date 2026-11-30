@@ -20,7 +20,7 @@
 
 import { drawTouchNote } from '../gfx/hints.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
-import { BubuWorker } from './bubu-worker.js';
+import { BubuWorker, GROUND_FEET } from './bubu-worker.js';
 import { Mission, starsForMistakes } from './mission.js';
 
 /**
@@ -37,6 +37,8 @@ const FINGER = 36;
 const ROOM = { left: 110, right: 50 };
 /** Two wheels side by side must be at least this far apart on screen (CSS pixels). */
 const WHEEL_GAP = 46;
+/** Where Bubu stands: in the snow in front of the wheels, low enough not to cover them. */
+const FEET = GROUND_FEET + 42;
 /** The kinds of car whose wheels are checked. */
 const COACHES = new Set(['forestCoach', 'coach']);
 
@@ -95,7 +97,7 @@ export class WheelTapMission extends Mission {
     this.ctx.hud.setCounter('🔨', 0, this.wheels.length);
     // Bubu gets off, by the first wheel
     const first = this.wheels[0];
-    if (first) this.worker.getOff(this.worldX(first) - 40);
+    if (first) this.worker.getOff(this.worldX(first) - 40, FEET);
   }
 
   /**
@@ -147,7 +149,7 @@ export class WheelTapMission extends Mission {
     const shift = world.panTarget - world.pan;
     const a = world.trainToStage({ x: span.left, y: -15 });
     const b = world.trainToStage({ x: span.right, y: -15 });
-    world.zoomOn({ left: a.x - shift, right: b.x - shift, top: a.y - 190, bottom: a.y + 70 });
+    world.zoomOn({ left: a.x - shift, right: b.x - shift, top: a.y - 190, bottom: a.y + 110 });
   }
 
   /** How close to a wheel a touch must be (stage units). @private */
@@ -178,7 +180,7 @@ export class WheelTapMission extends Mission {
     if (!best) return;
     const c = this.at(best);
     // Bubu walks to the wheel and strikes it
-    this.worker.goTo(this.worldX(best) - 40);
+    this.worker.goTo(this.worldX(best) - 40, FEET);
     this.worker.work('hammer');
     best.t = 0;
     if (this.step === 'test') {
