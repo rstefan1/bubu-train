@@ -23,8 +23,16 @@ function byId(id) {
 const ANNOUNCE_SECONDS = 6;
 /** Seconds before a briefing opens (a new scene can fade in first). */
 const BRIEFING_DELAY = 0.6;
-/** Seconds the result stays on screen. */
-const RESULT_SECONDS = 3.6;
+/** Seconds the result stays on screen, at least. */
+const RESULT_SECONDS = 4;
+
+/**
+ * Seconds a child who reads slowly needs for a text: a moment to notice it,
+ * then a little more than half a second for every word. A box never goes
+ * away before that (a tap on it closes it sooner).
+ * @param {string} text
+ */
+export const readingTime = text => 2.5 + 0.65 * text.split(/\s+/).filter(Boolean).length;
 /**
  * Seconds after the result appears when star `i` (1..3) pops in, leaving a
  * moment for the "mission won" sound first.
@@ -55,11 +63,23 @@ export class MissionHud {
     this.cardTimer = 0;
     this.resultTimer = 0;
     this.briefingTimer = 0;
+    /** True while a box that goes away by itself (an announcement, a result) is being read. */
+    this.cardTimed = false;
+    this.resultShown = false;
+    /**
+     * An announcement put aside while a result is shown: it comes back
+     * afterwards, for its whole time, so it is never lost.
+     * @type {{title: string, text: string, kicker: string, seconds: number} | null}
+     */
+    this.later = null;
     /** True while the briefing is open: the game does not advance. */
     this.paused = false;
     /** @type {{title: string, text: string, kicker: string} | null} instructions of the current mission */
     this.brief = null;
     this.el.briefingOk.addEventListener('click', () => this.closeBriefing());
+    // a child who has read a box closes it with a tap
+    this.el.card.addEventListener('click', () => this.hideAnnouncement());
+    this.el.result.addEventListener('click', () => this.hideResult());
     this.el.help.addEventListener('click', () => this.openBriefing());
     state.on('change', (/** @type {string} */ what) => {
       if (what === 'stars') this.el.stars.textContent = String(state.totalStars);
@@ -90,13 +110,29 @@ export class MissionHud {
    * @param {number} [seconds]  0 = stays until replaced or hidden
    */
   announce(title, text, kicker = 'Misiune', seconds = ANNOUNCE_SECONDS) {
+    // never shorter than a slow reader needs
+    const time = seconds > 0 ? Math.max(seconds, readingTime(`${title} ${text}`)) : 0;
+    if (this.resultShown) {
+      // the result is on screen, where the card goes: the card waits for it
+      this.later = { title, text, kicker, seconds: time };
+      return;
+    }
     const { card } = this.el;
     this.el.kicker.textContent = kicker;
     this.el.title.textContent = title;
     this.el.text.textContent = text;
     clearTimeout(this.cardTimer);
     show(card);
-    if (seconds > 0) this.cardTimer = window.setTimeout(() => this.hideAnnouncement(), seconds * 1000);
+    this.cardTimed = time > 0;
+    if (time > 0) this.cardTimer = window.setTimeout(() => this.hideAnnouncement(), time * 1000);
+  }
+
+  /**
+   * True while a message that goes away by itself is still being read (the
+   * train waits for it before it leaves, the journey's end waits for it).
+   */
+  get reading() {
+    return this.resultShown || this.cardTimed || !!this.later;
   }
 
   /**
@@ -185,6 +221,7 @@ export class MissionHud {
 
   hideAnnouncement() {
     clearTimeout(this.cardTimer);
+    this.cardTimed = false;
     hide(this.el.card);
   }
 
@@ -214,6 +251,14 @@ export class MissionHud {
    * @param {string} text
    */
   showResult(stars, text) {
+    // an announcement still being read comes back after the result
+    const { card } = this.el;
+    if (this.cardTimed && !card.hidden) {
+      this.later = {
+        title: this.el.title.textContent ?? '', text: this.el.text.textContent ?? '',
+        kicker: this.el.kicker.textContent ?? '', seconds: readingTime(`${this.el.title.textContent} ${this.el.text.textContent}`),
+      };
+    }
     this.hideAnnouncement();
     const { result, resultStars, resultText } = this.el;
     resultStars.replaceChildren(...[1, 2, 3].map(i => {
@@ -226,7 +271,32 @@ export class MissionHud {
     resultText.textContent = text;
     clearTimeout(this.resultTimer);
     show(result);
-    this.resultTimer = window.setTimeout(() => hide(result), RESULT_SECONDS * 1000);
+    this.resultShown = true;
+    const time = Math.max(RESULT_SECONDS, readingTime(text) + starDelay(3));
+    this.resultTimer = window.setTimeout(() => this.hideResult(), time * 1000);
+  }
+
+  /** Takes every message off the screen at once (a chapter started again). */
+  clearMessages() {
+    this.later = null;
+    this.hideResult();
+    this.hideAnnouncement();
+  }
+
+  /** Hides the result (and shows the announcement that waited for it, if any). */
+  hideResult() {
+    if (!this.resultShown) return;
+    clearTimeout(this.resultTimer);
+    this.resultShown = false;
+    hide(this.el.result);
+    const later = this.later;
+    if (!later) return;
+    // (it counts as being read until it is back on screen)
+    setTimeout(() => {
+      if (this.later !== later) return;
+      this.later = null;
+      this.announce(later.title, later.text, later.kicker, later.seconds);
+    }, 380);
   }
 }
 

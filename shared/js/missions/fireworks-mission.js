@@ -218,7 +218,8 @@ export class FireworksMission extends Mission {
       this.ctx.hud.hideCounter();
       this.ctx.hud.announce('Totul e pregătit!', this.config.fact, 'Misiune', 4);
       this.go('ready');
-    } else if (this.step === 'ready' && this.stepT > 4.5) {
+    } else if (this.step === 'ready' && this.stepT > 4.5 && !this.ctx.hud.reading) {
+      // (the time flies only once the child has read what Bubu said)
       this.go('flies');
       this.sound('whoosh');
     } else if (this.step === 'flies') {

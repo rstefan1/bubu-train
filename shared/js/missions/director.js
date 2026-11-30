@@ -17,7 +17,7 @@
  * director.
  *
  * When the train is ready to leave a station (its mission finished, or the
- * short stop over), the director emits "ready" (station), the locomotive
+ * short stop over, and the messages on screen read), the director emits "ready" (station), the locomotive
  * whistles and the train leaves once the whistle is over; at the last
  * station it emits "complete" (station) instead: the journey is over. If the `holdAt`
  * policy says so (e.g. at the end of a chapter), the train then waits until
@@ -157,7 +157,7 @@ export class MissionDirector extends Emitter {
     this.held = false;
     this.pending = null;
     this.ctx.hud.hideCounter();
-    this.ctx.hud.hideAnnouncement();
+    this.ctx.hud.clearMessages();
     this.ctx.world.zoomOn(null);
   }
 
@@ -170,7 +170,8 @@ export class MissionDirector extends Emitter {
     }
     if (this.readyIn !== Infinity) {
       this.readyIn -= dt;
-      if (this.readyIn <= 0) {
+      // the train (or the end of the journey) waits until the child has read the messages
+      if (this.readyIn <= 0 && !this.ctx.hud.reading) {
         this.readyIn = Infinity;
         const station = j.station;
         if (j.state === 'finished') {
