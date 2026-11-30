@@ -174,7 +174,7 @@ export class DepartureMission extends Mission {
     this.setPanel(null);
     const t = this.config.ticket;
     this.ctx.hud.instruct('Urcarea în tren', this.config.boardingText);
-    this.chip = el('div', { class: 'ticket-chip' }, [
+    this.chip = el('div', { class: 'ticket-chip ticket-chip--sky' }, [
       el('span', { class: 'ticket-chip__label' }, ['Biletul lui Bubu']),
       el('span', {}, [`Vagon ${t.car} · Loc ${t.seat}`]),
       el('small', {}, [this.config.tip]),
