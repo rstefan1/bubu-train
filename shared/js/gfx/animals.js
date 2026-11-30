@@ -81,8 +81,19 @@ export function drawAnimalIcon(c, kind, x, y, size, t, options = {}) {
  * @param {{flip?: boolean, running?: boolean}} [options]  flip: it looks right
  */
 export function drawAnimalStanding(c, kind, x, y, size, t, options = {}) {
+  const life = size * (LIFE_SIZE[kind] ?? 1);
+  drawAnimalIcon(c, kind, x, y - animalIconHeight(kind, life) / 2, life, t, options);
+}
+
+/**
+ * How tall an animal is when fitted in a square of side `size` (see
+ * {@link drawAnimalIcon}: the long animals are not as tall as the square).
+ * @param {AnimalKind} kind
+ * @param {number} size
+ */
+export function animalIconHeight(kind, size) {
   const [l, top, r, bottom] = BOXES[kind] ?? BOXES.fox;
-  drawAnimalIcon(c, kind, x, y - ((bottom - top) / 2) * ((size * (LIFE_SIZE[kind] ?? 1)) / Math.max(r - l, bottom - top)), size, t, { ...options, lifelike: true });
+  return (size * (bottom - top)) / Math.max(r - l, bottom - top);
 }
 
 /**

@@ -17,7 +17,7 @@
  */
 
 import { clamp, easeInOut, lerp } from '../core/math.js';
-import { drawAnimalIcon } from '../gfx/animals.js';
+import { LIFE_SIZE, animalIconHeight, drawAnimalIcon, drawAnimalStanding } from '../gfx/animals.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { fillRoundRect, glow } from '../gfx/shapes.js';
 import { TRACK_Y } from '../world/track.js';
@@ -26,6 +26,8 @@ import { zoomed } from '../gfx/ui-style.js';
 import { Mission } from './mission.js';
 import { leave } from '../ui/panel.js';
 
+/** How big the biggest animals (the bear) are on a halt: the side of their square (stage units). */
+const HALT_SIZE = 200;
 /** Cruising speed between the halts (stage units/s). */
 const DRIVE_SPEED = 400;
 /** Braking rate the automatic stop plans with (a little under the train's). */
@@ -245,8 +247,10 @@ export class ForestStopsMission extends Mission {
       if (h.state === 'boarding') {
         const k = easeInOut(clamp(h.t / HOP_TIME, 0, 1));
         const seat = this.seatAt(h);
-        const from = { x: x + 10, y: TRACK_Y + 4 - cam };
-        this.drawAnimal(c, h.animal, lerp(from.x, seat.x, k), lerp(from.y, seat.y, k) - Math.sin(Math.PI * k) * 170, lerp(64, 44, k));
+        // from where it waited on the halt, as big as it was there, to its seat at a window
+        const size = HALT_SIZE * LIFE_SIZE[h.animal];
+        const from = { x: x + 10, y: TRACK_Y + 34 - animalIconHeight(h.animal, size) / 2 - cam };
+        drawAnimalIcon(c, h.animal, lerp(from.x, seat.x, k), lerp(from.y, seat.y, k) - Math.sin(Math.PI * k) * 170, lerp(size, 66, k), this.time);
       }
       if (h.state === 'missed' && h.t < 2 && x > stage.viewLeft - 100) {
         c.save();
@@ -328,6 +332,12 @@ export class ForestStopsMission extends Mission {
     c.stroke();
     c.fillStyle = '#f4f8ff';
     fillRoundRect(c, x0 - 4, top - 6, x1 - x0 + 8, 10, 5, '#f4f8ff');
+    if (h.state === 'waiting' || h.state === 'missed') {
+      const hop = h.state === 'waiting' ? Math.abs(Math.sin(this.time * 3)) * 8 : 0;
+      // standing on the platform, as big next to the train as it really looks
+      // (the bear the biggest, the hare small), behind the sign so its name is read
+      drawAnimalStanding(c, h.animal, x + 10, top - hop, HALT_SIZE, this.time);
+    }
     // a lamp at the end of the platform
     c.fillStyle = '#4a5568';
     c.fillRect(x1 - 30, top - 170, 6, 170);
@@ -345,10 +355,6 @@ export class ForestStopsMission extends Mission {
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.fillText(h.stop, x, top - 133);
-    if (h.state === 'waiting' || h.state === 'missed') {
-      const hop = h.state === 'waiting' ? Math.abs(Math.sin(this.time * 3)) * 8 : 0;
-      this.drawAnimal(c, h.animal, x + 10, top - 30 - hop, 64);
-    }
   }
 
   /**
