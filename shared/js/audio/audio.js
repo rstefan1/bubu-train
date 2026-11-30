@@ -397,29 +397,22 @@ function normalizeBuffer(buffer) {
 }
 
 /**
- * Connects the sound button of the heads-up display. It has three states,
- * one after the other: everything on (🔊), no music (🔈: the train, the
- * whistle and the brakes are still heard), no sound at all (🔇).
+ * Connects the sound button of the heads-up display. It has two states:
+ * sound on (🔊: the music, the train and the effects) and sound off (🔇).
  * @param {AudioEngine} engine
  * @param {HTMLButtonElement} button
  */
 export function setupSoundButton(engine, button) {
+  // (an older version also had "no music": that choice can no longer be made, so it is forgotten)
+  if (engine.musicOff) engine.setMusicOff(false);
   const refresh = () => {
-    const state = engine.muted ? 'off' : engine.musicOff ? 'nomusic' : 'on';
-    button.textContent = { on: '🔊', nomusic: '🔈', off: '🔇' }[state];
-    const label = { on: 'Fără muzică', nomusic: 'Fără sunet', off: 'Pornește sunetul și muzica' }[state];
+    button.textContent = engine.muted ? '🔇' : '🔊';
+    const label = engine.muted ? 'Pornește sunetul' : 'Oprește sunetul';
     button.title = label;
     button.setAttribute('aria-label', label);
   };
   button.addEventListener('click', () => {
-    if (engine.muted) {
-      engine.setMuted(false);
-      engine.setMusicOff(false);
-    } else if (engine.musicOff) {
-      engine.setMuted(true);
-    } else {
-      engine.setMusicOff(true);
-    }
+    engine.setMuted(!engine.muted);
     refresh();
   });
   refresh();
