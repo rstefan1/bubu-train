@@ -34,6 +34,8 @@ import { TrainPace } from './pace.js';
 const YARD_Y = 893;
 /** Top of the band in which the houses are drawn (for the tint). */
 const BAND_TOP = 720;
+/** On phones held sideways the view goes down to here (below the yards and their fences). */
+const REVEAL_BOTTOM = YARD_Y + 70;
 /** Gravity and initial toss of a gift (stage units, seconds). */
 const GRAVITY = 1500;
 const TOSS_UP = -420;
@@ -201,6 +203,8 @@ export class DeliveryMission extends Mission {
   update(dt) {
     // the train moves to the middle of the screen: what comes is seen early
     this.ctx.world.lookAhead(this.phase === 'finished' ? null : LOOK_AHEAD);
+    // phones held sideways: the view a little lower, so the houses are seen whole
+    this.ctx.world.revealDown(this.phase === 'finished' ? null : REVEAL_BOTTOM);
     this.time += dt;
     this.cooldown -= dt;
     this.particles.update(dt);
@@ -431,6 +435,7 @@ export class DeliveryMission extends Mission {
     super.dispose();
     this.releasePace();
     this.ctx.world.lookAhead(null);
+    this.ctx.world.revealDown(null);
   }
 }
 

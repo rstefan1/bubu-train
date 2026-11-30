@@ -141,6 +141,21 @@ export class WorldView {
   }
 
   /**
+   * Raises the camera just enough for the world to be seen down to `bottom`
+   * (stage units, as drawn without the camera: e.g. the houses below the
+   * track). Only on phones held sideways, where the bottom of the world is
+   * cut off. null lets the camera come back.
+   * @param {number | null} bottom
+   */
+  revealDown(bottom) {
+    if (bottom === null || !LOW_SCREEN?.matches) {
+      this.minLift = 0;
+      return;
+    }
+    this.minLift = clamp(bottom - this.stage.viewBottom, 0, MAX_FRAME_LIFT);
+  }
+
+  /**
    * Moves the camera in, smoothly, so that a region of the stage fills the
    * middle of the screen (a mission that wants something seen close up, like
    * the parts of the locomotive); null moves it back out.
