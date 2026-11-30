@@ -98,7 +98,7 @@ export const WINTER_MISSIONS = {
         id: 'photos-viaducts',
         title: 'Fotografii de pe viaducte',
         text: 'Când trenul trece pe un viaduct, caută un animal în vale. Atinge-l ca să-i faci o fotografie.',
-        animals: ['🦌', '🦊', '🦉', '🐇'],
+        animals: ['deer', 'fox', 'owl', 'hare'],
         pace: { far: 480, slow: 120 },
       },
     },

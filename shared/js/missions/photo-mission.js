@@ -7,11 +7,12 @@
  * that moment of the game lands in a little album in the corner.
  *
  * Configuration (besides id/title/text):
- *   animals   emoji of the animals, one per viaduct, in order
+ *   animals   the animals (kinds drawn by gfx/animals.js), one per viaduct, in order
  *   pace      optional {far, slow}: the train crawls while an animal waits
  *             to be photographed (see TrainPace)
  */
 
+import { drawAnimalIcon } from '../gfx/animals.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { fillRoundRect, glow } from '../gfx/shapes.js';
 import { NEAR_GROUND_Y } from '../world/biomes/terrain.js';
@@ -28,11 +29,11 @@ const THUMB_H = 105;
  * @typedef {object} Sighting
  * @property {number} worldX   middle of the viaduct
  * @property {number} depth    depth of its valley
- * @property {string} animal
+ * @property {import('../gfx/animals.js').AnimalKind} animal
  * @property {'waiting' | 'taken' | 'missed'} state
  * @property {number} phase
  *
- * @typedef {import('./mission.js').MissionConfig & {animals: string[], pace?: import('./pace.js').PaceOptions}} PhotoConfig
+ * @typedef {import('./mission.js').MissionConfig & {animals: import('../gfx/animals.js').AnimalKind[], pace?: import('./pace.js').PaceOptions}} PhotoConfig
  */
 
 export class PhotoMission extends Mission {
@@ -135,10 +136,7 @@ export class PhotoMission extends Mission {
       if (s.state === 'waiting' && lifted) {
         glow(c, q.x, q.y, 70 * ui, `rgba(255,240,170,${0.25 + 0.15 * Math.sin(this.time * 4)})`, 'rgba(255,240,170,0)');
       }
-      c.font = `${Math.round(64 * ui)}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillText(s.animal, q.x, q.y);
+      drawAnimalIcon(c, s.animal, q.x, q.y, 96 * ui, this.time + s.phase);
     }
     // the photo is taken from what is on screen right now
     if (this.pending) this.takePhoto(this.pending);
