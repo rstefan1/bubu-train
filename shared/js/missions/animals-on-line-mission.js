@@ -110,7 +110,7 @@ export class AnimalsOnLineMission extends LineStopMission {
     if (p.reachedAt < 0 || this.time - p.reachedAt <= QUICK) this.quick += 1;
     this.ctx.hud.setCounter('⭐', this.quick, this.places.length);
     this.sound('hop', this.toScreen(p.worldX));
-    if (!this.next) this.ctx.hud.announce('Linia e liberă!', this.config.fact, 'Misiune', 4);
+    if (!this.next) this.doneTitle = 'Linia e liberă!';
   }
 
   /** @param {number} dt */

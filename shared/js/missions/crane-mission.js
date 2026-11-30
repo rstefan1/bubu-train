@@ -212,7 +212,7 @@ export class CraneMission extends Mission {
     if (this.goods.every(x => x.state === 'placed')) {
       this.doneAt = this.time;
       this.ctx.state.setFlag(this.config.flag);
-      this.ctx.hud.announce('Vagonul e încărcat!', this.config.fact, 'Misiune', 4);
+      this.doneTitle = 'Vagonul e încărcat!';
     }
   }
 

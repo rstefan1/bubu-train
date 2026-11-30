@@ -136,7 +136,7 @@ export class BalanceMission extends Mission {
     go.addEventListener('click', () => {
       showPanel(this.ctx.panel, null);
       this.ctx.state.setFlag(this.config.flag);
-      this.ctx.hud.announce('Vagonul e încărcat!', this.config.fact, 'Misiune', 4);
+      this.doneTitle = 'Vagonul e încărcat!';
       this.sound('collect');
       this.step = 'done';
       this.doneAt = this.time;

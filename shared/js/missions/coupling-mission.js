@@ -165,7 +165,7 @@ export class CouplingMission extends Mission {
     const p = this.toStage(this.wagonBack + (BUFFERS / 2) * SCALE, -50);
     this.particles.burst(p.x, p.y, SPARKS, 22, 220);
     this.ctx.state.setFlag(this.config.flag);
-    this.ctx.hud.announce('Cuplat!', this.config.fact, 'Misiune', 4);
+    this.doneTitle = 'Cuplat!';
     leave(this.button);
     this.button = null;
   }

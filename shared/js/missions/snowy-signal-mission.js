@@ -183,7 +183,7 @@ export class SnowySignalMission extends LineStopMission {
       if (p.reachedAt < 0 || p.clearAt - p.reachedAt <= QUICK) this.quick += 1;
       this.ctx.hud.setCounter('⭐', this.quick, this.places.length);
       this.sound('collect', this.head(p).x);
-      if (!this.next) this.ctx.hud.announce('Semnalele se văd!', this.config.fact, 'Misiune', 4);
+      if (!this.next) this.doneTitle = 'Semnalele se văd!';
     }
   }
 

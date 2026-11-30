@@ -120,7 +120,7 @@ export class WaterCraneMission extends Mission {
     } else {
       this.armTarget = 0;
       this.step = 'done';
-      this.ctx.hud.announce('Brațul e la loc', this.config.fact, 'Misiune', 4);
+      this.doneTitle = 'Brațul e la loc';
     }
   }
 

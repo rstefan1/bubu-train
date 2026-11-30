@@ -94,14 +94,11 @@ export class FirewoodMission extends Mission {
     if (this.loaded >= this.config.need) this.showEnd();
   }
 
-  /** @private The box is full: the fact, and back to the train. */
+  /** @private The box is full: a moment to see it, then the mission's end (with the fact). */
   showEnd() {
-    const go = el('button', { class: 'big-btn', type: 'button' }, ['Gata, la drum! 🚂']);
-    go.addEventListener('click', () => {
-      showPanel(this.ctx.panel, null);
-      this.doneAt = this.time;
-    });
-    this.ui.heap.replaceWith(el('p', { class: 'fact' }, [el('b', {}, ['Știai că? ']), this.config.fact]), go);
+    for (const b of this.ui.heap.querySelectorAll('button')) /** @type {HTMLButtonElement} */ (b).disabled = true;
+    this.doneTitle = 'Lada e plină!';
+    this.doneAt = this.time + 0.8;
   }
 
   /** @param {number} dt */

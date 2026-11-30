@@ -90,7 +90,7 @@ export class TeaMission extends Mission {
     this.cold = null;
     this.wait = NEXT;
     this.ctx.hud.setCounter('☕', this.served.size, this.total);
-    if (!this.queue.length) this.ctx.hud.announce('Toți copiii s-au încălzit!', this.config.fact, 'Misiune', 4);
+    if (!this.queue.length) this.doneTitle = 'Toți copiii s-au încălzit!';
   }
 
   /**

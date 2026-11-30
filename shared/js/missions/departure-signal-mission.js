@@ -236,7 +236,7 @@ export class DepartureSignalMission extends Mission {
         else {
           this.step = 'done';
           this.stepT = 0;
-          this.ctx.hud.announce('Linia e liberă!', this.config.fact, 'Misiune', 4);
+          this.doneTitle = 'Linia e liberă!';
         }
       }
     }

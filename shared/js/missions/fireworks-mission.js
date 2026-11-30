@@ -29,7 +29,7 @@
  *   flag       set when the children leave the train (they stay out)
  *   midnight   the journey's clock at midnight (minutes since the first day)
  *   wish       the words written in the sky at the end
- *   fact       shown after the rockets are set up
+ *   fact       told at the end, with the stars
  */
 
 import { clamp, smoothstep } from '../core/math.js';
@@ -263,7 +263,7 @@ export class FireworksMission extends Mission {
     }
     if (this.step === 'wire' && this.stepT > 1.2) {
       this.ctx.hud.hideCounter();
-      this.ctx.hud.announce('Totul e pregătit!', this.config.fact, 'Misiune', 4);
+      this.ctx.hud.announce('Totul e pregătit!', 'Acum așteptăm miezul nopții!', 'Misiune', 3);
       this.go('ready');
     } else if (this.step === 'ready' && this.stepT > 4.5 && !this.ctx.hud.reading) {
       // (the time flies only once the child has read what Bubu said)

@@ -4,9 +4,9 @@
  * A picture of the town's landmark is cut into a grid of square tiles, and
  * most tiles are turned. Each touch turns a tile by a quarter; the picture
  * is whole again when every tile stands upright. A small preview shows what
- * the picture should look like. When it is solved, a short real fact about
- * the place is shown, and the child continues the journey with a button
- * (so there is time to read it).
+ * the picture should look like. When it is solved, the whole picture stays
+ * for a moment, then the mission's end tells a short real fact about the
+ * place (the game waits there for the child to read it).
  *
  * Stars depend on the number of extra turns beyond the minimum needed.
  *
@@ -128,17 +128,16 @@ export class RotatePuzzleMission extends Mission {
     setTimeout(() => {
       this.grid?.parentElement?.classList.add('is-solved');
       for (const t of this.tiles) t.disabled = true;
-      const next = el('button', { class: 'big-btn', type: 'button' }, ['Mai departe! 🚂']);
-      next.addEventListener('click', () => this.complete(stars, stars === 3
-        ? 'Excelent! Ai refăcut imaginea din doar câteva mutări!'
-        : 'Bravo! Imaginea e din nou întreagă.'));
-      this.footer?.replaceChildren(
-        el('p', { class: 'puzzle-solved' }, [this.config.solvedText]),
-        el('p', { class: 'fact' }, [el('b', {}, ['Știai că? ']), this.config.fact]),
-        next,
-      );
-      next.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      this.footer?.replaceChildren(el('p', { class: 'puzzle-solved' }, [this.config.solvedText]));
     }, 450);
+    // a moment to see the whole picture, then the mission's end (with the fact)
+    setTimeout(() => {
+      if (this.phase === 'finished') return;
+      this.doneTitle = this.config.solvedText;
+      this.complete(stars, stars === 3
+        ? 'Excelent! Ai refăcut imaginea din doar câteva mutări!'
+        : 'Bravo! Imaginea e din nou întreagă.');
+    }, 1800);
   }
 
   /**

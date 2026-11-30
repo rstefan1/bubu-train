@@ -215,7 +215,7 @@ export class WheelTapMission extends Mission {
     if (changed >= this.config.cracked.length) {
       this.step = 'done';
       this.worker.comeBack();
-      this.ctx.hud.announce('Roțile sunt bune!', this.config.fact, 'Misiune', 4);
+      this.doneTitle = 'Roțile sunt bune!';
     }
   }
 

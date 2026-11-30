@@ -195,7 +195,7 @@ export class SledWorkshopMission extends Mission {
       const p = this.wagonCenter();
       this.particles.burst(p.x, p.y, SPARKS, 28, 260);
       this.sound('collect', p.x);
-      this.ctx.hud.announce('Săniile sunt în tren!', this.config.fact, 'Misiune', 4);
+      this.doneTitle = 'Săniile sunt în tren!';
       this.step = 'done';
       this.doneAt = this.time;
     });

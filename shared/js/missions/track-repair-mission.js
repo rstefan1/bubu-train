@@ -20,7 +20,7 @@
  * Configuration (besides id/title/text):
  *   stones   how many stones lie on the rails
  *   spikes   how many spikes hold the rail to the new sleeper
- *   fact     shown when the line is mended
+ *   fact     told at the end, once the line is mended
  */
 
 import { drawTouchNote } from '../gfx/hints.js';
@@ -88,7 +88,9 @@ export class TrackRepairMission extends LineStopMission {
     if (p.reachedAt < 0 || this.time - p.reachedAt <= QUICK) this.quick += 1;
     this.ctx.hud.setCounter('⭐', this.quick, this.places.length);
     this.sound('ding');
-    this.ctx.hud.announce(title, text, 'Misiune', 3.5);
+    // a step on the way is announced; the last one is the title of the mission's end
+    if (text) this.ctx.hud.announce(title, text, 'Misiune', 3.5);
+    else this.doneTitle = title;
   }
 
   /** @param {import('../core/input.js').PointerInfo} p */
@@ -140,7 +142,7 @@ export class TrackRepairMission extends LineStopMission {
       s.spikes += 1;
       this.sound('hammer', cx);
       this.particles.burst(cx + (s.spikes % 2 ? -22 : 22), y + 2, ['#c9ced6', '#ffffff'], 5, 110);
-      if (s.spikes >= this.config.spikes) this.cleared(place, 'Linia e reparată!', this.config.fact);
+      if (s.spikes >= this.config.spikes) this.cleared(place, 'Linia e reparată!');
     }
   }
 

@@ -125,7 +125,7 @@ export class BridgeRepairMission extends LineStopMission {
         this.ctx.hud.setCounter('🔨', fixed, this.config.holes);
         if (fixed >= this.config.holes) {
           this.markDone(b);
-          this.ctx.hud.announce('Podul e reparat!', this.config.fact, 'Misiune', 4);
+          this.doneTitle = 'Podul e reparat!';
         }
       }
     }

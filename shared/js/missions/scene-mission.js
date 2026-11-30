@@ -4,18 +4,17 @@
  * square in Cluj…).
  *
  * It provides what all of them share:
- *   - the scene fades in over the world and out again at the end;
- *   - the ending: a panel at the bottom with what was achieved, a short real
- *     fact about the place and a button back to the train;
+ *   - the scene fades in over the world (and stays behind the mission's end);
+ *   - the ending: what was achieved and a short real fact about the place,
+ *     told by the mission's end, over the scene;
  *   - cleaning up the panel, the announcement and the counter.
  */
 
 import { approach } from '../core/math.js';
-import { el } from '../ui/dom.js';
 import { Mission } from './mission.js';
 import { showPanel } from '../ui/panel.js';
 
-/** Seconds of the fade between the world and the scene. */
+/** Seconds of the fade from the world to the scene. */
 const FADE = 0.5;
 
 /**
@@ -24,7 +23,7 @@ const FADE = 0.5;
  * @property {string} fact       a real fact about the place
  * @property {number} stars
  * @property {string} result     sentence shown with the stars
- * @property {number} [delay=1.2]  seconds before the panel appears (time to enjoy the scene)
+ * @property {number} [delay=1.2]  seconds before the mission's end appears (time to enjoy the scene)
  */
 
 export class SceneMission extends Mission {
@@ -36,49 +35,32 @@ export class SceneMission extends Mission {
     super(ctx, config);
     /** Opacity of the scene (0 = the world is visible). */
     this.fade = 0;
-    this.leaving = false;
-    /** @type {[number, string] | null} stars and text, applied when the fade-out ends */
-    this.result = null;
   }
 
   /**
-   * To be called from update(): animates the fades and completes the mission
-   * once the scene has faded out.
+   * To be called from update(): fades the scene in over the world.
    * @protected
    * @param {number} dt
    */
   updateFade(dt) {
-    this.fade = approach(this.fade, this.leaving ? 0 : 1, 3 / FADE, dt);
-    if (this.leaving && this.fade < 0.02 && this.result) this.complete(...this.result);
-  }
-
-  /** True while the scene is shown (not fading out). */
-  get inScene() {
-    return !this.leaving;
+    this.fade = approach(this.fade, 1, 3 / FADE, dt);
   }
 
   /**
-   * Shows the ending panel; the mission completes when the child presses
-   * the button and the scene has faded out.
+   * Ends the mission once the child has had a moment to enjoy the scene:
+   * the mission's end (what was achieved, the stars and the fact about the
+   * place) comes over the scene, which stays behind it until "Mai departe".
    * @protected
    * @param {Ending} ending
    */
   showEnding(ending) {
     this.ctx.hud.hideAnnouncement();
-    const next = el('button', { class: 'big-btn', type: 'button' }, ['Înapoi la tren! 🚂']);
-    next.addEventListener('click', () => {
-      this.setPanel(null);
-      this.ctx.hud.hideCounter();
-      this.result = [ending.stars, ending.result];
-      this.leaving = true;
-    });
     setTimeout(() => {
       if (this.phase === 'finished') return;
-      this.setPanel(el('div', { class: 'panel panel--bottom' }, [
-        el('p', { class: 'puzzle-solved' }, [ending.doneText]),
-        el('p', { class: 'fact' }, [el('b', {}, ['Știai că? ']), ending.fact]),
-        next,
-      ]));
+      this.setPanel(null);
+      this.doneTitle = ending.doneText;
+      this.fact = ending.fact;
+      this.complete(ending.stars, ending.result);
     }, (ending.delay ?? 1.2) * 1000);
   }
 

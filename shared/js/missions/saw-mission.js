@@ -176,7 +176,7 @@ export class SawMission extends Mission {
       this.sound('thud', x);
       if (this.time - t.reachedAt <= QUICK) this.quick += 1;
       this.ctx.hud.setCounter('🪓', this.trees.filter(x => x.state !== 'lying').length, this.trees.length);
-      if (!this.next) this.ctx.hud.announce('Linia e liberă!', this.config.fact, 'Misiune', 4);
+      if (!this.next) this.doneTitle = 'Linia e liberă!';
       // Bubu climbs back in; the train waits for her
       this.worker.comeBack();
     }

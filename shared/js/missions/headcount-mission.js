@@ -302,7 +302,7 @@ export class HeadcountMission extends Mission {
         this.sound('collect');
         this.step = 'done';
         this.stepT = 0;
-        this.ctx.hud.announce('Toți sunt în tren!', this.config.fact, 'Misiune', 4);
+        this.doneTitle = 'Toți sunt în tren!';
       }
     }
     // the snowballs hit with a soft crunch now and then
