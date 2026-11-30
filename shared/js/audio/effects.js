@@ -65,7 +65,7 @@ const MIX = {
   hop: -4, flame: -5, whoosh: -6, ding: -5, drum: -2, thud: -5,
   // work on the line and at the locomotive: each its own sound
   hammer: -3, plank: -4, stone: -4, wheelTing: -2, wheelBonk: -2, logToss: -5, steamHiss: -6,
-  fuse: -8, pour: -6, snowStep: -14, crackle: -16,
+  fuse: -8, cup: -8, snowStep: -14, crackle: -16,
   // the fireworks at midnight: the rockets softly under their bursts, the bursts loud (the big moment)
   rocketLaunch: -8, rocketBurst: 5,
   // things around the train
@@ -113,8 +113,6 @@ const hz = f => f * pitch;
 
 /** The bang of a firework, made once for each context. @type {WeakMap<BaseAudioContext, AudioBuffer>} */
 const boomBuffers = new WeakMap();
-/** Pouring water for the tea, made once for each context. @type {WeakMap<BaseAudioContext, AudioBuffer>} */
-const pourBuffers = new WeakMap();
 
 /** @param {BaseAudioContext} ctx */
 function noiseOf(ctx) {
@@ -404,22 +402,10 @@ const SOUNDS = {
       noisePuff(ctx, out, { t: t + Math.random() * 1.1, length: 0.015, level: 0.1, type: 'highpass', from: 3000 + Math.random() * 3000, attack: 0.001 });
     }
   },
-  /** Hot tea poured into a mug: water running, higher as the mug fills. */
-  pour(ctx, out, t) {
-    let b = pourBuffers.get(ctx);
-    if (!b) pourBuffers.set(ctx, b = waterSamples(ctx, 1.2));
-    const src = ctx.createBufferSource();
-    src.buffer = b;
-    // (a little higher as the mug fills)
-    src.playbackRate.setValueAtTime(0.95, t);
-    src.playbackRate.linearRampToValueAtTime(1.15, t + 0.8);
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.3, t + 0.06);
-    g.gain.setValueAtTime(0.3, t + 0.55);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
-    src.connect(g).connect(out);
-    src.start(t, 0, 1);
+  /** A mug of hot tea handed over: the soft clink of a porcelain mug set down on its saucer. */
+  cup(ctx, out, t) {
+    strike(ctx, out, t, 2350, [[1, 1, 0.18], [2.1, 0.45, 0.1], [3.9, 0.2, 0.06]], 0.12);
+    strike(ctx, out, t + 0.11, 2350, [[1, 1, 0.12], [2.1, 0.4, 0.07]], 0.06);
   },
   /** A boot in the deep snow: a soft crunch. */
   snowStep(ctx, out, t) {
