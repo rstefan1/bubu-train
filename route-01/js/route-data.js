@@ -84,7 +84,7 @@ export const WINTER_ROUTE = {
     },
     // Cluj-Napoca → Dej: along the Someș (the candles mission sets the pace near the houses)
     {
-      duration: 36,
+      duration: 28,
       biomes: [[0, 'city'], [0.14, 'hills'], [0.86, 'city']],
       features: [{ type: 'bridge', at: 0.45, length: 360, depth: 120 }],
       snowfall: [[0, 0.45], [1, 0.35]],

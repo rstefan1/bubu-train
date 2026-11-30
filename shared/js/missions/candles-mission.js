@@ -74,8 +74,9 @@ export class CandlesMission extends Mission {
     const { houses, empty } = this.config;
     const plan = Array(houses).fill(true);
     let placed = 0;
+    // an empty house is never the first nor the last: the mission ends with a child waving
     while (placed < empty) {
-      const i = 1 + Math.floor(Math.random() * (houses - 1));
+      const i = 1 + Math.floor(Math.random() * (houses - 2));
       if (!plan[i] || !plan[i - 1] || plan[i + 1] === false) continue;
       plan[i] = false;
       placed += 1;
@@ -85,7 +86,7 @@ export class CandlesMission extends Mission {
     const j = this.ctx.journey;
     const length = hints.window ? (hints.window.to - hints.window.from) * j.segment.length : 15000;
     // never long empty stretches: with few houses the mission ends sooner
-    this.spacing = clamp((length - this.ctx.stage.width) / houses, 800, 2600);
+    this.spacing = clamp((length - this.ctx.stage.width) / houses, 800, 2000);
     this.nextWorldX = j.distance - this.ctx.world.anchorX + this.ctx.stage.viewRight + 150;
     /** @type {TrainPace | null} */
     this.pace = this.config.pace ? new TrainPace(j, this.config.pace) : null;

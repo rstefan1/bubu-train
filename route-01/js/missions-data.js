@@ -72,7 +72,7 @@ export const WINTER_MISSIONS = {
         id: 'candles-cluj-dej',
         title: 'Lumânări la ferestre',
         text: 'E noapte. Atinge casele unde un copil stă la fereastră, ca Bubu să-i aprindă o lumânare.',
-        houses: 5,
+        houses: 4,
         empty: 1,
         pace: { far: 520, slow: 110, brake: 450, near: { ahead: 60, behind: 420 } },
       },
