@@ -283,7 +283,11 @@ export class HeadcountMission extends Mission {
         const seat = this.config.children[kid.index].seat;
         train.passengers = train.passengers.filter(p => p.seat !== seat);
       }
+      const was = w.move;
       w.update(dt);
+      // a hop out of a window ends in the snow, with a crunch; running children crunch along
+      if (was?.kind === 'hop' && w.move !== was && w.y > 0) this.sound('snowStep', this.at(w.x, w.y).x);
+      else if (w.move?.kind === 'run' && Math.random() < dt * 3) this.sound('snowStep', this.at(w.x, w.y).x);
       if (!wasBusy || w.busy) continue;
       if (this.step === 'out') {
         kid.playing = true;
@@ -301,6 +305,8 @@ export class HeadcountMission extends Mission {
         this.ctx.hud.announce('Toți sunt în tren!', this.config.fact, 'Misiune', 4);
       }
     }
+    // the snowballs hit with a soft crunch now and then
+    if ((this.step === 'play' || this.step === 'call') && Math.random() < dt * 1.5) this.sound('crunch');
     if (this.step === 'out' && this.kids.every(k => k.playing)) {
       this.step = 'play';
       this.stepT = 0;

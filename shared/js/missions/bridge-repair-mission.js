@@ -115,7 +115,7 @@ export class BridgeRepairMission extends LineStopMission {
       this.sound('whoosh', x);
     } else {
       best.nails += 1;
-      this.sound('thud', x);
+      this.sound('hammer', x);
       this.particles.burst(x, y + 6, SPLINTERS, 6, 120);
       if (best.nails >= NAILS) {
         best.state = 'fixed';
@@ -140,7 +140,7 @@ export class BridgeRepairMission extends LineStopMission {
       if (k.state === 'flying' && k.t > 0.45) {
         k.state = 'loose';
         k.t = 0;
-        this.sound('hop');
+        this.sound('plank', this.toScreen(/** @type {any} */ (this.bridge).worldX + k.x));
       }
     }
   }

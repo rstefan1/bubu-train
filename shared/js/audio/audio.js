@@ -17,7 +17,9 @@
  *   music → musicBus → duck ─┬──────────────────────────↗
  *                            └→ reverb
  *
- * "out" is the mute switch. The reverb gives every place its own room (a
+ * "out" is the mute switch; after it, a limiter catches the peaks when many
+ * sounds meet (a burst of fireworks over the music), so nothing ever
+ * crackles or distorts on a small speaker. The reverb gives every place its own room (a
  * station hall, a tunnel, the open fields); "duck" briefly lowers the music
  * while an important sound plays, so it is always heard clearly.
  */
@@ -102,7 +104,14 @@ export class AudioEngine {
       this.ctx = ctx;
       this.out = ctx.createGain();
       this.out.gain.value = this.muted ? 0 : VOLUME;
-      this.out.connect(ctx.destination);
+      // the limiter: it only acts on the loudest peaks
+      const limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.value = -6;
+      limiter.knee.value = 4;
+      limiter.ratio.value = 12;
+      limiter.attack.value = 0.003;
+      limiter.release.value = 0.2;
+      this.out.connect(limiter).connect(ctx.destination);
       const room = ctx.createConvolver();
       room.buffer = makeRoom(ctx, REVERB_TAIL);
       this.wet = ctx.createGain();

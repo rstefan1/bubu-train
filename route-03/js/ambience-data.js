@@ -52,9 +52,9 @@ export const FOREST_PLACES = {
     events: [{ sound: 'birdsong', first: [2, 5], every: [6, 12], spread: 0.8 }],
   },
   /** a small station in the forest, by the river, full of the sounds of the forest */
-  forest: { layers: [{ sound: 'winter-wind', level: 0.4 }, RIVER], events: FOREST_DAY },
+  forest: { layers: [{ sound: 'winter-wind', level: 0.25 }, RIVER], events: FOREST_DAY },
   /** the forest at night (Paltin, waiting for midnight) */
-  night: { layers: [{ sound: 'winter-wind', level: 0.35 }, RIVER], events: FOREST_NIGHT },
+  night: { layers: [{ sound: 'winter-wind', level: 0.25 }, RIVER], events: FOREST_NIGHT },
 };
 
 /** @type {Record<string, import('../../shared/js/audio/ambience.js').AmbienceEvent[]>} what is heard in each landscape by day */

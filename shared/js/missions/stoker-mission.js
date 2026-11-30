@@ -144,7 +144,7 @@ export class StokerMission extends Mission {
   feed() {
     if (this.phase === 'finished' || this.logs.length >= 2) return;
     this.logs.push(0);
-    this.sound('whoosh');
+    this.sound('logToss');
   }
 
   /** @param {number} dt */
@@ -193,7 +193,7 @@ export class StokerMission extends Mission {
       if (this.valveT <= 0) {
         this.valveT = 2;
         this.overfires += 1;
-        this.sound('whoosh');
+        this.sound('steamHiss');
         const chimney = this.part('chimney');
         if (chimney) this.steam?.jet(chimney.x + chimney.w / 2 - 70, chimney.y + 40);
         this.ctx.hud.announce('Fochistul', 'Ajunge! Prea multe lemne fac fum negru și supapa lasă aburul să iasă.', 'Misiune', 2.5);

@@ -63,6 +63,9 @@ const MIX = {
   // small feedback, heard often
   collect: -3, oops: -5, star: -2, chirp: -8, crunch: -10, brush: -12, shutter: -3,
   hop: -4, flame: -5, whoosh: -6, ding: -5, drum: -2, thud: -5,
+  // work on the line and at the locomotive: each its own sound
+  hammer: -3, plank: -4, stone: -4, wheelTing: -2, wheelBonk: -2, logToss: -5, steamHiss: -6,
+  fuse: -8, pour: -6, snowStep: -14, crackle: -16,
   // the fireworks at midnight: the rockets softly under their bursts, the bursts loud (the big moment)
   rocketLaunch: -8, rocketBurst: 5,
   // things around the train
@@ -79,12 +82,12 @@ const MIX = {
 /** The effects that lower the music while they play, and for how long (seconds). */
 const DUCK = { success: 1, chime: 1.6, chapterEnd: 2, finale: 3, star: 0.5 };
 /** Least time between two of the same sound (rubbing snow would make dozens a second). */
-const MIN_GAP = { crunch: 0.11, tock: 0.04, brush: 0.15 };
+const MIN_GAP = { crunch: 0.11, tock: 0.04, brush: 0.15, snowStep: 0.06 };
 /** Random variation of every sound: pitch (± share) and volume (± dB). */
 const VARY_PITCH = 0.04;
 const VARY_DB = 1.5;
 /** Effects whose pitch must not vary (melodies that go with the music, or notes in a scale). */
-const FIXED_PITCH = new Set(['success', 'chapterEnd', 'finale', 'chime', 'collect', 'star', 'hop', 'churchBell']);
+const FIXED_PITCH = new Set(['success', 'chapterEnd', 'finale', 'chime', 'collect', 'star', 'hop', 'churchBell', 'wheelTing']);
 
 /** @type {WeakMap<BaseAudioContext, AudioBuffer>} one second of white noise per context */
 const noiseBuffers = new WeakMap();
@@ -121,6 +124,30 @@ function noiseOf(ctx) {
 }
 
 /**
+ * A frequency the context can play (under its Nyquist limit: the effects are
+ * also rendered at a low rate, to measure them).
+ * @param {BaseAudioContext} ctx
+ * @param {number} f
+ */
+const playable = (ctx, f) => Math.min(f, ctx.sampleRate * 0.45);
+
+/**
+ * Struck metal: a few inharmonic partials that ring and fade, the high ones
+ * first (a hammer on steel, a bell-like wheel).
+ * @param {BaseAudioContext} ctx
+ * @param {AudioNode} out
+ * @param {number} t
+ * @param {number} f       the lowest partial (Hz)
+ * @param {Array<[number, number, number]>} partials  [ratio, amount, seconds to fade]
+ * @param {number} level
+ */
+function strike(ctx, out, t, f, partials, level) {
+  for (const [ratio, amount, decay] of partials) {
+    sweep(ctx, out, { t, from: f * ratio, to: f * ratio * 0.998, slide: decay, level: level * amount, length: decay, attack: 0.001 });
+  }
+}
+
+/**
  * A puff of filtered noise (the raw material of whooshes, crunches, wind…).
  * @param {BaseAudioContext} ctx
  * @param {AudioNode} out
@@ -140,8 +167,8 @@ function noisePuff(ctx, out, { t, length, level, type, from, to = from, q = 1, a
   const f = ctx.createBiquadFilter();
   f.type = type;
   f.Q.value = q;
-  f.frequency.setValueAtTime(hz(from), t);
-  f.frequency.exponentialRampToValueAtTime(hz(to), t + length);
+  f.frequency.setValueAtTime(playable(ctx, hz(from)), t);
+  f.frequency.exponentialRampToValueAtTime(playable(ctx, hz(to)), t + length);
   const g = ctx.createGain();
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(level, t + attack);
@@ -167,8 +194,8 @@ function noisePuff(ctx, out, { t, length, level, type, from, to = from, q = 1, a
 function sweep(ctx, out, { t, from, to, slide, level, length, type = 'sine', attack = 0.003 }) {
   const osc = ctx.createOscillator();
   osc.type = type;
-  osc.frequency.setValueAtTime(hz(from), t);
-  osc.frequency.exponentialRampToValueAtTime(hz(to), t + slide);
+  osc.frequency.setValueAtTime(playable(ctx, hz(from)), t);
+  osc.frequency.exponentialRampToValueAtTime(playable(ctx, hz(to)), t + slide);
   const g = ctx.createGain();
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(level, t + attack);
@@ -316,10 +343,81 @@ const SOUNDS = {
       noisePuff(ctx, out, { t: at, length: 0.018 + Math.random() * 0.02, level: (0.05 + Math.random() * 0.07) * fade, type: 'highpass', from: 2800 + Math.random() * 3500, attack: 0.001 });
     }
   },
+  /** A hammer drives a nail or a spike: the bright "tink" of steel on steel and the knock of the wood. */
+  hammer(ctx, out, t) {
+    strike(ctx, out, t, 2100, [[1, 1, 0.12], [1.48, 0.6, 0.08], [2.3, 0.4, 0.05]], 0.16);
+    noisePuff(ctx, out, { t, length: 0.03, level: 0.35, type: 'highpass', from: 3000, attack: 0.001 });
+    noisePuff(ctx, out, { t, length: 0.08, level: 0.3, type: 'bandpass', from: 850, to: 600, q: 2.5, attack: 0.001 });
+    sweep(ctx, out, { t, from: 420, to: 220, slide: 0.06, level: 0.2, length: 0.09, attack: 0.002 });
+  },
+  /** A wooden plank (or a sleeper) laid in its place: a hollow wooden clack, and a smaller one as it settles. */
+  plank(ctx, out, t) {
+    for (const [at, level] of [[0, 1], [0.09, 0.45]]) {
+      noisePuff(ctx, out, { t: t + at, length: 0.07, level: 0.3 * level, type: 'bandpass', from: 1100, to: 700, q: 3, attack: 0.001 });
+      sweep(ctx, out, { t: t + at, from: 520, to: 300, slide: 0.05, level: 0.22 * level, length: 0.1, type: 'triangle', attack: 0.001 });
+    }
+  },
+  /** A stone pushed off the line rolls down the slope: knocks of rock on rock, fading away. */
+  stone(ctx, out, t) {
+    noisePuff(ctx, out, { t, length: 0.12, level: 0.3, type: 'bandpass', from: 1600, to: 900, q: 1.5, attack: 0.001 });
+    sweep(ctx, out, { t, from: 300, to: 160, slide: 0.08, level: 0.2, length: 0.12, attack: 0.002 });
+    for (let k = 1; k < 7; k++) {
+      const at = t + k * (0.11 + Math.random() * 0.06);
+      noisePuff(ctx, out, { t: at, length: 0.05, level: 0.22 * (1 - k / 8), type: 'bandpass', from: 1300 + Math.random() * 1500, q: 2, attack: 0.001 });
+    }
+    noisePuff(ctx, out, { t, length: 0.9, level: 0.06, type: 'lowpass', from: 900, to: 300, attack: 0.05 });
+  },
+  /** A hammer on a sound wheel: a clear, ringing "ting!", like a bell. */
+  wheelTing(ctx, out, t) {
+    strike(ctx, out, t, 1250, [[1, 1, 1.1], [2.76, 0.5, 0.6], [5.4, 0.25, 0.3], [8.9, 0.1, 0.15]], 0.14);
+    noisePuff(ctx, out, { t, length: 0.02, level: 0.25, type: 'highpass', from: 4000, attack: 0.001 });
+  },
+  /** A hammer on a cracked wheel: a short, dull "bonc" that dies at once (still heard on a phone). */
+  wheelBonk(ctx, out, t) {
+    sweep(ctx, out, { t, from: 380, to: 300, slide: 0.08, level: 0.3, length: 0.12, type: 'triangle', attack: 0.001 });
+    noisePuff(ctx, out, { t, length: 0.07, level: 0.3, type: 'bandpass', from: 600, to: 450, q: 2, attack: 0.001 });
+    strike(ctx, out, t, 700, [[1, 1, 0.09], [1.7, 0.6, 0.06]], 0.1);
+  },
+  /** A log thrown into the firebox: it flies, then lands with a wooden thump on the embers. */
+  logToss(ctx, out, t) {
+    noisePuff(ctx, out, { t, length: 0.25, level: 0.07, type: 'bandpass', from: 1800, to: 700, q: 1.2, attack: 0.05 });
+    noisePuff(ctx, out, { t: t + 0.3, length: 0.09, level: 0.3, type: 'bandpass', from: 700, to: 450, q: 2, attack: 0.001 });
+    sweep(ctx, out, { t: t + 0.3, from: 260, to: 140, slide: 0.08, level: 0.22, length: 0.14, attack: 0.002 });
+  },
+  /** Steam let out by the safety valve: a loud hiss that fades. */
+  steamHiss(ctx, out, t) {
+    noisePuff(ctx, out, { t, length: 1.2, level: 0.16, type: 'highpass', from: 3500, to: 2600, attack: 0.03 });
+    noisePuff(ctx, out, { t, length: 1, level: 0.06, type: 'bandpass', from: 1500, q: 0.8, attack: 0.05 });
+  },
+  /** A fuse catching and fizzing along. */
+  fuse(ctx, out, t) {
+    noisePuff(ctx, out, { t, length: 1.2, level: 0.08, type: 'highpass', from: 5000, to: 4000, attack: 0.02 });
+    for (let k = 0; k < 14; k++) {
+      noisePuff(ctx, out, { t: t + Math.random() * 1.1, length: 0.015, level: 0.1, type: 'highpass', from: 3000 + Math.random() * 3000, attack: 0.001 });
+    }
+  },
+  /** Hot tea poured into a mug: water running, higher as the mug fills. */
+  pour(ctx, out, t) {
+    noisePuff(ctx, out, { t, length: 0.6, level: 0.12, type: 'bandpass', from: 700, to: 1700, q: 3, attack: 0.04 });
+    noisePuff(ctx, out, { t, length: 0.6, level: 0.05, type: 'highpass', from: 4000, attack: 0.04 });
+  },
+  /** A boot in the deep snow: a soft crunch. */
+  snowStep(ctx, out, t) {
+    noisePuff(ctx, out, { t, length: 0.09, level: 0.12, type: 'bandpass', from: 1800 + Math.random() * 600, to: 900, q: 1.2, attack: 0.008 });
+  },
+  /** The campfire: a log cracks and a few sparks pop. */
+  crackle(ctx, out, t) {
+    const n = 1 + Math.floor(Math.random() * 3);
+    for (let k = 0; k < n; k++) {
+      noisePuff(ctx, out, { t: t + k * (0.04 + Math.random() * 0.08), length: 0.02, level: 0.2, type: 'bandpass', from: 1500 + Math.random() * 2500, q: 1.5, attack: 0.001 });
+    }
+  },
   /** Something heavy set down (the tree on its wagon). */
   thud(ctx, out, t) {
     sweep(ctx, out, { t, from: 120, to: 45, slide: 0.18, level: 0.3, length: 0.25, attack: 0.005 });
-    noisePuff(ctx, out, { t, length: 0.2, level: 0.08, type: 'lowpass', from: 700, to: 200 });
+    // (and a knock a phone's small speaker can play: without it, only a muffled puff is heard there)
+    sweep(ctx, out, { t, from: 240, to: 120, slide: 0.1, level: 0.18, length: 0.16, attack: 0.003 });
+    noisePuff(ctx, out, { t, length: 0.08, level: 0.18, type: 'bandpass', from: 750, to: 450, q: 1.6, attack: 0.002 });
   },
   /**
    * Two railway cars coupled: the buffers meet with a heavy clunk, the steel
@@ -712,9 +810,10 @@ export function starSound(engine, index) {
 }
 
 /**
- * A few seconds of a river heard from the train: rushing water (noise in two
- * bands that swells and settles) and the bubbling of small waves (short
- * notes that rise quickly), rendered once into a sound to loop.
+ * A few seconds of a mountain stream heard from the train: rushing water
+ * (noise in a few bright bands that swells and settles) and the babbling of
+ * small waves (short notes that rise quickly), rendered once into a sound
+ * to loop.
  * @param {AudioContext} ctx
  * @returns {Promise<AudioBuffer>}
  */
@@ -727,7 +826,8 @@ export async function makeRiver(ctx) {
   const noise = off.createBuffer(1, off.length, off.sampleRate);
   const nd = noise.getChannelData(0);
   for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-  for (const [freq, q, level] of [[500, 0.8, 0.5], [1700, 1.2, 0.25]]) {
+  // (a mountain stream is bright: its rush lies high, where it is heard clearly, not a low rumble)
+  for (const [freq, q, level] of [[1100, 0.7, 0.32], [2600, 0.9, 0.24], [5200, 0.8, 0.08]]) {
     const src = off.createBufferSource();
     src.buffer = noise;
     const band = off.createBiquadFilter();
@@ -740,10 +840,10 @@ export async function makeRiver(ctx) {
     src.connect(band).connect(g).connect(off.destination);
     src.start(t0);
   }
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < 180; i++) {
     const at = t0 + Math.random() * (seconds - 0.1);
-    const f = 350 + Math.random() * 700;
-    sweep(off, off.destination, { t: at, from: f, to: f * 1.6, slide: 0.03, level: 0.05 + Math.random() * 0.05, length: 0.05, attack: 0.004 });
+    const f = 700 + Math.random() * 1600;
+    sweep(off, off.destination, { t: at, from: f, to: f * 1.5, slide: 0.025, level: 0.03 + Math.random() * 0.05, length: 0.04, attack: 0.003 });
   }
   return off.startRendering();
 }

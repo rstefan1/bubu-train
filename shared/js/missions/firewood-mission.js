@@ -82,7 +82,7 @@ export class FirewoodMission extends Mission {
     }
     button.classList.add('is-packed');
     button.disabled = true;
-    this.sound('thud');
+    this.sound('logToss');
     this.ui.box.children[this.loaded]?.classList.add('is-full');
     this.loaded += 1;
     this.ui.count.textContent = `Lada de lemne: ${this.loaded} / ${this.config.need}`;

@@ -185,7 +185,7 @@ export class WheelTapMission extends Mission {
       if (best.tested) return;
       best.tested = true;
       const dull = best.cracked;
-      this.sound(dull ? 'thud' : 'ding', c.x);
+      this.sound(dull ? 'wheelBonk' : 'wheelTing', c.x);
       this.words.push({ x: c.x, y: c.y - 30, text: dull ? 'bonc' : 'ting!', good: !dull, t: 0 });
       const tested = this.wheels.filter(w => w.tested).length;
       this.ctx.hud.setCounter('🔨', tested, this.wheels.length);

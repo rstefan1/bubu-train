@@ -134,6 +134,8 @@ export class FireworksMission extends Mission {
     this.kids = null;
     /** The camera is moved in on the clearing. */
     this.closeUp = false;
+    /** Seconds until the campfire crackles again. */
+    this.crackleIn = 0;
   }
 
   start() {
@@ -226,7 +228,7 @@ export class FireworksMission extends Mission {
         this.setButton('🧨 Leagă fitilele', () => {
           if (this.step !== 'fuse') return;
           this.setButton(null);
-          this.sound('brush');
+          this.sound('fuse');
           this.go('wire');
         });
       }
@@ -245,6 +247,11 @@ export class FireworksMission extends Mission {
     const w = this.ctx.world;
     if (this.shown > 0 || Math.abs(w.panTarget - w.pan) < 10) this.shown = Math.min(1, this.shown + dt * 2.5);
     if (this.shown >= 1 && !this.kids) this.getOff();
+    // the campfire crackles once it is lit (until the fireworks drown it)
+    if (w.light.night > 0.5 && this.step !== 'show' && this.step !== 'done' && (this.crackleIn -= dt) <= 0) {
+      this.crackleIn = 0.4 + Math.random() * 1.2;
+      this.sound('crackle', this.fire.x);
+    }
     this.frameClearing();
     for (const kid of this.kids ?? []) {
       // a child leaves its window as it hops off

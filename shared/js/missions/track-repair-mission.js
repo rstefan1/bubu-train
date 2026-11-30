@@ -114,7 +114,7 @@ export class TrackRepairMission extends LineStopMission {
       this.worker?.work('push');
       best.gone = true;
       best.t = 0;
-      this.sound('thud', x0 + best.x);
+      this.sound('stone', x0 + best.x);
       this.particles.burst(x0 + best.x, y - best.r, DUST, 10, 160);
       if (place.stones.every((/** @type {Stone} */ s) => s.gone)) {
         this.cleared(place, 'Linia e liberă!', 'Pietrele s-au rostogolit la vale. Mai departe!');
@@ -138,7 +138,7 @@ export class TrackRepairMission extends LineStopMission {
       this.sound('whoosh', cx);
     } else if (s.step === 'spikes') {
       s.spikes += 1;
-      this.sound('thud', cx);
+      this.sound('hammer', cx);
       this.particles.burst(cx + (s.spikes % 2 ? -22 : 22), y + 2, ['#c9ced6', '#ffffff'], 5, 110);
       if (s.spikes >= this.config.spikes) this.cleared(place, 'Linia e reparată!', this.config.fact);
     }
@@ -155,7 +155,7 @@ export class TrackRepairMission extends LineStopMission {
         if (place.sleeper.step === 'sliding' && place.sleeper.t > 0.5) {
           place.sleeper.step = 'spikes';
           place.sleeper.t = 0;
-          this.sound('hop');
+          this.sound('plank');
         }
       }
     }

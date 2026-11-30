@@ -85,6 +85,7 @@ export class TeaMission extends Mission {
     if (this.coldT <= QUICK) this.quick += 1;
     this.served.add(this.cold);
     this.particles.burst(w.x, w.y - 10, SPARKS, 14, 160);
+    this.sound('pour', w.x);
     this.sound('collect', w.x);
     this.cold = null;
     this.wait = NEXT;
