@@ -26,7 +26,7 @@
 
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { el } from '../ui/dom.js';
-import { showPanel } from '../ui/panel.js';
+import { showBrief, showPanel } from '../ui/panel.js';
 import { Mission, starsForMistakes } from './mission.js';
 
 /**
@@ -106,7 +106,7 @@ export class SledWorkshopMission extends Mission {
 
   start() {
     this.phase = 'running';
-    this.showBench();
+    showBrief(this.ctx.panel, this.config, () => this.showBench());
   }
 
   /** @private The workshop: the model, the workbench and the parts. */
@@ -129,7 +129,6 @@ export class SledWorkshopMission extends Mission {
     showPanel(this.ctx.panel, el('div', { class: 'panel panel--wide sled-panel' }, [
       el('p', { class: 'panel-kicker' }, ['Misiune']),
       el('h2', { class: 'panel-title' }, [this.config.title]),
-      el('p', { class: 'panel-text panel-intro' }, [this.config.text]),
       el('div', { class: 'sled-work' }, [
         el('figure', { class: 'sled-card' }, [model, el('figcaption', {}, ['Modelul'])]),
         el('figure', { class: 'sled-card sled-card--bench' }, [this.bench, el('figcaption', {}, ['Sania ta'])]),
@@ -181,7 +180,7 @@ export class SledWorkshopMission extends Mission {
     const isPart = this.config.parts.some(p => p.id === part.id);
     if (this.says) {
       this.says.textContent = isPart
-        ? `Nu încă! Uită-te la conturul punctat. Acum urmează: ${next.label.toLowerCase()}.`
+        ? `Nu încă! Urmează: ${next.label.toLowerCase()}.`
         : part.reply ?? `${part.label} nu sunt la o sanie!`;
     }
   }

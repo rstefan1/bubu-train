@@ -22,7 +22,7 @@ import { drawBubu } from '../train/bubu.js';
 import { TRACK_Y } from '../world/track.js';
 import { el } from '../ui/dom.js';
 import { Mission, starsForMistakes } from './mission.js';
-import { leave, showPanel } from '../ui/panel.js';
+import { leave, showBrief, showPanel } from '../ui/panel.js';
 import { depotBodyColor } from '../depot/style.js';
 
 /**
@@ -82,7 +82,7 @@ export class DepartureMission extends Mission {
   start() {
     this.phase = 'running';
     this.ctx.world.train.setBubuVisible(false, true);
-    this.showTicket();
+    showBrief(this.ctx.panel, this.config, () => this.showTicket());
   }
 
   // ------------------------------------------------------------ step 1: ticket
@@ -132,7 +132,6 @@ export class DepartureMission extends Mission {
     this.setPanel(el('div', { class: 'panel ticket-panel' }, [
       el('p', { class: 'panel-kicker' }, ['Misiune']),
       el('h2', { class: 'panel-title' }, [this.config.title]),
-      el('p', { class: 'panel-text panel-intro' }, [this.config.text]),
       el('div', { class: 'ticket' }, [
         el('div', { class: 'ticket-head' }, [el('span', {}, ['Bilet de tren']), el('span', {}, [t.train])]),
         el('p', { class: 'ticket-route' }, [
@@ -206,7 +205,7 @@ export class DepartureMission extends Mission {
     this.setPanel(el('div', { class: 'panel panel--wide' }, [
       el('p', { class: 'panel-kicker' }, ['Misiune']),
       el('h2', { class: 'panel-title' }, ['Bagajul lui Bubu']),
-      el('p', { class: 'panel-text' }, ['Pune în valiză doar ce îi trebuie lui Bubu iarna. Trage lucrurile sau atinge-le.']),
+      el('p', { class: 'panel-text' }, ['Pune în valiză doar ce îi trebuie lui Bubu iarna.']),
       el('div', { class: 'luggage' }, [el('div', { class: 'luggage-items' }, buttons), suitcase]),
       el('p', { class: 'bubu-says' }, [el('img', { src: '../shared/assets/bubu.webp', alt: '', width: '56', height: '56' }), says]),
     ]));

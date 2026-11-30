@@ -270,7 +270,7 @@ export const WINTER_MISSIONS = {
       config: {
         id: 'puzzle-arad',
         title: 'Ceasul din Arad',
-        text: 'Vântul a răsucit piesele imaginii. Atinge piesele ca să le întorci la loc!',
+        text: 'Vântul a răsucit piesele. Atinge-le ca să le întorci la loc!',
         picture: 'arad-city-hall',
         grid: 4,
         solvedText: 'Ceasul din turn arată ora 16:00. Trenul pleacă la 16:03, deci repede înapoi în tren!',

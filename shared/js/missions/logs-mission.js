@@ -21,7 +21,7 @@
  */
 
 import { el } from '../ui/dom.js';
-import { showPanel } from '../ui/panel.js';
+import { showBrief, showPanel } from '../ui/panel.js';
 import { Mission, starsForMistakes } from './mission.js';
 
 /**
@@ -56,6 +56,11 @@ export class LogsMission extends Mission {
 
   start() {
     this.phase = 'running';
+    showBrief(this.ctx.panel, this.config, () => this.showWork());
+  }
+
+  /** @private The work panel, after the instructions. */
+  showWork() {
     const ruler = el('div', { class: 'logs-ruler' });
     const ticks = el('div', { class: 'logs-ticks', 'aria-hidden': 'true' },
       Array.from({ length: this.config.length + 1 }, (_, m) => el('span', {}, [String(m)])));
@@ -71,7 +76,6 @@ export class LogsMission extends Mission {
     showPanel(this.ctx.panel, el('div', { class: 'panel panel--wide logs-panel' }, [
       el('p', { class: 'panel-kicker' }, ['Misiune']),
       el('h2', { class: 'panel-title' }, [this.config.title]),
-      el('p', { class: 'panel-text panel-intro' }, [this.config.text]),
       el('div', { class: 'logs-wagon' }, [ruler, ticks]),
       el('div', { class: 'logs-pile' }, this.buttons),
       el('p', { class: 'bubu-says' }, [el('img', { src: '../shared/assets/bubu.webp', alt: '', width: '56', height: '56' }), says]),

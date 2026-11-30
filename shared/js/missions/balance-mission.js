@@ -23,7 +23,7 @@
  */
 
 import { el } from '../ui/dom.js';
-import { showPanel } from '../ui/panel.js';
+import { showBrief, showPanel } from '../ui/panel.js';
 import { Mission, starsForMistakes } from './mission.js';
 
 /**
@@ -62,11 +62,16 @@ export class BalanceMission extends Mission {
 
   start() {
     this.phase = 'running';
+    showBrief(this.ctx.panel, this.config, () => this.showWork());
+  }
+
+  /** @private The work panel, after the instructions. */
+  showWork() {
     const stackEl = el('div', { class: 'balance-stack' });
     const leftEl = el('div', { class: 'balance-side' });
     const rightEl = el('div', { class: 'balance-side' });
     const needle = el('div', { class: 'balance-needle' });
-    const says = el('span', {}, ['Unde punem baxurile? Acul cântarului trebuie să rămână la mijloc.']);
+    const says = el('span', {}, ['Unde punem baxurile? Acul trebuie să stea la mijloc.']);
     const toLeft = el('button', { class: 'big-btn balance-btn', type: 'button' }, ['⬅ Stânga']);
     const toRight = el('button', { class: 'big-btn balance-btn', type: 'button' }, ['Dreapta ➡']);
     toLeft.addEventListener('click', () => this.put('left'));
@@ -75,7 +80,6 @@ export class BalanceMission extends Mission {
     showPanel(this.ctx.panel, el('div', { class: 'panel panel--wide balance-panel' }, [
       el('p', { class: 'panel-kicker' }, ['Misiune']),
       el('h2', { class: 'panel-title' }, [this.config.title]),
-      el('p', { class: 'panel-text panel-intro' }, [this.config.text]),
       el('div', { class: 'balance-dial', 'aria-hidden': 'true' }, [el('div', { class: 'balance-mark' }), needle]),
       el('div', { class: 'balance-wagon' }, [leftEl, el('div', { class: 'balance-middle' }), rightEl]),
       el('div', { class: 'balance-controls' }, [toLeft, stackEl, toRight]),

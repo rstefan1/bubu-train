@@ -131,7 +131,7 @@ export const FREIGHT_MISSIONS = {
       config: {
         id: 'balance-vatra-dornei',
         title: 'Cântarul vagonului',
-        text: 'Încărcăm baxurile de apă minerală pe al treilea vagon. Pune fiecare teanc în stânga sau în dreapta, ca vagonul să stea drept.',
+        text: 'Pune fiecare teanc de baxuri în stânga sau în dreapta, ca vagonul să stea drept.',
         stacks: [4, 3, 3, 2, 1, 1],
         flag: 'loaded-water',
         crateText: 'Un curier aduce o ladă sigilată pentru copii. Pe ea scrie: „A NU SE DESCHIDE ÎNAINTE DE 31 DECEMBRIE!” Ce-o fi în ea?',
@@ -144,7 +144,7 @@ export const FREIGHT_MISSIONS = {
       config: {
         id: 'logs-ilva-mica',
         title: 'Buștenii la fix',
-        text: 'Ultimul vagon are 12 metri. Alege buștenii care îl umplu exact: fără loc gol și fără să iasă în afară!',
+        text: 'Vagonul are 12 metri. Alege buștenii care îl umplu exact!',
         length: 12,
         logs: [5, 5, 4, 3, 2],
         flag: 'loaded-logs',
@@ -168,7 +168,7 @@ export const FREIGHT_MISSIONS = {
       config: {
         id: 'tracks-stefanita',
         title: 'Urmele din zăpadă',
-        text: 'Am ajuns sus, în pădurea de la Dealu Ștefăniței. În zăpada proaspătă de lângă gară se văd urme de animale. Ce animal a lăsat fiecare urmă?',
+        text: 'În zăpadă sunt urme de animale. Ce animal a lăsat fiecare urmă?',
         animals: [
           { id: 'bear', icon: '🐻', label: 'Urs' },
           { id: 'deer', icon: '🦌', label: 'Cerb' },
@@ -190,7 +190,7 @@ export const FREIGHT_MISSIONS = {
       config: {
         id: 'pottery-sacel',
         title: 'Ulciorul negru',
-        text: 'Săcel e satul olarilor. Fă un ulcior negru, ca dar pentru copiii din tabără!',
+        text: 'Fă un ulcior negru, ca în satul olarilor din Săcel!',
         spins: 4,
         flag: 'jug',
         fact: 'La Săcel, olarii ard oalele într-un cuptor închis, plin de fum. Așa lutul se face negru și lucios.',
@@ -202,7 +202,7 @@ export const FREIGHT_MISSIONS = {
       config: {
         id: 'wishlist-viseu',
         title: 'Lista copiilor',
-        text: 'Am ajuns la Vișeu! Copiii din tabără vin pe rând și spun ce le trebuie. Dă-i fiecăruia ce are nevoie, din vagoane.',
+        text: 'Copiii spun ce le trebuie. Dă-i fiecăruia lucrul potrivit din vagoane.',
         wagons: [
           { label: 'Vagonul 1', goods: [{ id: 'food', icon: '🥔', label: 'Cartofi și făină' }, { id: 'blankets', icon: '🧶', label: 'Pături de lână' }] },
           { label: 'Vagonul 2', goods: [{ id: 'sleds', icon: '🛷', label: 'Sănii' }] },
@@ -230,7 +230,7 @@ export const FREIGHT_MISSIONS = {
       config: {
         id: 'sleds-campulung',
         title: 'Atelierul de sănii',
-        text: 'Meșterii din Câmpulung fac sănii de lemn. Construiește și tu una după model: alege piesele în ordine, de jos în sus.',
+        text: 'Construiește o sanie după model: alege piesele de jos în sus.',
         parts: [
           { id: 'runners', icon: '〰️', label: 'Tălpile' },
           { id: 'posts', icon: '🪵', label: 'Picioarele' },

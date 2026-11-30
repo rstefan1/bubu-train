@@ -16,7 +16,7 @@
  */
 
 import { el } from '../ui/dom.js';
-import { showPanel } from '../ui/panel.js';
+import { showBrief, showPanel } from '../ui/panel.js';
 import { Mission, starsForMistakes } from './mission.js';
 
 /**
@@ -95,6 +95,11 @@ export class TracksMission extends Mission {
 
   start() {
     this.phase = 'running';
+    showBrief(this.ctx.panel, this.config, () => this.showWork());
+  }
+
+  /** @private The work panel, after the instructions. */
+  showWork() {
     const snow = el('figure', { class: 'tracks-snow' });
     const says = el('span', {}, ['Ce animal a lăsat aceste urme?']);
     const count = el('span', { class: 'wish-count' });
@@ -110,7 +115,6 @@ export class TracksMission extends Mission {
     showPanel(this.ctx.panel, el('div', { class: 'panel panel--wide tracks-panel' }, [
       el('p', { class: 'panel-kicker' }, ['Misiune']),
       el('h2', { class: 'panel-title' }, [this.config.title]),
-      el('p', { class: 'panel-text panel-intro' }, [this.config.text]),
       el('div', { class: 'tracks-row' }, [snow, count]),
       el('div', { class: 'luggage-items tracks-animals' }, buttons),
       el('p', { class: 'bubu-says' }, [el('img', { src: '../shared/assets/bubu.webp', alt: '', width: '56', height: '56' }), says]),

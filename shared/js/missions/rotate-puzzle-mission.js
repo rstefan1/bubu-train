@@ -21,7 +21,7 @@ import { createOffscreen } from '../core/canvas-cache.js';
 import { LANDMARKS, PICTURE_SIZE } from '../gfx/landmarks.js';
 import { el } from '../ui/dom.js';
 import { Mission } from './mission.js';
-import { showPanel } from '../ui/panel.js';
+import { showBrief, showPanel } from '../ui/panel.js';
 
 /**
  * @typedef {import('./mission.js').MissionConfig & {
@@ -56,6 +56,11 @@ export class RotatePuzzleMission extends Mission {
 
   start() {
     this.phase = 'running';
+    showBrief(this.ctx.panel, this.config, () => this.showWork());
+  }
+
+  /** @private The work panel, after the instructions. */
+  showWork() {
     const n = this.config.grid;
     const draw = LANDMARKS[this.config.picture];
     if (!draw) throw new Error(`Unknown picture "${this.config.picture}"`);
@@ -90,7 +95,6 @@ export class RotatePuzzleMission extends Mission {
     this.setPanel(el('div', { class: 'panel panel--wide' }, [
       el('p', { class: 'panel-kicker' }, ['Misiune']),
       el('h2', { class: 'panel-title' }, [this.config.title]),
-      el('p', { class: 'panel-text panel-intro' }, [this.config.text]),
       el('div', { class: 'puzzle' }, [
         this.grid,
         el('figure', { class: 'puzzle-hint' }, [preview, el('figcaption', {}, ['Așa trebuie să arate'])]),

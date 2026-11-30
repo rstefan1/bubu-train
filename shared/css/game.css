@@ -567,9 +567,6 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 
 @media (max-height: 520px) and (orientation: landscape) {
   .panel .panel-kicker { display: none; }
-  /* the mission's description, already read in its instructions (the "?"
-     button shows it again): a low screen keeps its room for the game */
-  .panel .panel-intro { display: none; }
 }
 
 /* the instructions of a mission, on a panel of their own before the work

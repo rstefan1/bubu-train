@@ -19,7 +19,7 @@
  */
 
 import { el } from '../ui/dom.js';
-import { showPanel } from '../ui/panel.js';
+import { showBrief, showPanel } from '../ui/panel.js';
 import { Mission, starsForMistakes } from './mission.js';
 
 /**
@@ -56,6 +56,11 @@ export class WishlistMission extends Mission {
 
   start() {
     this.phase = 'running';
+    showBrief(this.ctx.panel, this.config, () => this.showWork());
+  }
+
+  /** @private The work panel, after the instructions. */
+  showWork() {
     const gift = this.children.find(c => c === this.config.gift);
     const groups = [...this.config.wagons, ...(gift ? [{ label: 'Din cabina lui Bubu', goods: [/** @type {any} */ (gift).good] }] : [])];
     const wagons = groups.map(w => el('div', { class: 'wish-wagon' }, [
@@ -77,7 +82,6 @@ export class WishlistMission extends Mission {
     showPanel(this.ctx.panel, el('div', { class: 'panel panel--wide wish-panel' }, [
       el('p', { class: 'panel-kicker' }, ['Misiune']),
       el('h2', { class: 'panel-title' }, [this.config.title]),
-      el('p', { class: 'panel-text panel-intro' }, [this.config.text]),
       el('div', { class: 'wish-bubble' }, [face, says, count]),
       el('div', { class: 'wish-wagons' }, wagons),
       el('p', { class: 'bubu-says' }, [el('img', { src: '../shared/assets/bubu.webp', alt: '', width: '56', height: '56' }), reply]),

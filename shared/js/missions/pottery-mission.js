@@ -21,7 +21,7 @@
  */
 
 import { el } from '../ui/dom.js';
-import { showPanel } from '../ui/panel.js';
+import { showBrief, showPanel } from '../ui/panel.js';
 import { Mission, starsForMistakes } from './mission.js';
 
 /** @typedef {import('./mission.js').MissionConfig & {spins: number, flag: string, fact: string}} PotteryConfig */
@@ -92,6 +92,11 @@ export class PotteryMission extends Mission {
 
   start() {
     this.phase = 'running';
+    showBrief(this.ctx.panel, this.config, () => this.showWork());
+  }
+
+  /** @private The work panel, after the instructions. */
+  showWork() {
     const work = el('figure', { class: 'sled-card sled-card--bench pot-card' });
     const model = el('figure', { class: 'sled-card pot-card' });
     // fixed markup only (see potSvg)
@@ -103,7 +108,6 @@ export class PotteryMission extends Mission {
     showPanel(this.ctx.panel, el('div', { class: 'panel panel--wide pot-panel' }, [
       el('p', { class: 'panel-kicker' }, ['Misiune']),
       el('h2', { class: 'panel-title' }, [this.config.title]),
-      el('p', { class: 'panel-text panel-intro' }, [this.config.text]),
       el('div', { class: 'sled-work' }, [model, work]),
       step,
       el('p', { class: 'bubu-says' }, [el('img', { src: '../shared/assets/bubu.webp', alt: '', width: '56', height: '56' }), says]),

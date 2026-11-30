@@ -15,7 +15,7 @@
  */
 
 import { el } from '../ui/dom.js';
-import { showPanel } from '../ui/panel.js';
+import { showBrief, showPanel } from '../ui/panel.js';
 import { Mission, starsForMistakes } from './mission.js';
 
 /**
@@ -41,6 +41,11 @@ export class FirewoodMission extends Mission {
 
   start() {
     this.phase = 'running';
+    showBrief(this.ctx.panel, this.config, () => this.showWork());
+  }
+
+  /** @private The work panel, after the instructions. */
+  showWork() {
     const items = this.config.items.slice().sort(() => Math.random() - 0.5);
     const heap = el('div', { class: 'luggage-items wood-heap' }, items.map(item => {
       const b = /** @type {HTMLButtonElement} */ (el('button', { class: 'luggage-item', type: 'button' }, [
@@ -57,7 +62,6 @@ export class FirewoodMission extends Mission {
     showPanel(this.ctx.panel, el('div', { class: 'panel panel--wide wood-panel' }, [
       el('p', { class: 'panel-kicker' }, ['Misiune']),
       el('h2', { class: 'panel-title' }, [this.config.title]),
-      el('p', { class: 'panel-text panel-intro' }, [this.config.text]),
       el('div', { class: 'wood-box-row' }, [box, count]),
       heap,
       el('p', { class: 'bubu-says' }, [el('img', { src: '../shared/assets/bubu.webp', alt: '', width: '56', height: '56' }), reply]),

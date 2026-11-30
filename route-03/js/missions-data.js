@@ -181,7 +181,7 @@ export const FOREST_MISSIONS = {
       config: {
         id: 'firewood-novat',
         title: 'Lemne pentru locomotivă',
-        text: 'Lângă magazia din Novăț e o grămadă de lemne. Umple lada de lângă cabină, dar numai cu lemne bune de pus pe foc!',
+        text: 'Umple lada locomotivei doar cu lemne bune de pus pe foc!',
         need: 6,
         items: [
           { icon: '🪵', label: 'Lemn uscat de fag', good: true },
