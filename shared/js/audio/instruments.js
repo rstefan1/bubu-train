@@ -1,7 +1,7 @@
 /**
  * @file The game's little instruments, synthesised: the music box that
- * plays the carols (and the notes of the missions), a hand bell, and the
- * soft chime that announces a station.
+ * plays the carols (and the notes of the missions), a soft bass, a hand
+ * bell, and the soft chime that announces a station.
  * Both are made of a few sine partials that ring and fade, so they sound
  * like small metal bells and fit together.
  */
@@ -21,8 +21,36 @@ export function freqOf(name) {
   return 440 * 2 ** ((midi - 69) / 12);
 }
 
+/** @type {WeakMap<BaseAudioContext, AudioBuffer>} a twentieth of a second of noise per context (the pluck of a tine) */
+const plucks = new WeakMap();
+
+/** @param {BaseAudioContext} ctx */
+function pluckNoise(ctx) {
+  let b = plucks.get(ctx);
+  if (!b) {
+    const n = Math.round(ctx.sampleRate * 0.05);
+    b = ctx.createBuffer(1, n, ctx.sampleRate);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
+    plucks.set(ctx, b);
+  }
+  return b;
+}
+
 /**
- * One note of the music box: a bright, bell-like tone that rings and fades.
+ * The partials of a music box's tine: [ratio to the note, amount, share of
+ * the ring it lasts]. A steel tine is not a string: besides its note it has
+ * a few high, slightly "out of tune" partials that ring only for a moment,
+ * so the tone is bright when plucked and soft and round as it fades.
+ */
+const TINE = [[1, 1, 1], [2, 0.16, 0.42], [3, 0.05, 0.24], [5.43, 0.09, 0.11], [8.9, 0.035, 0.05]];
+
+/**
+ * One note of the music box: a steel tine plucked, bright at first, then
+ * ringing softly and fading. Every partial fades at its own pace (the high
+ * ones first), the note itself is a pair of tones a hair apart (it shimmers
+ * a little, like a real tine, instead of beeping), and a tiny "tick" of the
+ * pin plucking the tine starts it.
  * @param {BaseAudioContext} ctx
  * @param {AudioNode} out
  * @param {number} f       frequency
@@ -31,21 +59,68 @@ export function freqOf(name) {
  * @param {number} [level=0.22]
  */
 export function musicBox(ctx, out, f, t, length, level = 0.22) {
-  const decay = Math.max(0.6, Math.min(2.2, length * 2.2));
+  const ring = Math.max(0.7, Math.min(2.6, length * 2.4));
   const g = ctx.createGain();
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(level, t + 0.004);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+  g.gain.value = level;
   g.connect(out);
-  for (const [ratio, amount] of [[1, 1], [2, 0.32], [3, 0.1], [4.16, 0.06]]) {
+  const top = ctx.sampleRate * 0.45;
+  for (const [ratio, amount, share] of TINE) {
+    if (f * ratio > top) continue;
+    const decay = Math.max(0.05, ring * share);
+    // the note shimmers (two tones a hair apart); the high partials are single
+    const pair = ratio === 1 ? [-0.35, 0.35] : [0];
+    for (const beat of pair) {
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = f * ratio + beat;
+      const pg = ctx.createGain();
+      const a = amount / pair.length;
+      pg.gain.setValueAtTime(0.0001, t);
+      pg.gain.linearRampToValueAtTime(a, t + 0.003);
+      // a quick drop just after the pluck, then the long, soft ring
+      if (ratio === 1) pg.gain.exponentialRampToValueAtTime(a * 0.55, t + 0.09);
+      pg.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+      osc.connect(pg).connect(g);
+      osc.start(t);
+      osc.stop(t + decay + 0.05);
+    }
+  }
+  // the pin plucking the tine
+  const tick = ctx.createBufferSource();
+  tick.buffer = pluckNoise(ctx);
+  const band = ctx.createBiquadFilter();
+  band.type = 'bandpass';
+  band.frequency.value = Math.min(top, f * 4);
+  band.Q.value = 1.5;
+  const tg = ctx.createGain();
+  tg.gain.value = 0.12;
+  tick.connect(band).connect(tg).connect(g);
+  tick.start(t);
+}
+
+/**
+ * A soft plucked bass note (a felt-covered low string): a round tone with
+ * a little warmth above it, fading over the bar.
+ * @param {BaseAudioContext} ctx
+ * @param {AudioNode} out
+ * @param {number} f
+ * @param {number} t
+ * @param {number} length  seconds until the next bass note
+ * @param {number} [level=0.1]
+ */
+export function softBass(ctx, out, f, t, length, level = 0.1) {
+  const ring = Math.min(2.4, Math.max(0.6, length));
+  for (const [ratio, amount, share] of [[1, 1, 1], [2, 0.3, 0.5], [3, 0.08, 0.3]]) {
     const osc = ctx.createOscillator();
     osc.type = 'sine';
     osc.frequency.value = f * ratio;
-    const pg = ctx.createGain();
-    pg.gain.value = amount;
-    osc.connect(pg).connect(g);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(level * amount, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + ring * share);
+    osc.connect(g).connect(out);
     osc.start(t);
-    osc.stop(t + decay + 0.05);
+    osc.stop(t + ring * share + 0.05);
   }
 }
 

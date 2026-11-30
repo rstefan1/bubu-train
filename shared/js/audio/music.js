@@ -1,6 +1,11 @@
 /**
  * @file The Christmas music: songs played note by note on a music box, with
- * a soft bass and, for the jingle song, sleigh bells.
+ * the chord of every bar strummed softly under the tune, a soft bass and,
+ * for the jingle song, sleigh bells.
+ *
+ * Played like a person would, not like a machine: every note comes a hair
+ * early or late and a little louder or softer, and the first beat of a bar
+ * is leant on.
  *
  * The notes are scheduled a little ahead on the audio clock (so the rhythm
  * stays exact even if the game stutters), and the song loops. Only one song
@@ -17,12 +22,18 @@
  * the way, as in real life) and comes in more slowly.
  */
 
-import { freqOf, musicBox } from './instruments.js';
+import { freqOf, musicBox, softBass } from './instruments.js';
 
 /** How far ahead notes are scheduled (seconds). */
 const LOOKAHEAD = 0.35;
 /** Seconds to fade between songs or to a new volume. */
 const FADE = 1.2;
+/** How far a note may stray from the beat (seconds), and its loudness (share). */
+const HUMAN_TIME = 0.012;
+const HUMAN_LEVEL = 0.15;
+/** Semitones above the root of the notes of a chord (a major triad), and their volume. */
+const TRIAD = [0, 4, 7];
+const CHORD_LEVEL = 0.055;
 /** Coming from afar: the muffling (low-pass, Hz) and the slower fade (seconds). */
 const FAR_CUTOFF = 1400;
 const FAR_FADE = 3.5;
@@ -131,7 +142,12 @@ export class Music {
     if (c.time < ctx.currentTime - 0.5) c.time = ctx.currentTime + 0.05;
     while (c.time < ctx.currentTime + LOOKAHEAD) {
       const [note, beats] = c.song.notes[c.index];
-      if (note) this.bell(freqOf(note), c.time, c.gain, beats * spb);
+      const onBar = Math.abs((c.beat - c.song.pickup) % c.song.bar) < 1e-6;
+      if (note) {
+        const lean = onBar ? 1.1 : 0.95;
+        const level = 0.22 * lean * (1 - HUMAN_LEVEL / 2 + Math.random() * HUMAN_LEVEL);
+        this.bell(freqOf(note), c.time + (Math.random() * 2 - 1) * HUMAN_TIME, c.gain, beats * spb, level);
+      }
       // on the grid of half beats inside this note: the bass on the first beat
       // of every bar, the sleigh bells on every half beat
       const from = c.beat - c.song.pickup;
@@ -140,7 +156,10 @@ export class Music {
         const t = c.time + (at - from) * spb;
         if (Math.abs(at % c.song.bar) < 1e-6) {
           const root = c.song.chords[Math.round(at / c.song.bar)];
-          if (root) this.bass(freqOf(`${root}3`), t, c.gain, c.song.bar * spb);
+          if (root) {
+            this.bass(freqOf(`${root}3`), t, c.gain, c.song.bar * spb);
+            this.chord(freqOf(`${root}4`), t, c.gain, c.song.bar * spb);
+          }
         }
         if (c.song.sleighBells) this.jingle(t, c.gain, Math.abs(at % 1) < 1e-6);
       }
@@ -161,9 +180,10 @@ export class Music {
    * @param {number} t
    * @param {AudioNode} out
    * @param {number} length  seconds the note is meant to last
+   * @param {number} level
    */
-  bell(f, t, out, length) {
-    musicBox(/** @type {AudioContext} */ (this.engine.ctx), out, f, t, length);
+  bell(f, t, out, length, level) {
+    musicBox(/** @type {AudioContext} */ (this.engine.ctx), out, f, Math.max(t, this.engine.ctx?.currentTime ?? t), length, level);
   }
 
   /**
@@ -175,17 +195,23 @@ export class Music {
    * @param {number} length
    */
   bass(f, t, out, length) {
+    softBass(/** @type {AudioContext} */ (this.engine.ctx), out, f, t, length, 0.1);
+  }
+
+  /**
+   * The chord of a bar, strummed softly under the tune (low on the music
+   * box, its notes a moment apart, as on a harp).
+   * @private
+   * @param {number} f  the root, in the octave under the tune
+   * @param {number} t
+   * @param {AudioNode} out
+   * @param {number} length  seconds of the bar
+   */
+  chord(f, t, out, length) {
     const ctx = /** @type {AudioContext} */ (this.engine.ctx);
-    const osc = ctx.createOscillator();
-    osc.type = 'triangle';
-    osc.frequency.value = f;
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.09, t + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + Math.min(2.5, length));
-    osc.connect(g).connect(out);
-    osc.start(t);
-    osc.stop(t + Math.min(2.5, length) + 0.05);
+    TRIAD.forEach((semis, i) => {
+      musicBox(ctx, out, f * 2 ** (semis / 12), t + 0.03 + i * 0.025, length * 0.7, CHORD_LEVEL);
+    });
   }
 
   /**
