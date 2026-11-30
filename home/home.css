@@ -226,13 +226,22 @@ body {
   transition: transform .22s var(--spring);
 }
 .route-item:nth-child(even) { transform: rotate(.7deg); }
-/* under the mouse (or focused): the ticket is picked up, straight, closer */
-.route-item:has(.route-card:hover), .route-item:has(.route-card:focus-visible) {
-  z-index: 1;
-  filter: drop-shadow(0 6px 4px rgba(60, 40, 10, .3)) drop-shadow(0 22px 26px rgba(20, 40, 20, .38));
-  transform: translateY(-6px) scale(1.09) rotate(0deg);
+/* under the mouse (or focused): the ticket is picked up, straight, closer.
+   Only with a mouse: on phones a tap leaves the card "hovered" and redrawing
+   the big shadow and the cut ticket at every frame freezes the browser. */
+@media (hover: hover) and (pointer: fine) {
+  .route-item:has(.route-card:hover), .route-item:has(.route-card:focus-visible) {
+    z-index: 1;
+    filter: drop-shadow(0 6px 4px rgba(60, 40, 10, .3)) drop-shadow(0 22px 26px rgba(20, 40, 20, .38));
+    transform: translateY(-6px) scale(1.09) rotate(0deg);
+  }
+  .route-item:has(.route-card:active) { transform: translateY(-2px) scale(1.04); transition-duration: .08s; }
 }
-.route-item:has(.route-card:active) { transform: translateY(-2px) scale(1.04); transition-duration: .08s; }
+/* phones and tablets: no animation at all when a ticket is touched */
+@media (hover: none), (pointer: coarse) {
+  .route-item, .route-go { transition: none; }
+  .route-card::after { display: none; }
+}
 .route-card {
   --stub: 104px;
   /* light yellow-brown cardboard: fine fibres (a noise drawn by the browser), a faint grain, the board */
@@ -266,9 +275,11 @@ body {
   transform: translateX(-110%);
   pointer-events: none;
 }
-.route-card:hover::after, .route-card:focus-visible::after { transform: translateX(260%); transition: transform .7s ease; }
-.route-card:hover .route-go, .route-card:focus-visible .route-go { transform: scale(1.12); box-shadow: 0 3px 0 var(--green-dark), 0 0 0 4px rgba(255, 255, 255, .7); }
-.route-card:hover .route-go::after, .route-card:focus-visible .route-go::after { content: " ▶"; }
+@media (hover: hover) and (pointer: fine) {
+  .route-card:hover::after, .route-card:focus-visible::after { transform: translateX(260%); transition: transform .7s ease; }
+  .route-card:hover .route-go, .route-card:focus-visible .route-go { transform: scale(1.12); box-shadow: 0 3px 0 var(--green-dark), 0 0 0 4px rgba(255, 255, 255, .7); }
+  .route-card:hover .route-go::after, .route-card:focus-visible .route-go::after { content: " ▶"; }
+}
 .route-card:focus-visible .ticket-main { outline: 4px solid var(--gold); outline-offset: -6px; }
 .route-card--plain { padding: 20px; font-size: 20px; font-weight: 700; }
 
