@@ -122,7 +122,7 @@ export class ChapterScreens {
    * @param {number} info.stars
    * @param {number} info.max
    * @param {import('../game/chapters.js').Chapter | undefined} info.next
-   * @param {boolean} info.canContinue  false when replaying a chapter
+   * @param {boolean} info.canContinue  the next chapter can be played now (the button to it is shown)
    * @returns {Promise<'next' | 'menu'>}
    */
   chapterEnd({ chapter, stars, max, next, canContinue }) {

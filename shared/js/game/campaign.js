@@ -11,7 +11,9 @@
  * Chapters unlock one after another. A finished chapter can be replayed:
  * the replay starts from a copy of the state the player had at the start of
  * that chapter, does not touch the saved journey, and only keeps the better
- * stars. After the whole journey is finished once, every chapter is open.
+ * stars; at its end the child can go on into the next chapter (replayed too
+ * if it was finished, or the saved journey where it stopped). After the
+ * whole journey is finished once, every chapter is open.
  * The teacher can open every chapter with a URL parameter, to check them.
  */
 
@@ -214,12 +216,19 @@ export class Campaign {
 
     if (this.mode === 'replay') this.keepBestStars();
     const { stars, max } = this.book.stars(chapter, this.state);
-    const choice = await this.screens.chapterEnd({
-      chapter, stars, max, next: this.book.next(chapter), canContinue: this.mode === 'main',
-    });
-    if (choice === 'next') {
-      const next = this.book.next(chapter);
-      if (next) this.announceChapter(next);
+    const next = this.book.next(chapter);
+    // a replayed chapter goes on too: into the next one if it is open (finished, or
+    // the one the saved journey is in)
+    const open = !!next && (this.mode === 'main' || this.teacher || this.isDone(next) || next === this.frontier());
+    const choice = await this.screens.chapterEnd({ chapter, stars, max, next, canContinue: open });
+    if (choice === 'next' && next) {
+      if (this.mode === 'replay' && !this.isDone(next) && !this.teacher) {
+        // the next chapter is where the saved journey stopped: back to it
+        this.continueJourney();
+        return;
+      }
+      if (this.mode === 'replay') this.replaying = next;
+      this.announceChapter(next);
       this.director.release();
     } else {
       await this.menu();
