@@ -10,7 +10,9 @@
  *     mission get a short stop);
  *   - while the train runs, starts each travel mission when its window
  *     opens and asks it to wrap up when the window closes;
- *   - when a mission finishes, records its stars and shows the result.
+ *   - when a mission finishes, records its stars and shows its end (the
+ *     stars and a real fact, the game waiting for "Mai departe"); the
+ *     mission stays on screen behind it until then.
  *
  * Mission classes are looked up in a registry by type, so a journey's plan
  * is pure data and new kinds of missions can be added without touching the
@@ -79,6 +81,8 @@ export class MissionDirector extends Emitter {
     this.registry = registry;
     /** @type {import('./mission.js').Mission[]} */
     this.active = [];
+    /** @type {import('./mission.js').Mission[]} finished missions still drawn behind their end */
+    this.closing = [];
     /** Travel missions already started (by index in the plan). */
     this.started = new Set();
     /** Moments already announced (by index in the plan). */
@@ -146,8 +150,9 @@ export class MissionDirector extends Emitter {
 
   /** Stops every mission and timer (when a chapter is started again, for example). */
   reset() {
-    for (const m of this.active) m.dispose();
+    for (const m of [...this.active, ...this.closing]) m.dispose();
     this.active = [];
+    this.closing = [];
     this.ctx.hud.clearInstructions();
     this.started.clear();
     this.announced.clear();
@@ -217,6 +222,7 @@ export class MissionDirector extends Emitter {
     // the missions are seen through the camera's zoom, like the world
     c.save();
     this.ctx.world.applyZoom(c);
+    for (const m of this.closing) m.draw(c);
     for (const m of this.active) m.draw(c);
     c.restore();
   }
@@ -279,13 +285,17 @@ export class MissionDirector extends Emitter {
    */
   finish(m) {
     this.active.splice(this.active.indexOf(m), 1);
-    m.dispose();
-    if (!this.active.length) {
-      this.ctx.hud.clearInstructions();
-      this.ctx.world.zoomOn(null);
-    }
+    this.closing.push(m);
+    if (!this.active.length) this.ctx.hud.clearInstructions();
     this.ctx.state.awardStars(m.id, m.stars);
-    this.ctx.hud.showResult(m.stars, m.resultText);
+    // the game waits on the end; the mission stays on screen behind it until "Mai departe"
+    this.ctx.hud.showResult(m.stars, m.resultText, { title: m.doneTitle, fact: m.fact }, () => {
+      const i = this.closing.indexOf(m);
+      if (i < 0) return;
+      this.closing.splice(i, 1);
+      m.dispose();
+      if (!this.active.length) this.ctx.world.zoomOn(null);
+    });
     successSound(this.ctx.audio);
     this.ctx.world.train.react('joy');
     for (let i = 1; i <= m.stars; i++) setTimeout(() => starSound(this.ctx.audio, i - 1), starDelay(i) * 1000);

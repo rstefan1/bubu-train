@@ -50,19 +50,18 @@ export function setupFullscreen(button) {
  * @param {HTMLElement} dialog          the window
  * @param {HTMLButtonElement} chapters  the button that goes back to the chapters
  * @param {HTMLButtonElement} stay      the button that closes the window
- * @param {{paused: boolean}} game      what pauses the game (the mission HUD)
+ * @param {{paused: boolean}} game      what pauses the game (the mission HUD: setting
+ *        `paused` holds it, and a briefing or a mission's end keeps holding it on their own)
  */
 export function setupExitButton(button, dialog, chapters, stay, game) {
-  let wasPaused = false;
   const close = () => {
     if (dialog.hidden) return;
-    game.paused = wasPaused;
+    game.paused = false;
     dialog.classList.remove('is-visible');
     setTimeout(() => { if (!dialog.classList.contains('is-visible')) dialog.hidden = true; }, 350);
     button.focus({ preventScroll: true });
   };
   button.addEventListener('click', () => {
-    wasPaused = game.paused;
     game.paused = true;
     dialog.hidden = false;
     requestAnimationFrame(() => dialog.classList.add('is-visible'));

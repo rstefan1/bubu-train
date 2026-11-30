@@ -7,6 +7,9 @@
  * The briefing exists because children read at very different speeds: the
  * game waits until the child presses "Am înțeles!", and the "?" button shows
  * the same instructions again (pausing again) while the mission lasts.
+ * The end of a mission is shown the same way: the game waits on one window
+ * with the stars, what was done and a real fact ("Știai că?"), until the
+ * child presses "Mai departe".
  */
 
 /**
@@ -23,9 +26,6 @@ function byId(id) {
 const ANNOUNCE_SECONDS = 1;
 /** Seconds before a briefing opens (a new scene can fade in first). */
 const BRIEFING_DELAY = 0.6;
-/** Seconds the result stays on screen, at least (the stars pop in during the first one). */
-const RESULT_SECONDS = 3;
-
 /**
  * Seconds a box with a text stays on screen: a moment to notice it, then
  * about a third of a second for every word, so a short text goes away soon
@@ -50,8 +50,12 @@ export class MissionHud {
       text: byId('missionText'),
       counter: byId('missionCounter'),
       result: byId('missionResult'),
+      resultTitle: byId('missionResultTitle'),
       resultStars: byId('missionResultStars'),
       resultText: byId('missionResultText'),
+      resultFact: byId('missionResultFact'),
+      resultFactText: byId('missionResultFactText'),
+      resultNext: byId('btnResultNext'),
       stars: byId('hudStars'),
       briefing: byId('briefing'),
       briefingKicker: byId('briefingKicker'),
@@ -61,19 +65,23 @@ export class MissionHud {
       help: byId('btnHelp'),
     };
     this.cardTimer = 0;
-    this.resultTimer = 0;
     this.briefingTimer = 0;
-    /** True while a box that goes away by itself (an announcement, a result) is being read. */
+    /** True while a box that goes away by itself (an announcement) is being read. */
     this.cardTimed = false;
+    /** True while the end of a mission is shown (the game waits for "Mai departe"). */
     this.resultShown = false;
-    /** True while the briefing is open: the game does not advance. */
-    this.paused = false;
+    /** @type {(() => void) | null} called once the end of a mission is closed */
+    this.onResultClosed = null;
+    /** True while the briefing is open. */
+    this.briefingOpen = false;
+    /** True while another window (leaving the journey) holds the game. */
+    this.held = false;
     /** @type {{title: string, text: string, kicker: string} | null} instructions of the current mission */
     this.brief = null;
     this.el.briefingOk.addEventListener('click', () => this.closeBriefing());
     // a child who has read a box closes it with a tap
     this.el.card.addEventListener('click', () => this.hideAnnouncement());
-    this.el.result.addEventListener('click', () => this.hideResult());
+    this.el.resultNext.addEventListener('click', () => this.hideResult());
     this.el.help.addEventListener('click', () => this.openBriefing());
     state.on('change', (/** @type {string} */ what) => {
       if (what === 'stars') this.el.stars.textContent = String(state.totalStars);
@@ -84,13 +92,13 @@ export class MissionHud {
 
   /**
    * Keeps the boxes that can be on screen together one below the other, so
-   * none covers another: the station's name, then the announcement card,
-   * then the result with the stars. A box alone stays in its own place.
+   * none covers another: the station's name, then the announcement card.
+   * A box alone stays in its own place.
    * @private
    */
   watchStack() {
     const banner = document.getElementById('stationBanner');
-    const boxes = [banner, this.el.card, this.el.result].filter(b => !!b);
+    const boxes = [banner, this.el.card].filter(b => !!b);
     const update = () => this.stack(/** @type {HTMLElement[]} */ (boxes));
     const watch = new MutationObserver(update);
     for (const b of boxes) watch.observe(/** @type {HTMLElement} */ (b), { attributes: true, attributeFilter: ['class', 'hidden'] });
@@ -187,16 +195,28 @@ export class MissionHud {
     briefingKicker.textContent = this.brief.kicker;
     briefingTitle.textContent = this.brief.title;
     briefingText.textContent = this.brief.text;
-    this.paused = true;
+    this.briefingOpen = true;
     show(briefing);
     briefingOk.focus({ preventScroll: true });
   }
 
   /** Closes the briefing; the game goes on. */
   closeBriefing() {
-    if (!this.paused) return;
-    this.paused = false;
+    if (!this.briefingOpen) return;
+    this.briefingOpen = false;
     hide(this.el.briefing);
+  }
+
+  /**
+   * True while the game waits: a briefing, the end of a mission or another
+   * window is open. Setting it holds the game from outside (or lets it go).
+   */
+  get paused() {
+    return this.briefingOpen || this.resultShown || this.held;
+  }
+
+  set paused(on) {
+    this.held = on;
   }
 
   /** The mission is over: no more instructions to show. */
@@ -275,13 +295,20 @@ export class MissionHud {
   }
 
   /**
-   * Shows the result of a mission.
+   * Shows the end of a mission and holds the game until the child presses
+   * "Mai departe": the stars, what was done and, if there is one, a real
+   * fact about it.
    * @param {number} stars  1..3
-   * @param {string} text
+   * @param {string} text   a sentence about how it went
+   * @param {{title?: string, fact?: string}} [o]  title: what was achieved (above the stars)
+   * @param {() => void} [onClosed]  called once it is closed
    */
-  showResult(stars, text) {
-    // (an announcement still being read stays, above the result)
-    const { result, resultStars, resultText } = this.el;
+  showResult(stars, text, o = {}, onClosed) {
+    // (an announcement still being read is not needed any more)
+    this.hideAnnouncement();
+    const { result, resultTitle, resultStars, resultText, resultFact, resultFactText, resultNext } = this.el;
+    resultTitle.textContent = o.title ?? '';
+    resultTitle.hidden = !o.title;
     resultStars.replaceChildren(...[1, 2, 3].map(i => {
       const s = document.createElement('span');
       s.className = i <= stars ? 'star is-won' : 'star';
@@ -290,11 +317,13 @@ export class MissionHud {
       return s;
     }));
     resultText.textContent = text;
-    clearTimeout(this.resultTimer);
+    resultFactText.textContent = o.fact ?? '';
+    resultFact.hidden = !o.fact;
+    this.onResultClosed?.();
+    this.onResultClosed = onClosed ?? null;
     show(result);
     this.resultShown = true;
-    const time = Math.max(RESULT_SECONDS, readingTime(text));
-    this.resultTimer = window.setTimeout(() => this.hideResult(), time * 1000);
+    resultNext.focus({ preventScroll: true });
   }
 
   /** Takes every message off the screen at once (a chapter started again). */
@@ -303,12 +332,14 @@ export class MissionHud {
     this.hideAnnouncement();
   }
 
-  /** Hides the result. */
+  /** Closes the end of a mission; the game goes on. */
   hideResult() {
     if (!this.resultShown) return;
-    clearTimeout(this.resultTimer);
     this.resultShown = false;
     hide(this.el.result);
+    const done = this.onResultClosed;
+    this.onResultClosed = null;
+    done?.();
   }
 }
 

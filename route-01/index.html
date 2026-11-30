@@ -78,9 +78,15 @@
       </div>
     </div>
   </div>
-  <div class="mission-result" id="missionResult" role="status" hidden>
-    <div class="mission-result__stars" id="missionResultStars" aria-hidden="true"></div>
-    <p class="mission-result__text" id="missionResultText"></p>
+  <!-- the end of a mission: the game waits on it until "Mai departe" (shared/js/ui/mission-hud.js) -->
+  <div class="briefing mission-result" id="missionResult" role="dialog" aria-modal="true" aria-labelledby="missionResultText" hidden>
+    <div class="briefing__card">
+      <p class="mission-result__title" id="missionResultTitle" hidden></p>
+      <div class="mission-result__stars" id="missionResultStars" aria-hidden="true"></div>
+      <p class="mission-result__text" id="missionResultText"></p>
+      <p class="fact mission-result__fact" id="missionResultFact" hidden><b>Știai că?</b> <span id="missionResultFactText"></span></p>
+      <button class="big-btn" id="btnResultNext" type="button">Mai departe ▶</button>
+    </div>
   </div>
   <section class="mission-panel" id="missionPanel" aria-label="Misiune" hidden></section>
 

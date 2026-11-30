@@ -41,6 +41,7 @@ const PAN_WIDTH = 0.7;
  * @property {string} id       unique, used to record the stars
  * @property {string} title    shown when the mission starts
  * @property {string} text     one or two sentences explaining what to do
+ * @property {string} [fact]   a real fact about it, told at the end ("Știai că?")
  */
 
 /** @typedef {'idle' | 'running' | 'wrapping' | 'finished'} MissionPhase */
@@ -68,6 +69,10 @@ export class Mission {
     this.stars = 0;
     /** Short sentence shown with the stars at the end. */
     this.resultText = '';
+    /** A real fact told at the end, with the stars ("Știai că?"). */
+    this.fact = config.fact ?? '';
+    /** What was achieved, shown above the stars at the end (optional). */
+    this.doneTitle = '';
   }
 
   get id() {

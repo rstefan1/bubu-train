@@ -479,25 +479,11 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 }
 
 /* ---------- Result ---------- */
-.mission-result {
-  position: fixed;
-  left: 50%;
-  top: 30%;
-  z-index: 17;
-  width: min(560px, calc(100% - 32px));
-  padding: 14px 24px 18px;
-  background: var(--paper-card);
-  color: var(--ink);
-  border: 5px solid var(--gold);
-  border-radius: var(--radius-l);
-  text-align: center;
-  box-shadow: var(--shadow-l);
-  transform: translate(-50%, 0) scale(.7);
-  opacity: 0;
-  transition: transform .4s cubic-bezier(.2, 1.4, .4, 1), opacity .3s, top .35s ease;
-  pointer-events: none;
-}
-.mission-result.is-visible { transform: translate(-50%, 0) scale(1); opacity: 1; pointer-events: auto; cursor: pointer; }
+/* the end of a mission: a window like the briefing (it holds the game), with a gold frame */
+.mission-result .briefing__card { border: 5px solid var(--gold); }
+.mission-result__title { margin: 0 0 4px; font-size: clamp(19px, 3vmin, 25px); font-weight: 800; color: var(--green-dark); line-height: 1.25; }
+.mission-result__fact { margin: 12px auto 4px; }
+.mission-result .big-btn { margin-top: 12px; }
 .mission-result__stars { font-size: clamp(48px, 9vmin, 80px); line-height: 1; letter-spacing: .08em; }
 .star { color: #d8d2c4; display: inline-block; }
 .star.is-won { color: var(--gold); text-shadow: 0 3px 0 #c79400; animation: star-pop .5s cubic-bezier(.2, 1.6, .4, 1) both; }
@@ -800,16 +786,20 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 @media (max-width: 640px) and (orientation: portrait), (max-height: 520px) and (orientation: landscape) {
   .hud .mission-counter, .hud .help-btn { position: static; align-self: center; }
   .hud .mission-counter { padding: 2px 14px; font-size: 20px; white-space: nowrap; }
-  .mission-card, .mission-result { top: calc(var(--hud-bottom, 96px) + 8px); }
+  .mission-card { top: calc(var(--hud-bottom, 96px) + 8px); }
   .mission-card { padding: 6px 16px 10px; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .mission-card { width: min(560px, calc(100% - 32px)); }
   .mission-title { font-size: 22px; }
   .mission-text { font-size: 15px; }
-  .mission-result { padding: 8px 20px 10px; }
-  .mission-result__stars { font-size: 44px; }
+  /* (one column: the briefing's card puts Bubu beside the text) */
+  .mission-result .briefing__card { display: block; width: min(640px, 100%); }
+  .mission-result__title { font-size: 19px; }
+  .mission-result__stars { font-size: 40px; }
   .mission-result__text { font-size: 16px; }
+  .mission-result__fact { margin-top: 6px; font-size: 15px; }
+  .mission-result .big-btn { margin-top: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .panel, .ticket-chip, .packed-item, .star.is-won, .mission-counter.is-bumped, .luggage-item.is-wrong { animation: none; }
@@ -1619,5 +1609,5 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   .panel, .gearbox, .brake-btn, .help-btn, .ticket-chip, .is-leaving.is-leaving { animation: none; }
   .is-leaving.is-leaving { opacity: 0; }
-  .mission-counter, .mission-card, .mission-result, .station-banner, .overlay-card { transition: opacity .2s; }
+  .mission-counter, .mission-card, .station-banner, .overlay-card { transition: opacity .2s; }
 }
