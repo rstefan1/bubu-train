@@ -239,6 +239,25 @@ export class FairMission extends SceneMission {
   }
 
   /**
+   * Is the fair on a tall screen (a phone held upright)? Then the stalls are
+   * fewer and bigger, and stand higher up: the front of the picture.
+   * @private
+   * @param {{top: number, bottom: number, w: number}} L
+   */
+  isTall(L) {
+    return L.bottom - L.top > L.w * 1.3;
+  }
+
+  /**
+   * Where the stalls and the trees stand.
+   * @private
+   * @param {{top: number, bottom: number, w: number}} L
+   */
+  groundFor(L) {
+    return L.bottom - 70 - (this.isTall(L) ? Math.min(120, (L.bottom - L.top) * 0.06) : 0);
+  }
+
+  /**
    * Where a tree for sale stands.
    * @param {number} i  index in {@link FairMission#trees}
    */
@@ -246,7 +265,7 @@ export class FairMission extends SceneMission {
     const L = this.layout;
     const trees = this.trees;
     const n = trees.length;
-    const ground = L.bottom - 70;
+    const ground = this.groundFor(L);
     const unit = this.unitFor(L);
     const x = L.left + L.w * ((i + 0.5) / n) * 0.84 + L.w * 0.08;
     return { x, y: ground, h: (trees[i] ?? trees[0]).height * unit, unit };
@@ -361,13 +380,15 @@ export class FairMission extends SceneMission {
    * @param {{top: number, bottom: number, left: number, right: number, w: number}} L
    */
   drawFair(c, L) {
-    const ground = L.bottom - 70;
+    const ground = this.groundFor(L);
     const stage = this.ctx.stage;
     drawWinterValley(c, { left: L.left, right: L.right, top: stage.viewTop, bottom: ground + 40 }, this.scroll, { slope: false });
     c.fillStyle = '#dfe7f3';
-    c.fillRect(L.left, ground, L.w, L.bottom + 200 - ground);
-    // the open stalls of the fair, with their sellers and visitors
-    drawFairStalls(c, { left: L.left, right: L.right, ground, height: (ground - L.top) * 0.5 }, this.time);
+    c.fillRect(L.left, ground, L.w, stage.viewBottom + 200 - ground);
+    // the open stalls of the fair, with their sellers and visitors (on a tall
+    // screen two big ones, in front of the landscape)
+    const tall = this.isTall(L);
+    drawFairStalls(c, { left: L.left, right: L.right, ground, height: (ground - L.top) * (tall ? 0.4 : 0.5), count: tall ? 2 : undefined }, this.time);
     // the trees for sale
     const max = this.config.maxHeight;
     this.trees.forEach((offer, i) => {

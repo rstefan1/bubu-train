@@ -38,15 +38,17 @@ const VISITORS = [
 /**
  * Draws the row of stalls.
  * @param {CanvasRenderingContext2D} c
- * @param {{left: number, right: number, ground: number, height: number}} v  height = room for a stall
+ * @param {{left: number, right: number, ground: number, height: number, count?: number}} v
+ *        height = room for a stall; count = how many (otherwise as many as fit)
  * @param {number} time  seconds, for the little movements
  */
 export function drawFairStalls(c, v, time) {
   const w = v.right - v.left;
-  const count = clamp(Math.floor(w / 250), 3, STALLS.length);
+  const count = v.count ?? clamp(Math.floor(w / 250), 3, STALLS.length);
   const slot = w / count;
   const sw = slot - 26;
-  const h = clamp(v.height, 150, 230);
+  // a few stalls asked for (on a phone held upright) are wide, and may be tall
+  const h = clamp(v.height, 150, v.count ? Math.max(230, sw * 1.3) : 230);
   for (let i = 0; i < count; i++) {
     drawStall(c, v.left + i * slot + 13, v.ground, sw, h, STALLS[i], time + i * 0.7);
   }
