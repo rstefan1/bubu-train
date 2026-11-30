@@ -3,7 +3,8 @@
  * forest railway, high in the mountains, the crate the children kept since
  * the camp is opened at last. It holds fireworks for New Year's Eve.
  *
- *   1. By day: the children get off and gather by the campfire place. The
+ *   1. By day: the children hop out of their windows, one after the other,
+ *      and run to the campfire place. The
  *      child sets up the rockets on the marks in the clearing, far from the
  *      firs and from the train (two marks are too close: touching them is a
  *      gentle mistake, explained), then joins their fuses ("Leagă fitilele").
@@ -21,6 +22,7 @@
  * Configuration (besides id/title/text):
  *   rockets    how many rockets to set up (each on its own mark)
  *   children   the looks of the children around the campfire (indexes in CHILD_LOOKS)
+ *   seats      the window seat of each of them (they get off from there)
  *   flag       set when the children leave the train (they stay out)
  *   midnight   the journey's clock at midnight (minutes since the first day)
  *   wish       the words written in the sky at the end
@@ -31,6 +33,7 @@ import { clamp, smoothstep } from '../core/math.js';
 import { CHILD_LOOKS, drawChild } from '../gfx/children.js';
 import { Fireworks } from '../gfx/fireworks.js';
 import { drawTouchNote } from '../gfx/hints.js';
+import { Walker } from '../gfx/walker.js';
 import { drawFir, fillCircle, fillRoundRect, glow } from '../gfx/shapes.js';
 import { TRACK_Y } from '../world/track.js';
 import { el } from '../ui/dom.js';
@@ -39,7 +42,7 @@ import { Mission, starsForMistakes } from './mission.js';
 
 /**
  * @typedef {import('./mission.js').MissionConfig & {
- *   rockets: number, children: number[], flag: string, midnight: number, wish: string, fact: string,
+ *   rockets: number, children: number[], seats?: number[], flag: string, midnight: number, wish: string, fact: string,
  * }} FireworksConfig
  *
  * @typedef {{x: number, y: number, safe: boolean, why?: string, placed: boolean, t: number}} Mark
@@ -115,13 +118,20 @@ export class FireworksMission extends Mission {
     this.button = null;
     /** How far the clearing has appeared (0..1): only once the view has moved to it. */
     this.shown = 0;
+    /**
+     * The children on their way from their windows to the campfire (made
+     * once the clearing is there): where each one is, and whether it has
+     * left its window yet.
+     * @type {Array<{walker: Walker, seat: number, off: boolean}> | null}
+     */
+    this.kids = null;
   }
 
   start() {
     super.start();
     // the train moves to the left: the clearing with the marks is ahead of it
     this.ctx.world.lookAhead(0.4);
-    this.ctx.world.train.leaveAll();
+    // (the children stay at their windows until the view is on the clearing: then they get off)
     this.ctx.state.setFlag(this.config.flag);
     this.ctx.hud.setCounter('🚀', 0, this.config.rockets);
   }
@@ -214,6 +224,15 @@ export class FireworksMission extends Mission {
     // be on screen, it would otherwise slide along with the view)
     const w = this.ctx.world;
     if (this.shown > 0 || Math.abs(w.panTarget - w.pan) < 10) this.shown = Math.min(1, this.shown + dt * 2.5);
+    if (this.shown >= 1 && !this.kids) this.getOff();
+    for (const kid of this.kids ?? []) {
+      // a child leaves its window as it hops off
+      if (!kid.off && kid.walker.move?.kind === 'hop') {
+        kid.off = true;
+        w.train.passengers = w.train.passengers.filter(p => p.seat !== kid.seat);
+      }
+      kid.walker.update(dt);
+    }
     if (this.step === 'wire' && this.stepT > 1.2) {
       this.ctx.hud.hideCounter();
       this.ctx.hud.announce('Totul e pregătit!', this.config.fact, 'Misiune', 4);
@@ -264,6 +283,40 @@ export class FireworksMission extends Mission {
         ? 'La mulți ani! Ai pregătit artificiile ca un artificier adevărat.'
         : 'La mulți ani! Artificiile au luminat toată pădurea.');
     }
+  }
+
+  /**
+   * The children get off, one after the other: each hops out of its window
+   * and runs to its place around the campfire.
+   * @private
+   */
+  getOff() {
+    const w = this.ctx.world;
+    const cam = w.cameraY;
+    const windows = w.train.passengerWindows;
+    const seats = this.config.seats ?? [];
+    this.kids = this.config.children.map((_, i) => {
+      const seat = seats[i] ?? -1;
+      const win = windows[seat];
+      const spot = this.campSpot(i);
+      // (the walker holds the point drawn 44 units under the child's head, in the ground's units)
+      const from = win ? w.trainToStage(win) : { x: spot.x - 300, y: TRACK_Y - 120 - cam };
+      const walker = new Walker(from.x, from.y + cam + 44);
+      walker.wait(i * 0.2).hop(from.x + 24, TRACK_Y + 70).run(spot.x, spot.y);
+      return { walker, seat, off: !win };
+    });
+  }
+
+  /**
+   * The place of a child around the campfire (in the ground's units).
+   * @private
+   * @param {number} i
+   */
+  campSpot(i) {
+    const kids = this.config.children;
+    const f = this.fire;
+    const a = Math.PI * (0.88 + (i / Math.max(1, kids.length - 1)) * 1.24);
+    return { x: f.x + Math.cos(a) * 150, y: f.y + this.ctx.world.cameraY - 24 + Math.sin(a) * 30 };
   }
 
   /** @param {CanvasRenderingContext2D} c */
@@ -366,16 +419,18 @@ export class FireworksMission extends Mission {
       c.restore();
     }
     c.restore();
-    // the children: by the train at first, around the campfire later
+    // the children: getting off the train, then around the campfire
     const kids = this.config.children;
-    kids.forEach((look, i) => {
-      const a = Math.PI * (0.88 + (i / Math.max(1, kids.length - 1)) * 1.24);
-      const x = f.x + Math.cos(a) * 150;
-      const y = fy - 24 + Math.sin(a) * 30;
+    (this.kids ?? []).forEach((kid, i) => {
+      if (!kid.off) return;
+      const look = kids[i];
+      const wk = kid.walker;
+      const there = !wk.busy;
       const happy = this.step === 'show' || this.step === 'done';
-      const hop = happy ? Math.abs(Math.sin(this.time * 6 + i)) * 22 : Math.abs(Math.sin(this.time * 2 + i)) * 4;
+      const hop = !there ? wk.lift : happy ? Math.abs(Math.sin(this.time * 6 + i)) * 22 : Math.abs(Math.sin(this.time * 2 + i)) * 4;
       // the children behind the fire face it; they cheer when the fireworks start
-      drawChild(c, x, y - 44 - hop, 18, CHILD_LOOKS[look % CHILD_LOOKS.length], { full: true, wave: happy ? 1 : 0, face: x < f.x ? 1 : -1 });
+      const face = there ? (wk.x < f.x ? 1 : -1) : wk.face;
+      drawChild(c, wk.x, wk.y - 44 - hop, 18, CHILD_LOOKS[look % CHILD_LOOKS.length], { full: true, wave: there && happy ? 1 : 0, face });
     });
   }
 

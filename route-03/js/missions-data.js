@@ -242,6 +242,7 @@ export const FOREST_MISSIONS = {
         text: 'Am ajuns la Paltin! Copiii deschid lada din tabără: sunt artificii pentru Revelion! Pune rachetele pe semnele din luminiș, departe de brazi și de tren.',
         rockets: 5,
         children: CHILDREN.map(c => c.look),
+        seats: CHILDREN.map(c => c.seat),
         flag: CLEARING_FLAG,
         midnight: DAY,
         wish: 'La mulți ani!',
