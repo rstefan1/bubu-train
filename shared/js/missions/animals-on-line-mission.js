@@ -8,7 +8,9 @@
  * If the child waits, the train simply stops before the animal (see
  * LineStopMission) and the button pulses until the whistle sends it away;
  * nothing is ever hurt. A whistle with no animal in sight only blows steam.
- * An animal sent away before the train had to stop earns a star.
+ * An animal sent away as soon as it is seen earns a star: before the train
+ * stops, or in the first seconds after (on a narrow phone held upright the
+ * animal comes into view only just before the train brakes).
  *
  * Configuration (besides id/title/text):
  *   animals   [{emoji, name}] — in order along the line
@@ -32,6 +34,8 @@ const ANIMAL_W = 110;
 const SIZE = 84;
 /** Seconds an animal takes to run off. */
 const RUN = 1.2;
+/** An animal whistled away within this many seconds of the train stopping before it still earns its star. */
+const QUICK = 4;
 
 export class AnimalsOnLineMission extends LineStopMission {
   /**
@@ -99,7 +103,7 @@ export class AnimalsOnLineMission extends LineStopMission {
     const p = this.inSight();
     if (!p) return;
     this.markDone(p);
-    if (p.reachedAt < 0) this.quick += 1;
+    if (p.reachedAt < 0 || this.time - p.reachedAt <= QUICK) this.quick += 1;
     this.ctx.hud.setCounter('⭐', this.quick, this.places.length);
     this.sound('hop', this.toScreen(p.worldX));
     if (!this.next) this.ctx.hud.announce('Linia e liberă!', this.config.fact, 'Misiune', 4);
