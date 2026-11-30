@@ -923,8 +923,8 @@ export async function makeRiver(ctx) {
  * @returns {Promise<AudioBuffer>}
  */
 export async function makeWaterPour(ctx) {
-  // (a bright rush: a low one, under 2 kHz, sounded muffled, like water behind a wall)
-  return waterSamples(ctx, 4, { rush: [2600, 4200], hiss: 0.06 });
+  // (a clear rush, not too bright: under 2 kHz it sounded muffled, much higher it hissed)
+  return waterSamples(ctx, 4, { rush: [1800, 3000], hiss: 0.04 });
 }
 
 /**

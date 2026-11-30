@@ -61,7 +61,7 @@ export class WaterCraneMission extends Mission {
     /** @type {HTMLButtonElement | null} */
     this.button = null;
     /** The water pouring into the tank, heard while it runs. */
-    this.pour = new LoopSound(ctx.audio, 'water-pour', makeWaterPour, 0.7);
+    this.pour = new LoopSound(ctx.audio, 'water-pour', makeWaterPour, 0.25);
     /** @type {(e: KeyboardEvent) => void} */
     this.onKeyDown = e => {
       if (e.code !== 'Space' || this.ctx.hud.paused || e.repeat) return;
