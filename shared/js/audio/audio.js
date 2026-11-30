@@ -4,7 +4,10 @@
  *
  * The sounds are recordings (see shared/assets/sounds): the engine loads
  * them once, then plays them through a master volume. Browsers only allow
- * sound after the player has touched the page, so the context starts on the
+ * sound after the player has touched the page, but they count the touch
+ * that opened it (the ticket of a journey on the home page): so the engine
+ * tries to start as soon as the page opens, and if the browser says "not
+ * yet" (a page opened by typing its address, an iPhone), it starts on the
  * first touch, click or key. The switches are remembered on the device.
  *
  * The mix, from the sources to the speakers:
@@ -81,6 +84,8 @@ export class AudioEngine {
       if (document.hidden) this.ctx.suspend();
       else if (!this.muted) this.ctx.resume();
     });
+    // the sound starts at once when the browser allows it (the page was opened by a touch)
+    this.unlock();
   }
 
   /** True once sound can actually be heard. */
