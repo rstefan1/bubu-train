@@ -19,20 +19,20 @@ function byId(id) {
   return el;
 }
 
-/** Seconds an announcement stays on screen by default. */
-const ANNOUNCE_SECONDS = 6;
+/** Default for announce(): the card goes away by itself, after its reading time. */
+const ANNOUNCE_SECONDS = 1;
 /** Seconds before a briefing opens (a new scene can fade in first). */
 const BRIEFING_DELAY = 0.6;
-/** Seconds the result stays on screen, at least. */
-const RESULT_SECONDS = 4;
+/** Seconds the result stays on screen, at least (the stars pop in during the first one). */
+const RESULT_SECONDS = 3;
 
 /**
- * Seconds a child who reads slowly needs for a text: a moment to notice it,
- * then a little more than half a second for every word. A box never goes
- * away before that (a tap on it closes it sooner).
+ * Seconds a box with a text stays on screen: a moment to notice it, then
+ * about a third of a second for every word, so a short text goes away soon
+ * and a long one stays as long as it needs (a tap on it closes it sooner).
  * @param {string} text
  */
-export const readingTime = text => 2.5 + 0.65 * text.split(/\s+/).filter(Boolean).length;
+export const readingTime = text => 1.8 + 0.32 * text.split(/\s+/).filter(Boolean).length;
 /**
  * Seconds after the result appears when star `i` (1..3) pops in, leaving a
  * moment for the "mission won" sound first.
@@ -107,11 +107,12 @@ export class MissionHud {
    * @param {string} title
    * @param {string} text
    * @param {string} [kicker='Misiune']
-   * @param {number} [seconds]  0 = stays until replaced or hidden
+   * @param {number} [seconds]  0 = stays until replaced or hidden; otherwise
+   *   it stays as long as its text needs to be read (see readingTime)
    */
   announce(title, text, kicker = 'Misiune', seconds = ANNOUNCE_SECONDS) {
-    // never shorter than a slow reader needs
-    const time = seconds > 0 ? Math.max(seconds, readingTime(`${title} ${text}`)) : 0;
+    // as long as the text needs: a short one goes away soon, a long one stays
+    const time = seconds > 0 ? Math.max(2.5, readingTime(`${title} ${text}`)) : 0;
     if (this.resultShown) {
       // the result is on screen, where the card goes: the card waits for it
       this.later = { title, text, kicker, seconds: time };
@@ -272,7 +273,7 @@ export class MissionHud {
     clearTimeout(this.resultTimer);
     show(result);
     this.resultShown = true;
-    const time = Math.max(RESULT_SECONDS, readingTime(text) + starDelay(3));
+    const time = Math.max(RESULT_SECONDS, readingTime(text));
     this.resultTimer = window.setTimeout(() => this.hideResult(), time * 1000);
   }
 
