@@ -396,15 +396,17 @@ function drawArches(c, x0, x1, depth, cover) {
     const px = first + i * span;
     c.fillRect(px, deckTop + 34, pier / 2, bottom - deckTop);
   }
+  // (not past the ends: there the ground of the slopes covers them, and a
+  // stub left over the ground beyond would be seen as a loose piece)
   c.fillStyle = '#a8927a';
-  c.fillRect(x0 - 6, deckTop, w + 12, 12);
+  c.fillRect(x0, deckTop, w, 12);
   if (cover > 0.3) {
     c.fillStyle = `rgba(244,248,255,${clamp(cover, 0, 1)})`;
-    c.fillRect(x0 - 6, deckTop - 2, w + 12, 5);
+    c.fillRect(x0, deckTop - 2, w, 5);
   }
   // parapet
   c.fillStyle = '#b39c82';
-  c.fillRect(x0 - 6, TRACK_Y - 16, w + 12, 8);
+  c.fillRect(x0, TRACK_Y - 16, w, 8);
 }
 
 /**
