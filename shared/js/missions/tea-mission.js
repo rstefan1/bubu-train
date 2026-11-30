@@ -4,6 +4,9 @@
  * ("Brr!"), and the child playing touches that window: Bubu brings a mug of
  * hot tea, and the little one warms their hands on it.
  *
+ * The camera shows all the coaches' windows close up, as when the
+ * children are counted, so every child is seen.
+ *
  * One child at a time; a ring and a "Brr!" bubble show which window. A
  * touch on another window does nothing (no mistakes). A mug brought within
  * a few seconds earns a star. The train keeps its own pace.
@@ -17,6 +20,7 @@
 import { drawTouchNote } from '../gfx/hints.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { fillRoundRect } from '../gfx/shapes.js';
+import { zoomed } from '../gfx/ui-style.js';
 import { Mission } from './mission.js';
 
 /** @typedef {import('./mission.js').MissionConfig & {seats: number[], count?: number, fact: string}} TeaConfig */
@@ -88,10 +92,37 @@ export class TeaMission extends Mission {
     if (!this.queue.length) this.ctx.hud.announce('Toți copiii s-au încălzit!', this.config.fact, 'Misiune', 4);
   }
 
+  /**
+   * The camera shows the coaches' windows, as big as the screen allows: all
+   * of them (on a phone held upright the view slides back so the last coach
+   * is not beyond the left edge), with room above them for the "Brr!" and
+   * the note (every frame: the window may change size, the line climbs).
+   * @private
+   */
+  frameWindows() {
+    const world = this.ctx.world;
+    const windows = world.train.passengerWindows;
+    if (!windows.length || this.phase !== 'running') {
+      world.showSpan(null);
+      world.zoomOn(null);
+      return;
+    }
+    const xs = windows.map(w => w.x);
+    const ys = windows.map(w => w.y);
+    const span = { left: Math.min(...xs) - 70, right: Math.max(...xs) + 70 };
+    world.showSpan(span);
+    // (where the coaches will be once the view has slid)
+    const shift = world.panTarget - world.pan;
+    const a = world.trainToStage({ x: span.left, y: Math.min(...ys) });
+    const b = world.trainToStage({ x: span.right, y: 0 });
+    world.zoomOn({ left: a.x - shift, right: b.x - shift, top: a.y - 190, bottom: b.y + 30 });
+  }
+
   /** @param {number} dt */
   update(dt) {
     this.time += dt;
     this.particles.update(dt);
+    this.frameWindows();
     if (this.cold !== null) this.coldT += dt;
     else if (this.queue.length && this.phase === 'running' && (this.wait -= dt) <= 0) {
       this.cold = /** @type {number} */ (this.queue.shift());
@@ -131,14 +162,19 @@ export class TeaMission extends Mission {
         c.strokeStyle = `rgba(255,214,90,${0.5 + 0.5 * pulse})`;
         c.lineWidth = 5;
         c.strokeRect(w.x - 32 - pulse * 3, w.y - 34 - pulse * 3, 64 + pulse * 6, 60 + pulse * 6);
-        drawBrr(c, w.x + 20, w.y - 64 + Math.sin(this.time * 20) * 1.5);
-        if (this.served.size === 0 || this.coldT > QUICK) drawTouchNote(c, this.ctx.stage, w.x, w.y - 92, 'Dă-i un ceai cald! ☕');
+        // (as big on a phone as the notes)
+        const bx = w.x + 20;
+        const by = w.y - 64 + Math.sin(this.time * 20) * 1.5;
+        zoomed(c, this.ctx.stage.zoomedUi, bx - 30, by + 32, () => drawBrr(c, bx, by));
+        if (this.served.size === 0 || this.coldT > QUICK) drawTouchNote(c, this.ctx.stage, w.x, w.y - 40 - 52 * this.ctx.stage.zoomedUi, 'Dă-i un ceai cald! ☕');
       }
     }
     this.particles.draw(c);
   }
 
   dispose() {
+    this.ctx.world.showSpan(null);
+    this.ctx.world.zoomOn(null);
     this.ctx.hud.hideCounter();
   }
 }
