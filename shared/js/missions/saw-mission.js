@@ -58,6 +58,9 @@ const STOP_BEFORE = 360;
 const CROWN_ROOM = 200;
 /** The view pans towards a fallen fir from this far before the train stops at it. */
 const FOCUS_AHEAD = 1600;
+/** On a screen taller than wide, it waits until the fir is this near the right edge (its
+ *  end shows as the train stops): moving towards something not yet seen looks odd. */
+const ENTER_LEAD = 60;
 /** Length of a fallen trunk, and the pointer travel (stage units) that saws right through it. */
 const TRUNK = 380;
 const SAW_TRAVEL = 2600;
@@ -239,11 +242,15 @@ export class SawMission extends Mission {
     }
     const t = this.next;
     // as at a snowdrift: the view pans forward so the fallen fir ahead is fully on
-    // screen (only when the train comes near it; it pans back once the line is clear)
+    // screen (only when the train comes near it; it pans back once the line is clear;
+    // on a phone held upright, only once the fir begins to come into view)
     const w = this.ctx.world;
-    const near = t && t.worldX - STOP_BEFORE - j.distance < FOCUS_AHEAD;
+    const stage = this.ctx.stage;
+    const upright = stage.viewBottom - stage.viewTop > stage.viewRight - stage.viewLeft;
+    const near = t && t.worldX - STOP_BEFORE - j.distance < FOCUS_AHEAD
+      && (!upright || w.panTarget > 0 || this.toScreen(t.worldX - TRUNK / 2) < stage.viewRight + ENTER_LEAD);
     const right = t ? t.worldX + TRUNK / 2 + CROWN_ROOM - j.distance + w.baseAnchorX : 0;
-    w.panTarget = near ? Math.max(0, right - this.ctx.stage.viewRight) : 0;
+    w.panTarget = near ? Math.max(0, right - stage.viewRight) : 0;
     if (this.step === 'trees' && this.pace) {
       if (t) {
         const gap = t.worldX - STOP_BEFORE - j.distance;
