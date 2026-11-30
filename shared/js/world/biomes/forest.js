@@ -11,6 +11,9 @@ import {
   drawForegroundTufts, drawMountainRange, drawNearGround, fillUnder, softRidge,
 } from './terrain.js';
 
+/** Half the width of a fir (its lowest boughs), per unit of its height (see drawFir). */
+const FIR_HALF = 0.46;
+
 /** @type {import('./index.js').Biome} */
 export const forest = {
   id: 'forest',
@@ -53,7 +56,10 @@ export const forest = {
         continue;
       }
       const h = between(rng, 120, 250);
-      drawFir(c, x, ground + between(rng, 0, 10), h, { snowy: pal.snowy });
+      // the whole fir inside the tile (its lowest boughs are almost as wide as
+      // it is tall): one sticking out would be cut in half where the tiles meet
+      x = Math.max(x, h * FIR_HALF + 2);
+      drawFir(c, Math.min(x, TILE_WIDTH - h * FIR_HALF - 2), ground + between(rng, 0, 10), h, { snowy: pal.snowy });
       x += between(rng, h * 0.25, h * 0.55);
     }
     // rocks
