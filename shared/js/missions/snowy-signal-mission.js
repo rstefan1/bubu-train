@@ -50,6 +50,8 @@ const RED_FOR = 1.1;
 /** A signal cleaned within this many seconds of the stop earns a star. */
 const QUICK = 9;
 const SNOW = ['#ffffff', '#e8f0fa', '#d5e2f2'];
+/** How much lower the close-up shows the signal on a tall screen (stage units), so its note fits above it. */
+const NOTE_ROOM = 60;
 
 export class SnowySignalMission extends LineStopMission {
   /**
@@ -195,7 +197,10 @@ export class SnowySignalMission extends LineStopMission {
     const p = /** @type {SnowySignal | null} */ (this.stoppedAt);
     if (!p) return null;
     const h = this.head(p);
-    return { x: h.x - 14, y: h.y + 16, size: 40 };
+    // a screen taller than wide: the signal a little lower, so the note fits above it, under the HUD
+    const s = this.ctx.stage;
+    const tall = s.viewBottom - s.viewTop > s.viewRight - s.viewLeft;
+    return { x: h.x - 14, y: h.y + 16 - (tall ? NOTE_ROOM : 0), size: 40 };
   }
 
   /** @returns {[number, string]} */
@@ -267,7 +272,7 @@ export class SnowySignalMission extends LineStopMission {
       if (tip - touchNoteHeight(this.ctx.stage) >= free) drawTouchNote(c, this.ctx.stage, h.x, tip, text);
       // no room above (a low screen, the camera close): beside the signal, on the right
       // (Bubu climbs her ladder on its left)
-      else drawTouchNote(c, this.ctx.stage, h.x + HEAD_W / 2 + 26, h.y - HEAD_H / 4, text, false, { side: true });
+      else drawTouchNote(c, this.ctx.stage, h.x + HEAD_W / 2 + 26, h.y - HEAD_H / 4, text, false, { side: true, leftX: h.x - HEAD_W / 2 - 26 });
     }
     this.particles.draw(c);
   }

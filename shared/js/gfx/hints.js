@@ -31,10 +31,12 @@ export const touchNoteHeight = (stage, size = 1) => (NOTE_H + NOTE_TIP) * stage.
  * @param {string} text   what to do there
  * @param {boolean} [below=false]  the label hangs under the point, its tip upwards
  *        (when the room above is taken, e.g. by a card at the top of the screen)
- * @param {{fill?: string, size?: number, side?: boolean}} [o]  fill: its colour (white for words said by
- *        someone, not something to touch); size: how much bigger than a usual note;
- *        side: the label stands to the right of the point, its tip to the left (when
- *        there is no room above or below, e.g. under the HUD on a low screen)
+ * @param {{fill?: string, size?: number, side?: boolean, leftX?: number}} [o]  fill: its colour (white for
+ *        words said by someone, not something to touch); size: how much bigger than a usual note;
+ *        side: the label stands to the right of the point, its tip to the left (when there is
+ *        no room above or below, e.g. under the HUD on a low screen); if it does not fit there,
+ *        it stands on the left of `leftX` (the same thing's left edge), its tip to the right,
+ *        and if it fits on neither side it is made smaller: it is always all on screen
  */
 export function drawTouchNote(c, stage, x, y, text, below = false, o = {}) {
   const fill = o.fill ?? '#ffcf3f';
@@ -48,16 +50,25 @@ export function drawTouchNote(c, stage, x, y, text, below = false, o = {}) {
   // as big as on the usual UI, but never wider than the screen
   const k = Math.min(stage.zoomedUi * (o.size ?? 1), (right - left - 20) / w);
   if (o.side) {
-    zoomed(c, k, x, y, () => {
+    // the room on each side, for the label and its tip
+    const roomRight = right - 10 - x;
+    const lx = o.leftX ?? x;
+    const roomLeft = lx - left - 10;
+    const need = (w + 14) * k;
+    const onLeft = need > roomRight && roomLeft > roomRight;
+    const tx = onLeft ? lx : x;
+    const ks = Math.min(k, (onLeft ? roomLeft : roomRight) / (w + 14));
+    zoomed(c, ks, tx, y, () => {
       c.font = '800 21px "Baloo 2", system-ui, sans-serif';
-      const bx = x + 14;
+      const bx = onLeft ? tx - 14 - w : tx + 14;
       const by = y - h / 2;
+      const edge = onLeft ? bx + w - 1 : bx + 1;
       fillRoundRect(c, bx, by, w, h, 14, fill);
       c.fillStyle = fill;
       c.beginPath();
-      c.moveTo(bx + 1, y - 10);
-      c.lineTo(bx + 1, y + 10);
-      c.lineTo(x, y);
+      c.moveTo(edge, y - 10);
+      c.lineTo(edge, y + 10);
+      c.lineTo(tx, y);
       c.closePath();
       c.fill();
       c.fillStyle = '#1b2440';
