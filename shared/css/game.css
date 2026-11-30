@@ -1569,6 +1569,14 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
   transition: transform .15s;
 }
 .paint-btn.is-picked { transform: scale(1.15); box-shadow: 0 0 0 5px var(--gold), 0 5px 0 rgba(0, 0, 0, .25); }
+@media (max-height: 520px) and (orientation: landscape) {
+  /* sideways phones: the colours in a column on the right, so the church
+     gets the whole height and is easy to paint */
+  .paint-panel { justify-self: end; width: auto; padding: 12px 14px; }
+  .paint-panel .program-title { display: none; }
+  .paint-palette { flex-direction: column; gap: 10px; }
+  .paint-btn { width: clamp(44px, calc((100dvh - var(--hud-bottom, 70px) - 100px) / 4), 64px); font-size: 24px; border-width: 4px; }
+}
 
 /* ---------- Hats for Bubu (Rădăuți) ---------- */
 .costume-panel { width: min(560px, 100%); }

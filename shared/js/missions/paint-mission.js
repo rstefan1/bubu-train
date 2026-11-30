@@ -23,6 +23,9 @@ import { SceneMission } from './scene-mission.js';
 /** Size of the drawing in its own units. */
 const DESIGN_W = 130;
 const DESIGN_H = 100;
+/** The whole scene, with the bell tower on the left and Bubu on the right: its width and its middle (design units). */
+const SCENE_W = 193;
+const SCENE_MID = 61.5;
 
 /** The palette: number → colour and name. */
 const COLORS = [
@@ -125,6 +128,15 @@ export class PaintMission extends SceneMission {
     const top = stage.toStage(0, Math.max(hud.hudBottom, hud.cardBottom)).y + 20;
     const card = this.ctx.panel.hidden ? null : this.ctx.panel.firstElementChild;
     const panel = card ? card.getBoundingClientRect() : null;
+    // phones held sideways: the palette stands on the right, and the drawing
+    // gets the whole height beside it (with the tower and Bubu)
+    if (panel && panel.left > window.innerWidth / 2) {
+      const left = stage.viewLeft + 10;
+      const right = stage.toStage(panel.left, 0).x - 10;
+      const bottom = stage.viewBottom - 20;
+      const scale = Math.max(1, Math.min((right - left) / SCENE_W, (bottom - top) / DESIGN_H));
+      return { x: (left + right) / 2 - SCENE_MID * scale, y: bottom - DESIGN_H * scale, scale };
+    }
     const bottom = panel ? stage.toStage(0, panel.top).y - 16 : stage.viewBottom - 20;
     // the church takes most of the width; the bell tower and Bubu stand beside it
     // (on a phone held upright, almost all of it: its parts must be big enough for a finger,
