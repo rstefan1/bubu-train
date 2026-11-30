@@ -25,7 +25,7 @@
  */
 
 import { archLayout } from '../world/features.js';
-import { drawTouchNote } from '../gfx/hints.js';
+import { drawTouchNote, touchNoteHeight } from '../gfx/hints.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { fillCircle } from '../gfx/shapes.js';
 import { TRACK_Y } from '../world/track.js';
@@ -299,7 +299,15 @@ export class ArchesMission extends Mission {
     c.lineTo(x1, spring + 90);
     c.stroke();
     c.restore();
-    drawTouchNote(c, this.ctx.stage, x0 + r, spring - r - 4, 'Aceasta e o arcadă');
+    // above the arch, or, where the question would hide it there (phones held
+    // sideways, with little room above the track), under the top of the arch,
+    // inside it, pointing up at it
+    const stage = this.ctx.stage;
+    const box = this.bar?.getBoundingClientRect();
+    const boxBottom = box && box.height ? stage.toStage(0, box.bottom).y : -Infinity;
+    const above = spring - r - 4;
+    const below = above - touchNoteHeight(stage) < boxBottom + 8;
+    drawTouchNote(c, stage, x0 + r, below ? spring - r + 12 : above, 'Aceasta e o arcadă', below);
   }
 
   dispose() {
