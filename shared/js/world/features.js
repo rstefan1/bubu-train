@@ -341,6 +341,18 @@ function drawValley(c, v, f, kind) {
       drawFir(c, edge + dx + between(rng, -6, 6), NEAR_GROUND_Y + 8, between(rng, 262, 290), { snowy: v.cover > 0.5 });
     }
   }
+  // 7. low drifts at their feet: below their boughs, the cut would still show
+  //    what the landscape has there (a cabin, a rock) sliced straight down
+  c.fillStyle = css(mixRgb(GROUND_TOP[0], GROUND_TOP[1], v.cover));
+  c.beginPath();
+  for (const [edge, dir] of [[x0, -1], [x1, 1]]) {
+    for (const [dx, rx, ry] of [[-14, 46, 30], [34, 52, 38], [84, 44, 28]]) {
+      const cx = edge + dir * dx;
+      c.moveTo(cx - rx, NEAR_GROUND_Y + 10);
+      c.ellipse(cx, NEAR_GROUND_Y + 10, rx, ry, 0, Math.PI, 0);
+    }
+  }
+  c.fill();
 }
 
 /**
