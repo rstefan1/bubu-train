@@ -948,23 +948,31 @@ export async function makeRiver(ctx) {
  * @returns {Promise<AudioBuffer>}
  */
 export async function makeWaterPour(ctx) {
-  return waterSamples(ctx, 4);
+  // (a bright rush: a low one, under 2 kHz, sounded muffled, like water behind a wall)
+  return waterSamples(ctx, 4, { rush: [2600, 4200], hiss: 0.06 });
 }
 
 /**
- * Seconds of pouring water (see makeWaterPour).
+ * Seconds of running water (see makeWaterPour, makeRiver).
  * @param {BaseAudioContext} ctx
  * @param {number} seconds
+ * @param {{rush?: [number, number], hiss?: number, bubbles?: number, low?: number, high?: number, size?: number}} [o]
+ *        rush: the two low-pass steps of the rushing noise (Hz); hiss: how much bright hiss
+ *        over it; bubbles: how many in a second; low, high: their range of pitches (Hz);
+ *        size: how loud they are, against the rush
  */
-function waterSamples(ctx, seconds) {
+function waterSamples(ctx, seconds, o = {}) {
+  const [cut1, cut2] = o.rush ?? [900, 1600];
+  const low = o.low ?? 320;
+  const high = o.high ?? 2400;
   const sr = ctx.sampleRate;
   const n = Math.round(sr * seconds);
   const buffer = ctx.createBuffer(1, n, sr);
   const d = buffer.getChannelData(0);
   // the rush: noise through two gentle low-pass steps, a little hiss on top;
   // its slow swell has a whole number of waves in the loop, so it joins up
-  const a1 = 1 - Math.exp(-2 * Math.PI * 900 / sr);
-  const a2 = 1 - Math.exp(-2 * Math.PI * 1600 / sr);
+  const a1 = 1 - Math.exp(-2 * Math.PI * cut1 / sr);
+  const a2 = 1 - Math.exp(-2 * Math.PI * cut2 / sr);
   let y1 = 0;
   let y2 = 0;
   let last = 0;
@@ -974,19 +982,19 @@ function waterSamples(ctx, seconds) {
     const x = Math.random() * 2 - 1;
     y1 += a1 * (x - y1);
     y2 += a2 * (y1 - y2);
-    const hiss = (x - last) * 0.035;
+    const hiss = (x - last) * (o.hiss ?? 0.035);
     last = x;
     const u = i / n;
     const swell = 1 + 0.18 * Math.sin(2 * Math.PI * 3 * u + p1) + 0.1 * Math.sin(2 * Math.PI * 7 * u + p2);
     d[i] = (y2 * 0.9 + hiss) * swell;
   }
   // the bubbles (wrapping round the end of the loop)
-  const count = Math.round(65 * seconds);
+  const count = Math.round((o.bubbles ?? 65) * seconds);
   for (let k = 0; k < count; k++) {
-    const f0 = Math.exp(Math.log(320) + Math.random() * (Math.log(2400) - Math.log(320)));
+    const f0 = Math.exp(Math.log(low) + Math.random() * (Math.log(high) - Math.log(low)));
     const tau = 1 / (Math.PI * f0 * 0.055);
     const rise = 0.35 / (3 * tau);
-    const amp = (0.05 + Math.random() * 0.09) * Math.min(1.4, Math.sqrt(900 / f0));
+    const amp = (0.05 + Math.random() * 0.09) * Math.min(1.4, Math.sqrt(900 / f0)) * (o.size ?? 1);
     const start = Math.floor(Math.random() * n);
     const len = Math.floor(sr * tau * 5);
     let phase = 0;
