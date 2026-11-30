@@ -32,6 +32,9 @@ const PERFECT = 0.14;
 const GOOD = 0.28;
 /** Seconds before the first note starts gliding. */
 const LEAD_IN = 2.5;
+/** How far the scene reaches above the platform (the station's snowy roof) and below it (the lane). */
+const SCENE_ABOVE = 320;
+const SCENE_BELOW = 170;
 
 /**
  * @typedef {object} Note
@@ -78,14 +81,23 @@ export class RhythmMission extends SceneMission {
     window.addEventListener('keydown', this.onKey);
   }
 
-  /** Where things are: the lane near the bottom, the carollers above it. */
+  /**
+   * Where things are: the carollers in front of the station, the lane just
+   * under them. Near the bottom of a wide screen; on a tall one (a phone
+   * held upright) the whole scene sits in the middle of the free part of
+   * the screen, not under a tall empty sky.
+   */
   get layout() {
     const stage = this.ctx.stage;
     const cardBottom = this.ctx.hud.cardBottom;
     const top = Math.max(stage.viewTop + 130, cardBottom ? stage.toStage(0, cardBottom + 20).y : 0);
     const bottom = stage.viewBottom - 40;
-    const laneY = bottom - 90;
-    return { top, bottom, laneY, drumX: stage.viewLeft + Math.max(150, (stage.viewRight - stage.viewLeft) * 0.18), right: stage.viewRight - 40, groundY: laneY - 120 };
+    // the scene reaches from the station's roof down to the lane
+    const tall = stage.viewBottom > stage.height;
+    const middle = (top + bottom) / 2 + (SCENE_BELOW - SCENE_ABOVE) / 2;
+    const groundY = tall ? Math.min(bottom - 210, Math.max(top + SCENE_ABOVE, middle)) : bottom - 210;
+    const laneY = groundY + 120;
+    return { top, bottom, laneY, drumX: stage.viewLeft + Math.max(150, (stage.viewRight - stage.viewLeft) * 0.18), right: stage.viewRight - 40, groundY };
   }
 
   /** @param {import('../core/input.js').PointerInfo} p */
