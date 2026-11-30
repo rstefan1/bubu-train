@@ -26,6 +26,8 @@ import { SceneMission } from './scene-mission.js';
 /** Baubles hung with every touch (the tree is decorated in a few touches). */
 const PER_TOUCH = 2;
 const SPOTS = [[0, 0.22], [-0.1, 0.36], [0.12, 0.4], [-0.2, 0.52], [0.04, 0.55], [0.22, 0.6], [-0.26, 0.7], [-0.06, 0.72], [0.16, 0.76], [0.3, 0.82], [-0.32, 0.84], [0, 0.88]];
+/** Height of the scene, from the ground to the cross on the bell tower (at k = 1). */
+const SCENE_H = 600;
 
 /**
  * @typedef {import('./mission.js').MissionConfig & {rings: number, treeText: string, doneText: string, fact: string}} PutnaConfig
@@ -67,15 +69,20 @@ export class PutnaMission extends SceneMission {
     return SPOTS.map((_, i) => list[i % list.length]);
   }
 
-  /** The scene's layout: ground line and the size of things. */
+  /**
+   * The scene's layout: ground line and the size of things. The monastery
+   * stands near the bottom of a wide screen; on a tall one (a phone held
+   * upright), where it is as big as the width allows, it stands in the
+   * middle of the free part of the screen, not under a tall empty sky.
+   */
   get layout() {
     const stage = this.ctx.stage;
     const hud = this.ctx.hud;
     const top = stage.toStage(0, Math.max(hud.hudBottom, hud.cardBottom)).y + 10;
-    const ground = stage.viewBottom - 90;
-    const h = ground - top;
+    const bottom = stage.viewBottom - 90;
     const w = stage.viewRight - stage.viewLeft;
-    const k = Math.min(h / 600, w / 1100);
+    const k = Math.min((bottom - top) / SCENE_H, w / 1100);
+    const ground = stage.viewBottom > stage.height ? Math.min(bottom, (top + bottom) / 2 + (SCENE_H * k) / 2) : bottom;
     return {
       top, ground, k,
       left: stage.viewLeft, right: stage.viewRight,
