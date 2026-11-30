@@ -28,8 +28,10 @@ import { Mission, starsForMistakes } from './mission.js';
 
 /** Seconds without a choice before the right animal pulses. */
 const HINT_AFTER = 6;
-/** Seconds the fact about an animal stays before the next track (time to read it). */
-const FACT_SECONDS = 4;
+/** Seconds between the right animal and the next track (the fact stays in Bubu's bubble meanwhile). */
+const NEXT_TRACK = 1.2;
+/** Seconds after the last animal before the mission's end (time to read its fact). */
+const LAST_FACT = 3.5;
 
 /** One footprint of each animal, as SVG (fixed markup only), drawn round (0, 0) pointing up. */
 const PRINTS = {
@@ -122,13 +124,16 @@ export class TracksMission extends Mission {
     this.showTrack();
   }
 
-  /** @private The next trail in the snow. */
-  showTrack() {
+  /**
+   * @private The next trail in the snow.
+   * @param {boolean} [keepSays=false]  Bubu's bubble keeps the fact about the last animal
+   */
+  showTrack(keepSays = false) {
     const t = this.config.tracks[this.current];
     // fixed markup only (see trailSvg)
     this.ui.snow.innerHTML = trailSvg(t.animal);
     this.ui.count.textContent = `Urma ${this.current + 1} din ${this.config.tracks.length}`;
-    this.ui.says.textContent = 'Ce animal a lăsat aceste urme?';
+    if (!keepSays) this.ui.says.textContent = 'Ce animal a lăsat aceste urme?';
     this.wrongHere = 0;
     this.idleSince = this.time;
   }
@@ -161,12 +166,9 @@ export class TracksMission extends Mission {
     setTimeout(() => {
       this.busy = false;
       if (this.phase === 'finished') return;
-      if (this.current < this.config.tracks.length) this.showTrack();
-      else {
-        showPanel(this.ctx.panel, null);
-        this.doneAt = this.time;
-      }
-    }, FACT_SECONDS * 1000);
+      if (this.current < this.config.tracks.length) this.showTrack(true);
+      else this.doneAt = this.time;
+    }, (this.current < this.config.tracks.length ? NEXT_TRACK : LAST_FACT) * 1000);
   }
 
   /** @param {number} dt */
