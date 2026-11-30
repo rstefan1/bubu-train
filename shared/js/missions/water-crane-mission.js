@@ -74,7 +74,7 @@ export class WaterCraneMission extends Mission {
     super.start();
     // the locomotive comes to the middle of the screen: the crane and the gauge stand in front of it
     this.ctx.world.lookAhead(0.5);
-    const b = /** @type {HTMLButtonElement} */ (el('button', { class: 'brake-btn is-stopped', type: 'button' }, ['💧 Ține apăsat: dă drumul la apă']));
+    const b = /** @type {HTMLButtonElement} */ (el('button', { class: 'brake-btn is-stopped', type: 'button' }, ['💧 Ține apăsat pentru apă']));
     b.addEventListener('pointerdown', e => {
       e.preventDefault();
       b.setPointerCapture?.(e.pointerId);

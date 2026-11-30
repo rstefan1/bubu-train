@@ -1048,6 +1048,19 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 @media (max-height: 520px) and (orientation: landscape) {
   .brake-btn { min-width: 0; padding: 8px 18px; font-size: 20px; border-width: 4px; }
 }
+/* upright phones: never wider than the screen; a long label goes on two even lines */
+@media (max-width: 640px) and (orientation: portrait) {
+  .brake-btn {
+    min-width: 0;
+    max-width: calc(100% - 36px - env(safe-area-inset-left) - env(safe-area-inset-right));
+    padding: 10px 18px 12px;
+    border-width: 4px;
+    border-radius: 22px;
+    font-size: 22px;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+}
 
 /* ---------- The children's letter and the locomotive check (Putna, freight train) ---------- */
 .letter {
