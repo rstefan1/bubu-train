@@ -140,8 +140,10 @@ export const WINTER_ROUTE = {
       cover: [[0, 1]],
     },
     // Gura Humorului → Suceava
+    // (slower while the frost flowers are rubbed; once they are, the station is near)
     {
-      duration: 32,
+      duration: 18,
+      slow: [[0.08, 0.9, 210]],
       biomes: [[0, 'city'], [0.12, 'hills'], [0.88, 'city']],
       features: [{ type: 'bridge', at: 0.5, length: 380, depth: 120 }],
       snowfall: [[0, 0.2], [1, 0.1]],

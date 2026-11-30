@@ -83,6 +83,69 @@ const PICTURES = Object.freeze({
     c.fill();
     for (const [x, s] of [[-0.6, 0.35], [-0.35, 0.28], [0.5, 0.32], [0.75, 0.26]]) drawFir(c, x, 0.62, s, { color: '#1f3b45', shade: '#1a3239' });
   },
+  // a painted church of Bucovina, blue as at Voroneț, under a big shingle roof
+  church: c => {
+    const g = c.createLinearGradient(0, -1, 0, 1);
+    g.addColorStop(0, '#f3b98a');
+    g.addColorStop(1, '#fde9cf');
+    c.fillStyle = g;
+    c.fillRect(-1, -1, 2, 2);
+    c.fillStyle = '#eef3fb';
+    c.beginPath();
+    c.ellipse(0, 0.95, 1.4, 0.5, 0, 0, TAU);
+    c.fill();
+    // the blue walls, painted with rows of little saints
+    c.fillStyle = '#3f6fb5';
+    c.fillRect(-0.48, -0.1, 0.96, 0.62);
+    c.fillStyle = 'rgba(255,236,190,0.75)';
+    for (const y of [-0.02, 0.2]) {
+      for (let x = -0.4; x < 0.4; x += 0.12) {
+        if (y > 0 && Math.abs(x + 0.04) < 0.12) continue;   // the door
+        fillCircle(c, x + 0.04, y, 0.025);
+        c.fillRect(x + 0.02, y + 0.03, 0.04, 0.1);
+      }
+    }
+    // the arched door
+    c.fillStyle = '#5b3a22';
+    c.beginPath();
+    c.moveTo(-0.08, 0.52);
+    c.lineTo(-0.08, 0.3);
+    c.arc(0, 0.3, 0.08, Math.PI, 0);
+    c.lineTo(0.08, 0.52);
+    c.fill();
+    // the big shingle roof with snow on it
+    c.fillStyle = '#4a3a30';
+    c.beginPath();
+    c.moveTo(-0.66, -0.06);
+    c.lineTo(-0.28, -0.52);
+    c.lineTo(0.28, -0.52);
+    c.lineTo(0.66, -0.06);
+    c.closePath();
+    c.fill();
+    c.fillStyle = '#f4f8ff';
+    c.beginPath();
+    c.moveTo(-0.5, -0.24);
+    c.lineTo(-0.28, -0.52);
+    c.lineTo(0.28, -0.52);
+    c.lineTo(0.5, -0.24);
+    c.lineTo(0.36, -0.3);
+    c.lineTo(-0.36, -0.3);
+    c.closePath();
+    c.fill();
+    // the little tower and its golden cross
+    c.fillStyle = '#3f6fb5';
+    c.fillRect(-0.09, -0.72, 0.18, 0.2);
+    c.fillStyle = '#4a3a30';
+    c.beginPath();
+    c.moveTo(-0.14, -0.7);
+    c.lineTo(0, -0.84);
+    c.lineTo(0.14, -0.7);
+    c.closePath();
+    c.fill();
+    c.fillStyle = '#e0b84a';
+    c.fillRect(-0.012, -0.98, 0.024, 0.15);
+    c.fillRect(-0.05, -0.94, 0.1, 0.022);
+  },
   // a reindeer sleigh flying over the snow
   sleigh: (c, t) => {
     const g = c.createLinearGradient(0, -1, 0, 1);

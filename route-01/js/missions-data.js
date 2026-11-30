@@ -154,7 +154,7 @@ export const WINTER_MISSIONS = {
         id: 'frost-gura-suceava',
         title: 'Flori de gheață',
         text: 'Pe geam au apărut flori de gheață! Mișcă degetul pe geam ca să vezi ce se ascunde dedesubt.',
-        pictures: ['fortress', 'star', 'sleigh'],
+        pictures: ['fortress', 'star', 'church', 'sleigh'],
       },
     },
     {
