@@ -45,6 +45,10 @@ const BANDS = Object.freeze({
 
 /** The pantograph is this far behind the front of the train (train units). */
 const PANTOGRAPH_X = -200;
+/** The lowest point of the train (its wheels and the rail under them), below TRACK_Y. */
+const TRAIN_BOTTOM = 16;
+/** Room left between the train and the gearbox under it (stage units). */
+const GEARBOX_GAP = 24;
 
 /**
  * @typedef {object} Bell
@@ -169,6 +173,7 @@ export class BellsMission extends Mission {
     this.time += dt;
     this.particles.update(dt);
     const j = this.ctx.journey;
+    this.ctx.world.minLift = this.liftOverGearbox();
     const pantograph = j.distance + PANTOGRAPH_X;
     for (const b of this.bells) {
       if (b.state !== 'waiting') {
@@ -196,6 +201,18 @@ export class BellsMission extends Mission {
         this.finishMission();
       }
     }
+  }
+
+  /**
+   * How far the camera must rise for the whole train to sit above the
+   * gearbox: on short phones held upright the gearbox would otherwise
+   * cover the coaches. (Sideways there is no room above the train for that.)
+   * @private
+   */
+  liftOverGearbox() {
+    if (!this.gearbox || this.ctx.stage.viewBottom <= this.ctx.stage.height) return 0;
+    const top = this.ctx.stage.toStage(0, this.gearbox.getBoundingClientRect().top).y;
+    return Math.max(0, TRACK_Y + TRAIN_BOTTOM + GEARBOX_GAP - top);
   }
 
   /** @private */
@@ -434,6 +451,8 @@ export class BellsMission extends Mission {
   dispose() {
     this.releaseControls();
     leave(this.gearbox);
+    this.gearbox = null;
+    this.ctx.world.minLift = 0;
     window.removeEventListener('keydown', this.onKey);
   }
 }
