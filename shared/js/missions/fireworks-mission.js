@@ -15,6 +15,9 @@
  *      "Pornește artificiile!" and Bubu sets them off: rockets of many
  *      colours, a heart, golden willows, and "La mulți ani!".
  *
+ * While the rockets are set up the camera moves in on the clearing (on a
+ * phone the marks would be small), and a touch near a mark is enough.
+ *
  * The fireworks are drawn by gfx/fireworks.js, which is light on the
  * processor and on memory. The mission moves the journey's clock itself
  * (the journey is over, so nothing else does).
@@ -54,6 +57,10 @@ const EMOJI_FONT = '"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", s
 /** Seconds the time takes to fly to midnight, and each number of the countdown. */
 const TIME_FLIES = 2.2;
 const COUNT_STEP = 0.85;
+/** A mark is hit by a touch this close to it (CSS pixels on screen: a finger), at least 60 stage units. */
+const FINGER = 34;
+/** The camera moves in on the clearing at most this much. */
+const MAX_CLOSE = 2;
 /** The colours of the fireworks. */
 const COLORS = ['#ff5252', '#ffd740', '#40c4ff', '#69f0ae', '#ff80ab', '#b388ff', '#ffffff', '#ffab40'];
 
@@ -125,6 +132,8 @@ export class FireworksMission extends Mission {
      * @type {Array<{walker: Walker, seat: number, off: boolean}> | null}
      */
     this.kids = null;
+    /** The camera is moved in on the clearing. */
+    this.closeUp = false;
   }
 
   start() {
@@ -186,9 +195,20 @@ export class FireworksMission extends Mission {
   /** @param {import('../core/input.js').PointerInfo} p */
   pointerDown(p) {
     if (this.step !== 'place' || this.shown < 1) return;
+    const reach = Math.max(60, FINGER / (this.ctx.stage.scale * this.ctx.world.zoomTransform.k));
+    // the nearest mark within reach
+    let best = null;
+    let dist = reach;
     for (const m of this.marks) {
       const q = this.at(m);
-      if (m.placed || Math.hypot(p.x - q.x, (p.y - q.y) * 1.4) > 60) continue;
+      const d = Math.hypot(p.x - q.x, (p.y - q.y) * 1.4);
+      if (!m.placed && d < dist) {
+        best = m;
+        dist = d;
+      }
+    }
+    for (const m of best ? [best] : []) {
+      const q = this.at(m);
       if (!m.safe) {
         this.mistakes += 1;
         this.oops();
@@ -225,6 +245,7 @@ export class FireworksMission extends Mission {
     const w = this.ctx.world;
     if (this.shown > 0 || Math.abs(w.panTarget - w.pan) < 10) this.shown = Math.min(1, this.shown + dt * 2.5);
     if (this.shown >= 1 && !this.kids) this.getOff();
+    this.frameClearing();
     for (const kid of this.kids ?? []) {
       // a child leaves its window as it hops off
       if (!kid.off && kid.walker.move?.kind === 'hop') {
@@ -283,6 +304,33 @@ export class FireworksMission extends Mission {
         ? 'La mulți ani! Ai pregătit artificiile ca un artificier adevărat.'
         : 'La mulți ani! Artificiile au luminat toată pădurea.');
     }
+  }
+
+  /**
+   * While the rockets are set up (and their fuses joined), the camera moves
+   * in on the marks in the clearing, as far as fits; then back out, for the
+   * sky and the fireworks.
+   * @private
+   */
+  frameClearing() {
+    const w = this.ctx.world;
+    const s = this.ctx.stage;
+    if (this.shown < 1 || (this.step !== 'place' && this.step !== 'fuse')) {
+      if (this.closeUp) w.zoomOn(null);
+      this.closeUp = false;
+      return;
+    }
+    const xs = this.marks.map(m => this.at(m).x);
+    const left = Math.min(...xs) - 70;
+    const right = Math.max(...xs) + 70;
+    const k = Math.min(MAX_CLOSE, (s.viewRight - s.viewLeft) / (right - left));
+    const cx = (left + right) / 2;
+    // a little above the marks: the rockets standing on them, and the note, are seen too
+    const cy = TRACK_Y + 30 - w.cameraY;
+    const hw = (s.viewRight - s.viewLeft) / k / 2;
+    const hh = (s.viewBottom - s.viewTop) / k / 2;
+    w.zoomOn({ left: cx - hw, right: cx + hw, top: cy - hh, bottom: cy + hh });
+    this.closeUp = true;
   }
 
   /**
@@ -477,6 +525,7 @@ export class FireworksMission extends Mission {
   }
 
   dispose() {
+    if (this.closeUp) this.ctx.world.zoomOn(null);
     this.ctx.world.lookAhead(null);
     this.ctx.hud.hideCounter();
     leave(this.button);
