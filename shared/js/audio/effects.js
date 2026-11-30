@@ -111,6 +111,8 @@ const fq = note => freqOf(note) * pitch;
  */
 const hz = f => f * pitch;
 
+/** The bang of a firework, made once for each context. @type {WeakMap<BaseAudioContext, AudioBuffer>} */
+const boomBuffers = new WeakMap();
 /** Pouring water for the tea, made once for each context. @type {WeakMap<BaseAudioContext, AudioBuffer>} */
 const pourBuffers = new WeakMap();
 
@@ -335,11 +337,18 @@ const SOUNDS = {
    * speaker to play it (a real one, under 100 Hz, would be lost there).
    */
   rocketBurst(ctx, out, t) {
-    // the crack: short and hard, where small speakers are loud
-    noisePuff(ctx, out, { t, length: 0.09, level: 0.5, type: 'bandpass', from: 1500, to: 700, q: 0.9, attack: 0.001 });
-    noisePuff(ctx, out, { t, length: 0.8, level: 0.35, type: 'lowpass', from: 3600, to: 260, attack: 0.002 });
-    sweep(ctx, out, { t, from: 170, to: 60, slide: 0.35, level: 0.4, length: 0.7, attack: 0.003 });
-    sweep(ctx, out, { t, from: 95, to: 38, slide: 0.45, level: 0.25, length: 0.8, attack: 0.004 });
+    // the bang, with its echo off the mountains (a recorded-like blast of
+    // noise, not tones: tones are what made it sound like a machine)
+    let b = boomBuffers.get(ctx);
+    if (!b) boomBuffers.set(ctx, b = boomSamples(ctx));
+    const src = ctx.createBufferSource();
+    src.buffer = b;
+    // (every rocket a little bigger or smaller)
+    src.playbackRate.value = 0.85 + Math.random() * 0.3;
+    const g = ctx.createGain();
+    g.gain.value = 0.9;
+    src.connect(g).connect(out);
+    src.start(t);
     for (let i = 0; i < 22; i++) {
       const at = t + 0.25 + Math.random() * 1.3;
       const fade = 1 - (at - t) / 1.8;
@@ -822,6 +831,76 @@ export const chimeSound = engine => playSound(engine, 'chime');
 export function starSound(engine, index) {
   starIndex = index;
   playSound(engine, 'star');
+}
+
+/**
+ * The bang of a firework high in the air, worked out sample by sample: a
+ * sharp snap of noise, a blast whose brightness falls away fast, a low
+ * thump under it, and the echo coming back from the mountains, softer and
+ * duller, twice.
+ * @param {BaseAudioContext} ctx
+ * @returns {AudioBuffer}
+ */
+function boomSamples(ctx) {
+  const sr = ctx.sampleRate;
+  const n = Math.round(sr * 2.6);
+  const buffer = ctx.createBuffer(1, n, sr);
+  const d = buffer.getChannelData(0);
+  /** @param {number} f */
+  const pole = f => 1 - Math.exp(-2 * Math.PI * Math.min(f, sr * 0.45) / sr);
+  // the blast (kept apart: the echoes are made from it)
+  const blast = new Float32Array(Math.round(sr * 0.9));
+  let lp = 0;
+  let lp2 = 0;
+  let body = 0;
+  let body2 = 0;
+  for (let i = 0; i < blast.length; i++) {
+    const t = i / sr;
+    const x = Math.random() * 2 - 1;
+    const snap = x * Math.exp(-t / 0.004);
+    // the brightness falls from very high to low in a quarter of a second
+    const a = pole(250 + 7000 * Math.exp(-t / 0.06));
+    lp += a * (x - lp);
+    lp2 += a * (lp - lp2);
+    const roar = lp2 * Math.exp(-t / 0.16) * Math.min(1, t / 0.002);
+    // the thump: very low noise, swelling in a few milliseconds
+    const b = pole(140);
+    body += b * (x - body);
+    body2 += b * (body - body2);
+    const thump = body2 * 5 * Math.min(1, t / 0.008) * Math.exp(-t / 0.28);
+    blast[i] = snap * 0.8 + roar * 2.2 + thump;
+  }
+  for (let i = 0; i < blast.length; i++) d[i] += blast[i];
+  // the echoes: later, softer, duller
+  for (const [delay, level, cut] of [[0.42, 0.32, 1400], [0.95, 0.16, 800]]) {
+    const at = Math.round(sr * delay);
+    const a = pole(cut);
+    let e1 = 0;
+    let e2 = 0;
+    for (let i = 0; i < blast.length && at + i < n; i++) {
+      e1 += a * (blast[i] - e1);
+      e2 += a * (e1 - e2);
+      d[at + i] += e2 * level;
+    }
+  }
+  // the sky rumbling softly after it
+  let r1 = 0;
+  let r2 = 0;
+  const ra = pole(500);
+  for (let i = Math.round(sr * 0.03); i < n; i++) {
+    const t = i / sr;
+    const x = Math.random() * 2 - 1;
+    r1 += ra * (x - r1);
+    r2 += ra * (r1 - r2);
+    d[i] += r2 * 0.5 * Math.min(1, t / 0.15) * Math.exp(-t / 0.7);
+  }
+  let peak = 0;
+  for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(d[i]));
+  for (let i = 0; i < n; i++) d[i] *= 0.95 / peak;
+  // (no click at the end)
+  const fade = Math.round(sr * 0.1);
+  for (let i = 0; i < fade; i++) d[n - 1 - i] *= i / fade;
+  return buffer;
 }
 
 /**
