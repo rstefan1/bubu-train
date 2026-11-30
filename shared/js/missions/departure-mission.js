@@ -2,8 +2,7 @@
  * @file Station mission "departure": everything a traveller does before
  * the train leaves, in three short steps.
  *
- *   1. The ticket — the child reads Bubu's ticket (route, date, coach, seat)
- *      and chooses the colour of the locomotive (the train behind changes at once).
+ *   1. The ticket — the child reads Bubu's ticket (route, date, coach, seat).
  *   2. The luggage — only what is useful on a winter journey goes into the
  *      suitcase; the wrong things are sent back with a funny remark.
  *      Items can be dragged into the suitcase or simply tapped.
@@ -23,7 +22,6 @@ import { TRACK_Y } from '../world/track.js';
 import { el } from '../ui/dom.js';
 import { Mission, starsForMistakes } from './mission.js';
 import { leave, showBrief, showPanel } from '../ui/panel.js';
-import { depotBodyColor } from '../depot/style.js';
 
 /**
  * @typedef {object} TicketData
@@ -47,7 +45,6 @@ import { depotBodyColor } from '../depot/style.js';
  * @property {string} title
  * @property {string} text
  * @property {TicketData} ticket
- * @property {Array<{color: string, label: string}>} locoColors
  * @property {LuggageItem[]} needed
  * @property {LuggageItem[]} useless
  * @property {string} boardingText
@@ -90,27 +87,7 @@ export class DepartureMission extends Mission {
   /** @private */
   showTicket() {
     const t = this.config.ticket;
-    const state = this.ctx.state;
     const done = el('button', { class: 'big-btn', type: 'button' }, ['Gata! ✔']);
-
-    // the first colour is the one the child gave the locomotive in the depot
-    const depot = depotBodyColor(this.ctx.world.train.spec.cars[0]);
-    const colors = this.config.locoColors.some(c => c.color === depot)
-      ? this.config.locoColors
-      : [{ color: depot, label: 'din depou' }, ...this.config.locoColors];
-    const swatches = colors.map(({ color, label }) => {
-      const b = el('button', {
-        class: 'swatch', type: 'button', title: label, 'aria-label': `Locomotivă ${label}`,
-        style: `--swatch:${color}`, 'aria-pressed': String((state.locoColor ?? depot) === color),
-      });
-      b.addEventListener('click', () => {
-        // the depot's colour is no choice of the journey: back to it
-        state.setLocoColor(color === depot ? null : color);
-        for (const s of swatches) s.setAttribute('aria-pressed', String(s === b));
-      });
-      return b;
-    });
-
     done.addEventListener('click', () => this.showLuggage());
 
     this.setPanel(el('div', { class: 'panel ticket-panel' }, [
@@ -128,8 +105,6 @@ export class DepartureMission extends Mission {
         ]),
       ]),
       el('p', { class: 'panel-text' }, ['Citește biletul lui Bubu: îți trebuie la urcarea în tren.']),
-      el('p', { class: 'panel-text' }, ['Alege culoarea locomotivei:']),
-      el('div', { class: 'swatches' }, swatches),
       done,
     ]));
   }

@@ -185,7 +185,6 @@ const director = new MissionDirector(
 
 // the train shows what the player chose and collected
 state.on('change', (/** @type {string} */ what) => {
-  if (what === 'locoColor') world.train.setLocoColor(state.locoColor);
   if (what === 'flags') {
     world.flags = state.flags;
     world.train.setCargo(WAGON_LOADS.map(w => (state.flags.has(w.flag) ? w.load : null)));
@@ -217,7 +216,7 @@ keepScreenAwake();
 
 loadBubu('../shared/assets/bubu.webp');
 // texts painted on the train (car numbers) need the game font
-document.fonts?.ready.then(() => world.train.setLocoColor(state.locoColor));
+document.fonts?.ready.then(() => world.train.dropBody());
 
 const loop = new GameLoop(dt => {
   // while the child reads a mission's instructions, the game waits

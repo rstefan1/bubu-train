@@ -236,14 +236,6 @@ export const WINTER_MISSIONS = {
           car: 3,
           seat: 45,
         },
-        locoColors: [
-          { color: '#d8382f', label: 'roșie' },
-          { color: '#2e8b57', label: 'verde' },
-          { color: '#2f6fd0', label: 'albastră' },
-          { color: '#7e57c2', label: 'mov' },
-          { color: '#f08a24', label: 'portocalie' },
-          { color: '#e8559a', label: 'roz' },
-        ],
         needed: [
           { id: 'scarf', icon: '🧣', label: 'Fularul' },
           { id: 'gloves', icon: '🧤', label: 'Mănușile' },

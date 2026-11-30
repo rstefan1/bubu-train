@@ -219,10 +219,9 @@ export class CouplingMission extends Mission {
     }
     const k = SCALE * card.k;
     // the second locomotive waits on the right; Bubu's comes with the first wagon behind it
-    // Bubu's locomotives, as the child decorated them in the depot (and in the colour chosen on the journey)
+    // Bubu's locomotives, as the child decorated them in the depot
     const style = styleOfCar(FREIGHT_TRAIN.cars[0]);
-    const painted = paintedCar(FREIGHT_TRAIN.cars[0], style);
-    const loco = { ...painted, colors: { ...painted.colors, body: this.ctx.state.locoColor ?? painted.colors.body } };
+    const loco = paintedCar(FREIGHT_TRAIN.cars[0], style);
     const wagon = FREIGHT_TRAIN.cars[1];
     const gap = FREIGHT_TRAIN.gap * SCALE;
     this.drawCar(c, loco, this.toStage(this.wagonBack + BUFFERS * SCALE, 0), k, false, style);

@@ -604,18 +604,6 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
   .ticket-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
-.swatches { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-.swatch {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: 4px solid #fff;
-  background: var(--swatch);
-  box-shadow: 0 0 0 3px rgba(0, 0, 0, .15), 0 4px 0 rgba(0, 0, 0, .2);
-  transition: transform .15s;
-}
-.swatch[aria-pressed="true"] { transform: scale(1.18); box-shadow: 0 0 0 4px var(--ink), 0 4px 0 rgba(0, 0, 0, .2); }
-
 /* ---------- Luggage ---------- */
 .luggage {
   display: flex;
@@ -724,8 +712,7 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
   .ticket-route { margin: 2px 0; font-size: 17px; }
   .ticket-grid { margin-bottom: 4px; }
   .ticket-grid dd { font-size: 17px; }
-  .swatch { width: 40px; height: 40px; }
-  /* the ticket on the left, the text, the colours and the button on the right */
+  /* the ticket on the left, the text and the button on the right */
   .ticket-panel {
     display: grid;
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);

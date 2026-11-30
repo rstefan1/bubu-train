@@ -4,8 +4,7 @@
  *
  *   1. The letter — the children waiting at the end of the journey say what
  *      they need; their list is the freight the train will pick up on the way.
- *   2. The waybill — the child reads the train's waybill and chooses the
- *      colour of the locomotive (the train changes at once).
+ *   2. The waybill — the child reads the train's waybill.
  *   3. The check — before leaving, a driver walks around the locomotive and
  *      checks it. The child finds every part of the checklist on the
  *      locomotive (headlights, wheels, fuel tank, horn) and taps it, and
@@ -29,7 +28,6 @@ import { TRACK_Y } from '../world/track.js';
 import { el } from '../ui/dom.js';
 import { leave, showPanel } from '../ui/panel.js';
 import { Mission, starsForMistakes } from './mission.js';
-import { depotBodyColor } from '../depot/style.js';
 
 /**
  * @typedef {import('../train/cars.js').LocoPart} LocoPart
@@ -64,7 +62,6 @@ import { depotBodyColor } from '../depot/style.js';
  * @property {string} text
  * @property {Letter} letter
  * @property {Waybill} waybill
- * @property {Array<{color: string, label: string}>} locoColors
  * @property {string} checkText   the instructions of the check
  * @property {PartCheck[]} checks  in the order of the checklist
  */
@@ -144,27 +141,7 @@ export class DriverCheckMission extends Mission {
   showWaybill() {
     this.step = 'waybill';
     const w = this.config.waybill;
-    const state = this.ctx.state;
     const done = el('button', { class: 'big-btn', type: 'button' }, ['Gata! ✔']);
-
-    // the first colour is the one the child gave the locomotive in the depot
-    const depot = depotBodyColor(this.ctx.world.train.spec.cars[0]);
-    const colors = this.config.locoColors.some(c => c.color === depot)
-      ? this.config.locoColors
-      : [{ color: depot, label: 'din depou' }, ...this.config.locoColors];
-    const swatches = colors.map(({ color, label }) => {
-      const b = el('button', {
-        class: 'swatch', type: 'button', title: label, 'aria-label': `Locomotivă ${label}`,
-        style: `--swatch:${color}`, 'aria-pressed': String((state.locoColor ?? depot) === color),
-      });
-      b.addEventListener('click', () => {
-        // the depot's colour is no choice of the journey: back to it
-        state.setLocoColor(color === depot ? null : color);
-        for (const s of swatches) s.setAttribute('aria-pressed', String(s === b));
-      });
-      return b;
-    });
-
     done.addEventListener('click', () => this.startCheck());
 
     this.setPanel(el('div', { class: 'panel ticket-panel' }, [
@@ -183,8 +160,6 @@ export class DriverCheckMission extends Mission {
         ]),
       ]),
       el('p', { class: 'panel-text' }, ['Citește foaia de parcurs: unde mergem și ce ducem?']),
-      el('p', { class: 'panel-text' }, ['Alege culoarea locomotivei:']),
-      el('div', { class: 'swatches' }, swatches),
       done,
     ]));
   }

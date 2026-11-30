@@ -300,18 +300,6 @@ export const FREIGHT_MISSIONS = {
           time: '07:50',
           wagons: 'locomotivă diesel și 4 vagoane platformă, goale',
         },
-        locoColors: [
-          { color: '#e0662c', label: 'portocalie' },
-          { color: '#d8382f', label: 'roșie' },
-          { color: '#2e8b57', label: 'verde' },
-          { color: '#2f6fd0', label: 'albastră' },
-          { color: '#7e57c2', label: 'mov' },
-          { color: '#f2b705', label: 'galbenă' },
-          { color: '#e8559a', label: 'roz' },
-          { color: '#17a2b8', label: 'turcoaz' },
-          { color: '#1f3c88', label: 'bleumarin' },
-          { color: '#5f6b7a', label: 'gri' },
-        ],
         checkText: 'Înainte de plecare, mecanicul verifică locomotiva. Atinge pe rând fiecare lucru de pe fișă. Bubu îți arată unde este fiecare.',
         checks: [
           { part: 'headlights', hint: 'Verifică farurile', where: 'în fața locomotivei: un far jos și unul sus', icon: '💡', label: 'Farurile', fact: 'Farurile luminează linia în tunel și pe ceață. Și ziua sunt aprinse, ca trenul să se vadă de departe.' },

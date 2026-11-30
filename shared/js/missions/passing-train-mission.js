@@ -251,8 +251,8 @@ export class PassingTrainMission extends Mission {
    * @param {number} rail
    */
   drawLoco(c, x, rail) {
-    // Bubu's locomotive is painted as in the depot, or as chosen on the journey
-    const own = (this.ctx.state.locoColor ?? depotBodyColor(FREIGHT_TRAIN.cars[0])).toLowerCase();
+    // Bubu's locomotive is painted as in the depot
+    const own = depotBodyColor(FREIGHT_TRAIN.cars[0]).toLowerCase();
     const body = LOCO_COLORS.find(col => col !== own) ?? LOCO_COLORS[0];
     c.save();
     c.translate(x + LOCO.length, rail);

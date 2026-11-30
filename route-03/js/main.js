@@ -283,7 +283,7 @@ keepScreenAwake();
 
 loadBubu('../shared/assets/bubu.webp');
 // texts painted on the train (coach numbers) need the game font
-document.fonts?.ready.then(() => world.train.setLocoColor(state.locoColor));
+document.fonts?.ready.then(() => world.train.dropBody());
 
 const dateEl = byId('hudDate');
 const loop = new GameLoop(dt => {

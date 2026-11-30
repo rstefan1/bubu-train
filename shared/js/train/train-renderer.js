@@ -18,8 +18,7 @@
  * and twinkles, brightest at night.
  *
  * The locomotive comes as the child decorated it in the depot (its colours,
- * pattern, name plate, stickers, flag and bow: shared/js/depot/style.js); a colour
- * chosen on the journey paints its body over the depot's colour.
+ * pattern, name plate, stickers, flag and bow: shared/js/depot/style.js).
  */
 
 import { createOffscreen, releaseCanvas } from '../core/canvas-cache.js';
@@ -64,9 +63,6 @@ export const HANGING_BAUBLE_R = 11;
  * @property {number} headlight  0..1
  */
 
-/** The kinds of car that are locomotives (the player chooses their colour). */
-const LOCOS = new Set(['electricLoco', 'dieselLoco']);
-
 /** Seconds a passenger needs to get off and walk away. */
 const PASSENGER_LEAVE = 2.6;
 
@@ -105,8 +101,6 @@ export class TrainRenderer {
     this.stage = stage;
     /** @type {HTMLCanvasElement | null} */
     this.body = null;
-    /** @type {string | null} colour chosen by the player for the locomotive */
-    this.locoColor = null;
     /** @type {string[]} colours of the baubles hanging on the train */
     this.baubles = [];
     /** How much of the string of lights is lit (0..1). */
@@ -167,7 +161,6 @@ export class TrainRenderer {
   /**
    * Forgets the painted body (it is painted again when next drawn), giving
    * its memory back at once.
-   * @private
    */
   dropBody() {
     releaseCanvas(this.body);
@@ -203,15 +196,6 @@ export class TrainRenderer {
   setCargo(cargo) {
     if (cargo.length === this.cargo.length && cargo.every((x, i) => x === this.cargo[i])) return;
     this.cargo = cargo.slice();
-    this.dropBody();
-  }
-
-  /**
-   * Repaints the locomotive in another colour.
-   * @param {string | null} color
-   */
-  setLocoColor(color) {
-    this.locoColor = color;
     this.dropBody();
   }
 
@@ -431,7 +415,6 @@ export class TrainRenderer {
     let wagon = 0;
     this.cars.forEach((car, i) => {
       let spec = paintedCar(car.spec, car.style);
-      if (LOCOS.has(spec.kind) && this.locoColor) spec = { ...spec, colors: { ...spec.colors, body: this.locoColor } };
       if (car.spec.kind === 'platform') {
         const cargo = this.cargo[wagon++];
         if (cargo) spec = { ...spec, cargo };
