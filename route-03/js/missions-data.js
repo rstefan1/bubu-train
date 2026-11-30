@@ -55,7 +55,7 @@ export const FOREST_MISSIONS = {
       config: {
         id: 'stoker-viseu',
         title: 'Fochistul',
-        text: 'Locomotiva mocăniței merge cu lemne! Ține acul ceasului de abur în zona verde: când coboară, apasă „Pune lemne!”. Dar nu prea multe, că iese fum negru!',
+        text: 'Ține acul ceasului de abur în zona verde: când coboară, apasă „Pune lemne!”. Dar nu prea multe!',
       },
     },
     // Valea Scradei → Novăț: the wooden bridge broken by the flood…
@@ -67,7 +67,7 @@ export const FOREST_MISSIONS = {
       config: {
         id: 'bridge-novat',
         title: 'Podul stricat',
-        text: 'Viitura din toamnă a smuls scânduri din podul de lemn de peste pârâu. Trenul se oprește înainte de pod: pune scânduri noi în găuri și bate-le cuiele.',
+        text: 'Viitura a smuls scânduri din pod. Pune scânduri noi în găuri și bate-le cuiele.',
         holes: 4,
         fact: 'Viiturile au stricat de mai multe ori linia mocăniței, dar de fiecare dată oamenii au reparat-o.',
       },
@@ -81,7 +81,7 @@ export const FOREST_MISSIONS = {
       config: {
         id: 'signals-novat',
         title: 'Semnalele înzăpezite',
-        text: 'Zăpada a acoperit felinarele semnalelor de lângă linie, iar mecanicii nu le mai văd. Trenul se oprește singur: freacă zăpada de pe fiecare semnal.',
+        text: 'Zăpada a acoperit semnalele. Freacă zăpada de pe fiecare semnal.',
         signals: 2,
         fact: 'Semnalele le spun mecanicilor dacă linia e liberă: roșu înseamnă „Oprește!”, verde înseamnă „Poți merge!”.',
       },
@@ -95,7 +95,7 @@ export const FOREST_MISSIONS = {
       config: {
         id: 'track-glimboaca',
         title: 'Linia ruptă',
-        text: 'Au căzut pietre de pe munte, iar o traversă de sub șină s-a rupt. Trenul se oprește singur: dă pietrele la o parte și pune o traversă nouă.',
+        text: 'Pe linie au căzut pietre și o traversă s-a rupt. Dă pietrele la o parte și pune o traversă nouă.',
         stones: 3,
         spikes: 2,
         fact: 'Linia mocăniței e îngustă: șinele sunt la 76 de centimetri una de alta, cam jumătate cât la trenurile mari.',
@@ -128,7 +128,7 @@ export const FOREST_MISSIONS = {
       config: {
         id: 'snow-novicior',
         title: 'Ninsoarea din pădure',
-        text: 'Ninge, iar pe linie sunt nămeți! Plugul locomotivei îi împinge, dar consumă mult abur. Pune lemne pe foc ca acul să stea în zona verde.',
+        text: 'Plugul locomotivei împinge nămeții și consumă mult abur. Pune lemne ca acul să stea în zona verde.',
         drifts: 3,
       },
     },
@@ -141,7 +141,7 @@ export const FOREST_MISSIONS = {
       config: {
         id: 'tea-paltin',
         title: 'Ceai cald pentru copii',
-        text: 'Cu cât urcăm, cu atât e mai frig. Când un copil tremură la geam și spune „Brr!”, atinge-i geamul: Bubu îi aduce o cană de ceai cald.',
+        text: 'Când un copil spune „Brr!” la geam, atinge-i geamul: Bubu îi aduce ceai cald.',
         seats: CHILDREN.map(c => c.seat),
         count: 5,
         fact: 'Sus la munte e mai frig decât în vale: cu cât urci mai sus, cu atât aerul e mai rece.',
@@ -156,7 +156,7 @@ export const FOREST_MISSIONS = {
       config: {
         id: 'tickets-viseu',
         title: 'Controlorul de bilete',
-        text: 'Copiii vin cu biletele. Biletul bun e pentru 🌲 Paltin, pe 31 decembrie: compostează-l și arată-i copilului vagonul. Pentru celelalte, apasă „Nu e bun”.',
+        text: 'Biletul bun e pentru 🌲 Paltin, pe 31 decembrie: compostează-l și arată vagonul. Altfel, apasă „Nu e bun”.',
         route: { from: 'Vișeu de Sus', to: 'Paltin', toIcon: '🌲', day: 31, otherPlace: '🏙️ Vișeu de Jos' },
         children: CHILDREN.slice(0, CHECKED).map((c, i) => ({ look: c.look, coach: c.coach, ticket: /** @type {const} */ (['good', 'day', 'good', 'drawing', 'place'])[i] })),
         seats: [[6, 8], [3, 5], [0, 2]],
@@ -204,7 +204,7 @@ export const FOREST_MISSIONS = {
       config: {
         id: 'water-glimboaca',
         title: 'Apa pentru cazan',
-        text: 'Locomotiva are nevoie de apă. Adu brațul macaralei de apă peste locomotivă, ține apăsat ca să curgă apa și oprește-o în zona verde.',
+        text: 'Adu brațul macaralei peste locomotivă, ține apăsat ca să curgă apa și oprește-o în zona verde.',
         fact: 'O locomotivă cu abur bea multă apă: o fierbe în cazan, iar aburul o face să meargă. De aceea, în gări sunt macarale de apă.',
       },
     },
@@ -214,7 +214,7 @@ export const FOREST_MISSIONS = {
       config: {
         id: 'wheels-cozia',
         title: 'Ciocănitorul de roți',
-        text: 'Înainte de urcușul spre Paltin, verificăm roțile vagoanelor. Lovește fiecare roată cu ciocanul: o roată bună sună „ting!”, una crăpată sună „bonc”.',
+        text: 'Lovește fiecare roată cu ciocanul: cea bună sună „ting!”, cea crăpată sună „bonc”.',
         cracked: [2, 9],
         fact: 'Revizorii de vagoane lovesc roțile cu un ciocan: o roată bună sună limpede, una crăpată sună înfundat.',
       },
@@ -239,7 +239,7 @@ export const FOREST_MISSIONS = {
       config: {
         id: 'fireworks-paltin',
         title: 'Lada misterioasă',
-        text: 'Am ajuns la Paltin! Copiii deschid lada din tabără: sunt artificii pentru Revelion! Pune rachetele pe semnele din luminiș, departe de brazi și de tren.',
+        text: 'În ladă sunt artificii pentru Revelion! Pune rachetele pe semnele din luminiș.',
         rockets: 5,
         children: CHILDREN.map(c => c.look),
         seats: CHILDREN.map(c => c.seat),

@@ -46,7 +46,7 @@ export const WINTER_MISSIONS = {
       config: {
         id: 'bells-deva-alba',
         title: 'Clopoțeii de pe linie',
-        text: 'Acum conduci tu trenul! Un clopoțel sună doar dacă treci pe sub el cu viteza cerută. Alege ÎNCET sau REPEDE din butoanele din stânga.',
+        text: 'Un clopoțel sună doar dacă treci pe sub el cu viteza cerută. Alege ÎNCET sau REPEDE.',
         bells: 6,
       },
     },
@@ -124,7 +124,7 @@ export const WINTER_MISSIONS = {
       config: {
         id: 'forest-friends',
         title: 'Prietenii pădurii',
-        text: 'Animalele pădurii vor să meargă cu trenul! Când vezi un animal care așteaptă, apasă „Oprește trenul”. După ce urcă, apasă „Pornește trenul”.',
+        text: 'Când vezi un animal care așteaptă, apasă „Oprește trenul”. După ce urcă, apasă „Pornește trenul”.',
         animals: [
           { emoji: '🦊', stop: 'Stația Vulpiței' },
           { emoji: '🐇', stop: 'Stația Iepurașului' },

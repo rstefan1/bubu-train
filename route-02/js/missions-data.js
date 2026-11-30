@@ -23,7 +23,7 @@ export const FREIGHT_MISSIONS = {
       config: {
         id: 'signals-putna-suceava',
         title: 'Semnalele de pe linie',
-        text: 'Tu conduci trenul! La semnalul roșu, apasă „Oprește trenul”. Când se face verde, apasă „Pornește trenul”. Pentru fiecare semnal trecut corect primești o steluță.',
+        text: 'Tu conduci trenul! La roșu, apasă „Oprește trenul”. La verde, apasă „Pornește trenul”.',
         signals: ['green', 'red', 'green', 'red'],
       },
     },
@@ -64,7 +64,7 @@ export const FREIGHT_MISSIONS = {
       config: {
         id: 'arches-ilva',
         title: 'Inspectorul de viaducte',
-        text: 'Trecem din nou peste viaductele de la Crăciun, acum pe lumină! O arcadă e un gol rotunjit sus, ca o poartă, între doi stâlpi ai viaductului. Numără arcadele fiecărui viaduct și alege numărul corect.',
+        text: 'O arcadă e golul rotunjit dintre doi stâlpi ai viaductului. Numără arcadele fiecărui viaduct!',
       },
     },
     // Ilva Mică → Salva: a freight train passes the other way
@@ -90,7 +90,7 @@ export const FREIGHT_MISSIONS = {
       config: {
         id: 'saw-stefanita',
         title: 'Copacii doborâți de viscol',
-        text: 'Claxonează de două ori: așa îi spui mecanicului de pe a doua locomotivă că pornim! Pe urcuș, viscolul a doborât brazi peste linie: taie-i cu fierăstrăul.',
+        text: 'Claxonează de două ori, ca să pornim! Apoi taie cu fierăstrăul brazii căzuți pe linie.',
         trees: 3,
         fact: 'Pădurarii curăță pădurea după viscol. Lemnul copacilor căzuți nu se pierde: din el se fac scânduri și lemne de foc.',
       },
@@ -104,7 +104,7 @@ export const FREIGHT_MISSIONS = {
       config: {
         id: 'descent-stefanita',
         title: 'Peste marile viaducte',
-        text: 'Coborâm peste marile viaducte de la Dealu Ștefăniței, iar trenul încărcat prinde viteză! Ține apăsat „Frânează” ca acul să stea în zona verde.',
+        text: 'La coborâre, trenul încărcat prinde viteză! Ține apăsat „Frânează” ca acul să stea în zona verde.',
       },
     },
     // Săcel → Vișeu de Jos: the children of Maramureș wave at the train
@@ -157,7 +157,7 @@ export const FREIGHT_MISSIONS = {
       config: {
         id: 'coupling-salva',
         title: 'A doua locomotivă',
-        text: 'Urcușul spre Dealu Ștefăniței e greu pentru un tren încărcat, așa că o a doua locomotivă ne așteaptă pe linie. Apropie trenul și apasă „Frânează” când ajungi la semnul verde.',
+        text: 'O a doua locomotivă ne ajută la urcuș. Apasă „Frânează” când ajungi la semnul verde.',
         flag: 'second-loco',
         fact: 'Pe rampele mari, trenurile grele sunt trase de două locomotive.',
       },
