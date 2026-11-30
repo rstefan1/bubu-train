@@ -4,8 +4,8 @@
  *
  *   1. The letter — the children waiting at the end of the journey say what
  *      they need; their list is the freight the train will pick up on the way.
- *   2. The waybill — the child writes their name as Bubu's assistant driver
- *      and chooses the colour of the locomotive (the train changes at once).
+ *   2. The waybill — the child reads the train's waybill and chooses the
+ *      colour of the locomotive (the train changes at once).
  *   3. The check — before leaving, a driver walks around the locomotive and
  *      checks it. The child finds every part of the checklist on the
  *      locomotive (headlights, wheels, fuel tank, horn) and taps it, and
@@ -145,20 +145,7 @@ export class DriverCheckMission extends Mission {
     this.step = 'waybill';
     const w = this.config.waybill;
     const state = this.ctx.state;
-    const input = el('input', {
-      class: 'ticket-input', type: 'text', maxlength: '18', autocomplete: 'off',
-      placeholder: 'scrie numele tău', 'aria-label': 'Numele tău',
-    });
-    input.value = state.travelerName;
     const done = el('button', { class: 'big-btn', type: 'button' }, ['Gata! ✔']);
-    const hint = el('p', { class: 'panel-hint' }, ['Scrie-ți numele pe foaia de parcurs, lângă Bubu.']);
-    const refresh = () => {
-      const ok = input.value.trim().length >= 2;
-      done.disabled = !ok;
-      hint.hidden = ok;
-    };
-    input.addEventListener('input', refresh);
-    input.addEventListener('keydown', e => { if (e.key === 'Enter' && !done.disabled) done.click(); });
 
     // the first colour is the one the child gave the locomotive in the depot
     const depot = depotBodyColor(this.ctx.world.train.spec.cars[0]);
@@ -178,15 +165,12 @@ export class DriverCheckMission extends Mission {
       return b;
     });
 
-    done.addEventListener('click', () => {
-      state.setTravelerName(input.value);
-      this.startCheck();
-    });
+    done.addEventListener('click', () => this.startCheck());
 
     this.setPanel(el('div', { class: 'panel ticket-panel' }, [
       el('p', { class: 'panel-kicker' }, ['Misiune']),
       el('h2', { class: 'panel-title' }, ['Foaia de parcurs']),
-      el('p', { class: 'panel-text' }, ['Mecanicul primește foaia de parcurs a trenului. Completeaz-o!']),
+      el('p', { class: 'panel-text' }, ['Mecanicul primește foaia de parcurs a trenului.']),
       el('div', { class: 'ticket waybill' }, [
         el('div', { class: 'ticket-head' }, [el('span', {}, ['Foaie de parcurs']), el('span', {}, [w.train])]),
         el('p', { class: 'ticket-route' }, [
@@ -197,16 +181,12 @@ export class DriverCheckMission extends Mission {
           field('Data', w.date), field('Plecare', w.time),
           field('Mecanic', 'Bubu'), field('Tren', 'marfă'),
         ]),
-        el('label', { class: 'ticket-name' }, ['Mecanic ajutor: ', input]),
       ]),
-      hint,
+      el('p', { class: 'panel-text' }, ['Citește foaia de parcurs: unde mergem și ce ducem?']),
       el('p', { class: 'panel-text' }, ['Alege culoarea locomotivei:']),
       el('div', { class: 'swatches' }, swatches),
       done,
     ]));
-    refresh();
-    // on phones, opening the keyboard by itself would hide the waybill
-    if (matchMedia('(pointer: fine)').matches) input.focus();
   }
 
   // ------------------------------------------------------------ step 3: the check
@@ -556,10 +536,9 @@ export class DriverCheckMission extends Mission {
 
   /** @private @param {number} mistakes */
   resultFor(mistakes) {
-    const name = this.ctx.state.travelerName;
-    if (mistakes <= 1) return `Perfect, ${name}! Locomotiva e verificată, iar Bubu e la post. Pornim spre Vișeu!`;
-    if (mistakes <= 4) return `Bravo, ${name}! Totul e în regulă. Pornim spre Vișeu!`;
-    return `Gata, ${name}! Cu puțin ajutor, locomotiva e verificată. Pornim!`;
+    if (mistakes <= 1) return 'Perfect! Locomotiva e verificată, iar Bubu e la post. Pornim spre Vișeu!';
+    if (mistakes <= 4) return 'Bravo! Totul e în regulă. Pornim spre Vișeu!';
+    return 'Gata! Cu puțin ajutor, locomotiva e verificată. Pornim!';
   }
 
   dispose() {

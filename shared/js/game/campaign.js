@@ -94,7 +94,6 @@ export class Campaign {
     const choice = await this.screens.menu({
       cards,
       primaryLabel: this.save.finished ? 'Călătorește din nou' : started ? 'Continuă călătoria' : 'Începe călătoria',
-      traveler: this.state.travelerName ? `Bine ai revenit, ${this.state.travelerName}!` : '',
       // once the journey is finished, travelling again (the best stars are kept) is the only
       // choice: "start over" (stars erased) would look just the same to a child
       canReset: started && !this.save.finished,

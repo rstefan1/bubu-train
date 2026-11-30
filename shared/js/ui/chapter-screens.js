@@ -21,7 +21,6 @@ import { showOverlay } from './screens.js';
  * @typedef {object} MenuModel
  * @property {ChapterCard[]} cards
  * @property {string} primaryLabel   "Începe călătoria" / "Continuă călătoria"
- * @property {string} traveler       "" or a greeting with the traveller's name
  * @property {boolean} canReset
  *
  * @typedef {{kind: 'continue'} | {kind: 'chapter', chapter: import('../game/chapters.js').Chapter}
@@ -53,11 +52,8 @@ export class ChapterScreens {
     const overlay = byId('menu');
     const list = byId('chapterList');
     const primary = byId('btnContinue');
-    const traveler = byId('menuTraveler');
     const reset = byId('btnReset');
     primary.textContent = `🚂 ${model.primaryLabel}`;
-    traveler.textContent = model.traveler;
-    traveler.hidden = !model.traveler;
     reset.hidden = !model.canReset;
 
     return new Promise(resolve => {

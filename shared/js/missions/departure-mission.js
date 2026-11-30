@@ -2,8 +2,8 @@
  * @file Station mission "departure": everything a traveller does before
  * the train leaves, in three short steps.
  *
- *   1. The ticket — the child writes their name next to Bubu's and chooses
- *      the colour of the locomotive (the train behind changes at once).
+ *   1. The ticket — the child reads Bubu's ticket (route, date, coach, seat)
+ *      and chooses the colour of the locomotive (the train behind changes at once).
  *   2. The luggage — only what is useful on a winter journey goes into the
  *      suitcase; the wrong things are sent back with a funny remark.
  *      Items can be dragged into the suitcase or simply tapped.
@@ -91,20 +91,7 @@ export class DepartureMission extends Mission {
   showTicket() {
     const t = this.config.ticket;
     const state = this.ctx.state;
-    const input = el('input', {
-      class: 'ticket-input', type: 'text', maxlength: '18', autocomplete: 'off',
-      placeholder: 'scrie numele tău', 'aria-label': 'Numele tău',
-    });
-    input.value = state.travelerName;
     const done = el('button', { class: 'big-btn', type: 'button' }, ['Gata! ✔']);
-    const hint = el('p', { class: 'panel-hint' }, ['Scrie-ți numele pe bilet, lângă Bubu.']);
-    const refresh = () => {
-      const ok = input.value.trim().length >= 2;
-      done.disabled = !ok;
-      hint.hidden = ok;
-    };
-    input.addEventListener('input', refresh);
-    input.addEventListener('keydown', e => { if (e.key === 'Enter' && !done.disabled) done.click(); });
 
     // the first colour is the one the child gave the locomotive in the depot
     const depot = depotBodyColor(this.ctx.world.train.spec.cars[0]);
@@ -124,10 +111,7 @@ export class DepartureMission extends Mission {
       return b;
     });
 
-    done.addEventListener('click', () => {
-      state.setTravelerName(input.value);
-      this.showLuggage();
-    });
+    done.addEventListener('click', () => this.showLuggage());
 
     this.setPanel(el('div', { class: 'panel ticket-panel' }, [
       el('p', { class: 'panel-kicker' }, ['Misiune']),
@@ -142,16 +126,12 @@ export class DepartureMission extends Mission {
           ticketField('Data', t.date), ticketField('Plecare', t.time),
           ticketField('Vagon', String(t.car)), ticketField('Loc', String(t.seat)),
         ]),
-        el('label', { class: 'ticket-name' }, ['Călători: Bubu și ', input]),
       ]),
-      hint,
+      el('p', { class: 'panel-text' }, ['Citește biletul lui Bubu: îți trebuie la urcarea în tren.']),
       el('p', { class: 'panel-text' }, ['Alege culoarea locomotivei:']),
       el('div', { class: 'swatches' }, swatches),
       done,
     ]));
-    refresh();
-    // on phones, opening the keyboard by itself would hide the ticket
-    if (matchMedia('(pointer: fine)').matches) input.focus();
   }
 
   // ------------------------------------------------------------ step 2: luggage
@@ -310,10 +290,9 @@ export class DepartureMission extends Mission {
 
   /** @private @param {number} mistakes */
   resultFor(mistakes) {
-    const name = this.ctx.state.travelerName;
-    if (mistakes <= 1) return `Perfect, ${name}! Bagajul e făcut și Bubu e în vagonul ei. Pornim!`;
-    if (mistakes <= 3) return `Bravo, ${name}! Bubu e gata de drum. Pornim!`;
-    return `Gata, ${name}! Cu puțin ajutor, Bubu e în tren. Pornim!`;
+    if (mistakes <= 1) return 'Perfect! Bagajul e făcut și Bubu e în vagonul ei. Pornim!';
+    if (mistakes <= 3) return 'Bravo! Bubu e gata de drum. Pornim!';
+    return 'Gata! Cu puțin ajutor, Bubu e în tren. Pornim!';
   }
 
   dispose() {

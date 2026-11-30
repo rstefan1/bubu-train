@@ -547,7 +547,6 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 }
 .gearbox, .brake-btn { animation: pop-in .4s var(--spring); }
 .panel-text { margin: 0; font-size: clamp(16px, 2.5vmin, 21px); line-height: 1.3; }
-.panel-hint { margin: 0; font-size: 15px; font-weight: 700; color: var(--red); }
 .panel .big-btn { margin-top: 6px; animation: none; }
 .panel .big-btn:disabled { filter: grayscale(.8); opacity: .55; cursor: not-allowed; box-shadow: 0 4px 0 #155a30; }
 
@@ -601,22 +600,6 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 .ticket-grid div { background: #fff; border-radius: 10px; padding: 2px 8px; }
 .ticket-grid dt { font-size: 14px; font-weight: 700; color: #8a7350; text-transform: uppercase; }
 .ticket-grid dd { margin: 0; font-size: 20px; font-weight: 800; color: var(--ink); }
-.ticket-name { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 18px; font-weight: 700; }
-.ticket-input {
-  flex: 1;
-  min-width: 140px;
-  max-width: 100%;
-  font: inherit;
-  font-size: 20px;
-  padding: 4px 12px;
-  border: 3px solid #d9a441;
-  border-radius: 12px;
-  background: #fff;
-  color: var(--ink);
-  user-select: text;
-  -webkit-user-select: text;
-}
-.ticket-input:focus { outline: 3px solid var(--gold); }
 @media (max-width: 480px) {
   .ticket-grid { grid-template-columns: repeat(2, 1fr); }
 }
@@ -742,7 +725,7 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
   .ticket-grid { margin-bottom: 4px; }
   .ticket-grid dd { font-size: 17px; }
   .swatch { width: 40px; height: 40px; }
-  /* the ticket on the left, the name hint, the colours and the button on the right */
+  /* the ticket on the left, the text, the colours and the button on the right */
   .ticket-panel {
     display: grid;
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
@@ -884,7 +867,6 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 .menu-head { display: flex; align-items: center; gap: 16px; }
 .menu-bubu { width: clamp(70px, 12vmin, 104px); height: auto; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .25)); animation: bubu-hop 2.4s ease-in-out infinite; }
 .menu-head .intro-title { font-size: clamp(32px, 6vmin, 56px); }
-.menu-traveler { margin: 0; font-size: clamp(17px, 2.6vmin, 22px); font-weight: 700; color: var(--green-dark); }
 .chapter-list {
   list-style: none;
   margin: 4px 0;

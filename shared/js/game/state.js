@@ -1,6 +1,6 @@
 /**
- * @file What the player has achieved so far: the traveller's name, the
- * chosen locomotive colour, the stars earned in every mission and the
+ * @file What the player has achieved so far: the chosen locomotive
+ * colour, the stars earned in every mission and the
  * ornaments collected for the train.
  *
  * The state is a plain observable object: the HUD and the train renderer
@@ -17,7 +17,6 @@ import { Emitter } from '../core/emitter.js';
 
 /**
  * @typedef {object} GameStateData
- * @property {string} travelerName
  * @property {string | null} [locoColor]  no longer saved (older saves may still have it)
  * @property {Array<[string, number]>} stars
  * @property {string[]} baubles
@@ -29,7 +28,6 @@ import { Emitter } from '../core/emitter.js';
 export class GameState extends Emitter {
   constructor() {
     super();
-    this.travelerName = '';
     /** @type {string | null} the colour chosen on this journey (null: the depot's colour); never saved */
     this.locoColor = null;
     /** @type {Map<string, number>} mission id → stars (1..3) */
@@ -53,12 +51,6 @@ export class GameState extends Emitter {
     return sum;
   }
 
-  /** @param {string} name */
-  setTravelerName(name) {
-    this.travelerName = name.trim();
-    this.emit('change', 'travelerName');
-  }
-
   /** @param {string | null} color  null: back to the colour of the depot */
   setLocoColor(color) {
     this.locoColor = color;
@@ -78,7 +70,6 @@ export class GameState extends Emitter {
   /** @returns {GameStateData} */
   toJSON() {
     return {
-      travelerName: this.travelerName,
       stars: [...this.stars],
       baubles: [...this.baubles],
       hat: this.hat,
@@ -93,7 +84,6 @@ export class GameState extends Emitter {
    * @param {Partial<GameStateData> | null} data
    */
   load(data) {
-    this.travelerName = data?.travelerName ?? '';
     // the colour chosen on the journey stays (it is not part of what is saved)
     this.stars = new Map(data?.stars ?? []);
     this.baubles.length = 0;
@@ -102,7 +92,7 @@ export class GameState extends Emitter {
     this.flags.clear();
     for (const f of data?.flags ?? []) this.flags.add(f);
     this.hat = data?.hat ?? -1;
-    for (const what of ['travelerName', 'locoColor', 'stars', 'baubles', 'lightBulbs', 'flags', 'hat']) this.emit('change', what);
+    for (const what of ['locoColor', 'stars', 'baubles', 'lightBulbs', 'flags', 'hat']) this.emit('change', what);
   }
 
   /** @param {string} flag */
