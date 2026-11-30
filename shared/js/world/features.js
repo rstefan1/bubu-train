@@ -274,7 +274,12 @@ function drawValley(c, v, f, kind) {
   c.fillStyle = far;
   c.fillRect(x0, NEAR_GROUND_Y - 2, w, v.bottom - NEAR_GROUND_Y + 2);
   // distant firs on the far slope
-  for (let i = 0; i < w / 26; i++) {
+  // (how many comes from the length of the viaduct in the world, rounded: from its width
+  // on screen, which wavers by a hair from frame to frame, a length of exactly 26 times a
+  // whole number gives one fir more or less every other frame, and every random number
+  // drawn after them shifts: the firs here would jump in size, come and go)
+  const firs = Math.ceil(Math.round(f.x1 - f.x0) / 26);
+  for (let i = 0; i < firs; i++) {
     const x = x0 + between(rng, 0.12, 0.88) * w;
     const y = NEAR_GROUND_Y + between(rng, 10, depth * 0.85);
     drawFir(c, x, y, between(rng, 28, 46), { color: '#4d7d68', shade: '#41705c', snowy: v.cover > 0.5 });
@@ -612,7 +617,8 @@ function drawMountainDressing(c, v, f, x0, x1, from, to, shade) {
   const rng = createRng(f.seed);
   // darker crags: triangles of rock along the slopes
   c.fillStyle = rockColor(v, shade * 0.82);
-  const crags = Math.floor((x1 - x0) / 120);
+  // (from the length in the world, rounded, not the wavering width on screen: see drawValley)
+  const crags = Math.floor(Math.round(span) / 120);
   for (let i = 0; i < crags; i++) {
     const x = x0 + between(rng, 0.06, 0.94) * (x1 - x0);
     const w = between(rng, 50, 120);
