@@ -90,7 +90,7 @@ const FREIGHT = sky('pic-freight', '#4a98e8', '#d8efff')
   + `<circle cx="4" cy="16.5" r="2.4" fill="#263238"/><circle cx="14" cy="16.5" r="2.4" fill="#263238"/>`
   + `<rect x="20" y="11" width="18" height="4" fill="#6d4c41"/><rect x="22" y="5" width="2" height="6" fill="#3b4250"/><rect x="34" y="5" width="2" height="6" fill="#3b4250"/>`
   + `<circle cx="24" cy="16.5" r="2.4" fill="#263238"/><circle cx="34" cy="16.5" r="2.4" fill="#263238"/>`
-  + `<rect x="40" y="0" width="32" height="15" rx="4" fill="#e0662c"/><rect x="40" y="8" width="32" height="2" fill="#fbeed2"/>`
+  + `<rect x="40" y="0" width="32" height="15" rx="4" fill="#2f6fd0"/><rect x="40" y="8" width="32" height="2" fill="#fbeed2"/>`
   + `<rect x="63" y="2.5" width="6" height="5" rx="1" fill="#d7efff"/><rect x="43" y="2.5" width="5" height="5" rx="1" fill="#d7efff"/><rect x="52" y="-3" width="3" height="4" fill="#3b4250"/>`
   + `<circle cx="45" cy="16.5" r="2.4" fill="#263238"/><circle cx="51" cy="16.5" r="2.4" fill="#263238"/><circle cx="61" cy="16.5" r="2.4" fill="#263238"/><circle cx="67" cy="16.5" r="2.4" fill="#263238"/>`
   + `</g>`;

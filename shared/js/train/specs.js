@@ -81,7 +81,7 @@ export const FREIGHT_TRAIN = Object.freeze({
   electric: false,
   gap: 10,
   cars: [
-    { kind: 'dieselLoco', length: 320, colors: { body: '#e0662c', band: '#fbeed2', roof: '#7d8796', accent: '#ffd23f' } },
+    { kind: 'dieselLoco', length: 320, colors: { body: '#2f6fd0', band: '#fbeed2', roof: '#7d8796', accent: '#ffd23f' } },
     { kind: 'platform', length: 250, colors: PLATFORM, number: '1' },
     { kind: 'platform', length: 250, colors: PLATFORM, number: '2' },
     { kind: 'platform', length: 250, colors: PLATFORM, number: '3' },
