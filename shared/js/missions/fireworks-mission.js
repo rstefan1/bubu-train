@@ -61,6 +61,8 @@ const COUNT_STEP = 0.85;
 const FINGER = 34;
 /** The camera moves in on the clearing at most this much. */
 const MAX_CLOSE = 2;
+/** The size of a child (its head; stage units, before it is enlarged on phones). */
+const KID = 18;
 /** The colours of the fireworks. */
 const COLORS = ['#ff5252', '#ffd740', '#40c4ff', '#69f0ae', '#ff80ab', '#b388ff', '#ffffff', '#ffab40'];
 
@@ -354,16 +356,32 @@ export class FireworksMission extends Mission {
       const seat = seats[i] ?? -1;
       const win = windows[seat];
       const spot = this.campSpot(i);
-      // (the walker holds the point drawn 44 units under the child's head, in the ground's units)
+      // (the walker holds the child's feet, in the ground's units)
       const from = win ? w.trainToStage(win) : { x: spot.x - 300, y: TRACK_Y - 120 - cam };
-      const walker = new Walker(from.x, from.y + cam + 44);
+      const walker = new Walker(from.x, from.y + cam + this.kidHeight);
       walker.wait(i * 0.2).hop(from.x + 24, TRACK_Y + 70).run(spot.x, spot.y);
       return { walker, seat, off: !win };
     });
   }
 
   /**
-   * The place of a child around the campfire (in the ground's units).
+   * How big the children are drawn: bigger on phones, where the whole
+   * clearing is shrunk to fit the screen and they would hardly be seen.
+   * @private
+   */
+  get kidSize() {
+    // (a little more than the buttons: they stand far off in the clearing)
+    return KID * this.ctx.stage.ui ** 1.4;
+  }
+
+  /** From a child's head to under its boots. @private */
+  get kidHeight() {
+    return this.kidSize * 2.2 + 4;
+  }
+
+  /**
+   * The place of a child around the campfire (in the ground's units):
+   * a wider ring for bigger children, but clear of the marks by the train.
    * @private
    * @param {number} i
    */
@@ -371,7 +389,8 @@ export class FireworksMission extends Mission {
     const kids = this.config.children;
     const f = this.fire;
     const a = Math.PI * (0.88 + (i / Math.max(1, kids.length - 1)) * 1.24);
-    return { x: f.x + Math.cos(a) * 150, y: f.y + this.ctx.world.cameraY - 24 + Math.sin(a) * 30 };
+    const k = Math.min(this.ctx.stage.ui, 1.35);
+    return { x: f.x + Math.cos(a) * 150 * k, y: f.y + this.ctx.world.cameraY - 24 + Math.sin(a) * 30 * k };
   }
 
   /** @param {CanvasRenderingContext2D} c */
@@ -485,7 +504,7 @@ export class FireworksMission extends Mission {
       const hop = !there ? wk.lift : happy ? Math.abs(Math.sin(this.time * 6 + i)) * 22 : Math.abs(Math.sin(this.time * 2 + i)) * 4;
       // the children behind the fire face it; they cheer when the fireworks start
       const face = there ? (wk.x < f.x ? 1 : -1) : wk.face;
-      drawChild(c, wk.x, wk.y - 44 - hop, 18, CHILD_LOOKS[look % CHILD_LOOKS.length], { full: true, wave: there && happy ? 1 : 0, face });
+      drawChild(c, wk.x, wk.y - this.kidHeight - hop, this.kidSize, CHILD_LOOKS[look % CHILD_LOOKS.length], { full: true, wave: there && happy ? 1 : 0, face });
     });
   }
 
