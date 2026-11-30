@@ -30,6 +30,8 @@ const HOUSE_W = 170;
 const HOUSE_H = 92;
 /** Top of the band in which the houses are drawn (for the tint). */
 const BAND_TOP = 680;
+/** On phones held sideways the view goes down to here (below the houses and their fences). */
+const REVEAL_BOTTOM = GROUND + 70;
 
 /**
  * @typedef {object} House
@@ -113,6 +115,8 @@ export class CandlesMission extends Mission {
     this.particles.update(dt);
     // the train moves towards the middle of the screen: the houses are seen early
     this.ctx.world.lookAhead(this.phase === 'finished' ? null : 0.6);
+    // phones held sideways: the view a little lower, so the houses are seen whole
+    this.ctx.world.revealDown(this.phase === 'finished' ? null : REVEAL_BOTTOM);
     this.updatePace();
     for (let i = this.misses.length - 1; i >= 0; i--) if ((this.misses[i].t += dt) > 0.6) this.misses.splice(i, 1);
 
@@ -277,5 +281,6 @@ export class CandlesMission extends Mission {
   dispose() {
     this.pace?.release();
     this.ctx.world.lookAhead(null);
+    this.ctx.world.revealDown(null);
   }
 }
