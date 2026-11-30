@@ -967,6 +967,45 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 }
 @media (prefers-reduced-motion: reduce) { .menu-bubu { animation: none; } }
 
+/* ---------- The buttons of the menus (start, menu, chapter end, finale) ----------
+   One under the other, all the same width, height and lettering: the main
+   choice green, the others white with the station's blue. */
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: min(420px, 100%);
+  margin: 12px auto 0;
+}
+.menu-actions > .big-btn, .menu-actions > .link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 60px;
+  margin: 0;
+  padding: 8px 20px 10px;
+  border-width: 4px;
+  border-radius: 999px;
+  font-size: clamp(19px, 2.8vmin, 23px);
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  animation: none;
+}
+.menu-actions > .big-btn { border-color: #fff; box-shadow: 0 6px 0 #155a30, 0 10px 22px rgba(0, 0, 0, .22); }
+.menu-actions > .big-btn:active { transform: translateY(5px); box-shadow: 0 1px 0 #155a30; }
+.menu-actions > .link-btn { box-shadow: 0 6px 0 #173d78, 0 10px 22px rgba(0, 0, 0, .16); }
+.menu-actions > .link-btn:active { transform: translateY(5px); box-shadow: 0 1px 0 #173d78; }
+.menu-actions > [hidden] { display: none; }
+/* low screens (a phone on its side): side by side */
+@media (max-height: 520px) and (orientation: landscape) {
+  .menu-actions { flex-direction: row; width: min(760px, 100%); gap: 10px; margin-top: 6px; }
+  .menu-actions > .big-btn, .menu-actions > .link-btn { flex: 1 1 0; min-height: 44px; padding: 4px 12px 6px; border-width: 3px; font-size: 16px; }
+}
+
 /* ---------- Gearbox (driving missions) ---------- */
 .gearbox {
   position: fixed;
