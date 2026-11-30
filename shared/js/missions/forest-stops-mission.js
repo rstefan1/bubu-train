@@ -13,10 +13,11 @@
  * end.
  *
  * Configuration (besides id/title/text):
- *   animals   [{emoji, stop}] — the animal and the name of its halt, in order
+ *   animals   [{animal, stop}] — the animal (a kind drawn by gfx/animals.js) and the name of its halt, in order
  */
 
 import { clamp, easeInOut, lerp } from '../core/math.js';
+import { drawAnimalIcon } from '../gfx/animals.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { fillRoundRect, glow } from '../gfx/shapes.js';
 import { TRACK_Y } from '../world/track.js';
@@ -37,18 +38,17 @@ const STOP_OFFSET = -170;
 const SIGN_ROOM = 360;
 /** Seconds of an animal's hop into the train. */
 const HOP_TIME = 1.3;
-const EMOJI_FONT = '"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
 
 /**
  * @typedef {object} Halt
  * @property {number} worldX   where the sign stands
- * @property {string} emoji
+ * @property {import('../gfx/animals.js').AnimalKind} animal
  * @property {string} stop     name of the halt
  * @property {'waiting' | 'boarding' | 'aboard' | 'missed'} state
  * @property {number} t        seconds in the current state
  * @property {number} seat     index in the train's passenger windows
  *
- * @typedef {import('./mission.js').MissionConfig & {animals: Array<{emoji: string, stop: string}>}} ForestStopsConfig
+ * @typedef {import('./mission.js').MissionConfig & {animals: Array<{animal: import('../gfx/animals.js').AnimalKind, stop: string}>}} ForestStopsConfig
  */
 
 export class ForestStopsMission extends Mission {
@@ -98,7 +98,7 @@ export class ForestStopsMission extends Mission {
     const seats = this.ctx.world.train.passengerWindows.length;
     this.halts = this.config.animals.map((a, i) => ({
       worldX: first + i * spacing,
-      emoji: a.emoji,
+      animal: a.animal,
       stop: a.stop,
       state: 'waiting',
       t: 0,
@@ -194,7 +194,7 @@ export class ForestStopsMission extends Mission {
         h.state = 'aboard';
         h.t = 0;
         // from now on the animal rides with the train, and gets off at the next station
-        this.ctx.world.train.addPassenger(h.emoji, h.seat);
+        this.ctx.world.train.addPassenger(h.animal, h.seat);
         const seat = this.seatAt(h);
         this.particles.burst(seat.x, seat.y, SPARKS, 16, 200);
         this.sound('hop', seat.x);
@@ -246,7 +246,7 @@ export class ForestStopsMission extends Mission {
         const k = easeInOut(clamp(h.t / HOP_TIME, 0, 1));
         const seat = this.seatAt(h);
         const from = { x: x + 10, y: TRACK_Y + 4 - cam };
-        this.drawAnimal(c, h.emoji, lerp(from.x, seat.x, k), lerp(from.y, seat.y, k) - Math.sin(Math.PI * k) * 170, lerp(64, 44, k));
+        this.drawAnimal(c, h.animal, lerp(from.x, seat.x, k), lerp(from.y, seat.y, k) - Math.sin(Math.PI * k) * 170, lerp(64, 44, k));
       }
       if (h.state === 'missed' && h.t < 2 && x > stage.viewLeft - 100) {
         c.save();
@@ -274,7 +274,7 @@ export class ForestStopsMission extends Mission {
         zoomed(c, k, right, top, () => {
           glow(c, bx, by + bob, 90, 'rgba(255,230,140,0.45)', 'rgba(255,230,140,0)');
           fillRoundRect(c, bx - 100, by - 46 + bob, 200, 92, 22, '#fffaf0');
-          this.drawAnimal(c, next.emoji, bx - 52, by + bob, 50);
+          this.drawAnimal(c, next.animal, bx - 56, by + bob, 40);
           c.fillStyle = '#1b2440';
           c.font = '800 18px "Baloo 2", system-ui, sans-serif';
           c.textAlign = 'center';
@@ -347,23 +347,20 @@ export class ForestStopsMission extends Mission {
     c.fillText(h.stop, x, top - 133);
     if (h.state === 'waiting' || h.state === 'missed') {
       const hop = h.state === 'waiting' ? Math.abs(Math.sin(this.time * 3)) * 8 : 0;
-      this.drawAnimal(c, h.emoji, x + 10, top - 30 - hop, 64);
+      this.drawAnimal(c, h.animal, x + 10, top - 30 - hop, 64);
     }
   }
 
   /**
    * @private
    * @param {CanvasRenderingContext2D} c
-   * @param {string} emoji
+   * @param {import('../gfx/animals.js').AnimalKind} animal
    * @param {number} x
    * @param {number} y
    * @param {number} size
    */
-  drawAnimal(c, emoji, x, y, size) {
-    c.font = `${Math.round(size)}px ${EMOJI_FONT}`;
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillText(emoji, x, y);
+  drawAnimal(c, animal, x, y, size) {
+    drawAnimalIcon(c, animal, x, y, size * 1.5, this.time);
   }
 
   dispose() {

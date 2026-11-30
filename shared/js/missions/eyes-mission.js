@@ -6,11 +6,12 @@
  * to. A short, calm search: find them all.
  *
  * Configuration (besides id/title/text):
- *   animals   emoji of the hidden animals
+ *   animals   the hidden animals (kinds drawn by gfx/animals.js)
  *   doneText, fact
  */
 
 import { between, createRng } from '../core/random.js';
+import { drawAnimalIcon } from '../gfx/animals.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { drawFir, fillCircle, glow } from '../gfx/shapes.js';
 import { zoomed } from '../gfx/ui-style.js';
@@ -35,8 +36,8 @@ const ROWS = [
 const SPOTS = [[0.12, 0.52], [0.33, 0.29], [0.52, 0.78], [0.71, 0.31], [0.88, 0.53], [0.24, 0.77], [0.6, 0.5]];
 
 /**
- * @typedef {{u: number, v: number, emoji: string, found: boolean, t: number, phase: number}} Hidden
- * @typedef {import('./mission.js').MissionConfig & {animals: string[], doneText: string, fact: string}} EyesConfig
+ * @typedef {{u: number, v: number, animal: import('../gfx/animals.js').AnimalKind, found: boolean, t: number, phase: number}} Hidden
+ * @typedef {import('./mission.js').MissionConfig & {animals: import('../gfx/animals.js').AnimalKind[], doneText: string, fact: string}} EyesConfig
  */
 
 export class EyesMission extends SceneMission {
@@ -49,7 +50,7 @@ export class EyesMission extends SceneMission {
     this.config = config;
     const spots = [...SPOTS].sort(() => Math.random() - 0.5);
     /** @type {Hidden[]} */
-    this.hidden = config.animals.map((emoji, i) => ({ u: spots[i][0], v: spots[i][1], emoji, found: false, t: 0, phase: Math.random() * 6 }));
+    this.hidden = config.animals.map((animal, i) => ({ u: spots[i][0], v: spots[i][1], animal, found: false, t: 0, phase: Math.random() * 6 }));
     this.time = 0;
     this.taps = 0;
     this.done = false;
@@ -205,10 +206,7 @@ export class EyesMission extends SceneMission {
     if (h.found) {
       const k = Math.min(1, h.t / 0.3);
       glow(c, q.x, q.y, 70, 'rgba(255,240,180,0.45)', 'rgba(255,240,180,0)');
-      c.font = `${Math.round(64 * k)}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillText(h.emoji, q.x, q.y);
+      drawAnimalIcon(c, h.animal, q.x, q.y, 84 * k, this.time + h.phase);
       return;
     }
     const blink = Math.sin(this.time * 1.3 + h.phase) > 0.93;

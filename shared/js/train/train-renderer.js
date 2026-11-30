@@ -30,6 +30,7 @@ import { drawBubu } from './bubu.js';
 import { CAR_PAINTERS, WHEEL_R } from './cars.js';
 import { paintDecor } from './loco-decor.js';
 import { paintedCar, styleOfCar } from '../depot/style.js';
+import { drawAnimalIcon } from '../gfx/animals.js';
 import { TREE_WAGON } from './specs.js';
 
 /** Vertical extent of the painted train, relative to the rail. */
@@ -65,6 +66,8 @@ export const HANGING_BAUBLE_R = 11;
 
 /** Seconds a passenger needs to get off and walk away. */
 const PASSENGER_LEAVE = 2.6;
+/** How big an animal passenger is drawn at its window. */
+const PASSENGER_SIZE = 66;
 
 /*
  * The train has weight: its body rides on springs above the wheels. Every
@@ -110,7 +113,7 @@ export class TrainRenderer {
     /**
      * Passengers a mission brought on board (animals of the forest), sitting
      * at windows; when they leave, they hop out and walk away.
-     * @type {Array<{emoji: string, seat: number, leaving: number}>}
+     * @type {Array<{animal: import('../gfx/animals.js').AnimalKind | '', seat: number, leaving: number}>}
      */
     this.passengers = [];
     this.time = 0;
@@ -266,11 +269,12 @@ export class TrainRenderer {
 
   /**
    * A passenger sits down at a window.
-   * @param {string} emoji
+   * @param {import('../gfx/animals.js').AnimalKind | ''} animal  the animal seen at the window ('' : the
+   *        seat is only taken, the mission draws who sits there)
    * @param {number} seat  index in passengerWindows
    */
-  addPassenger(emoji, seat) {
-    this.passengers.push({ emoji, seat, leaving: -1 });
+  addPassenger(animal, seat) {
+    this.passengers.push({ animal, seat, leaving: -1 });
   }
 
   /** All passengers get off together and walk away. */
@@ -287,17 +291,14 @@ export class TrainRenderer {
   drawPassengers(c, f) {
     if (!this.passengers.length) return;
     const windows = this.passengerWindows;
-    c.font = '44px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
     for (const p of this.passengers) {
       const w = windows[Math.min(p.seat, windows.length - 1)];
-      if (!w) continue;
+      if (!w || !p.animal) continue;
       const sx = f.frontX + w.x;
       const sy = f.railY + w.y;
       const t = Math.max(0, p.leaving);
       if (p.leaving < 0) {
-        c.fillText(p.emoji, sx, sy + Math.sin(this.time * 3 + p.seat) * 2);
+        drawAnimalIcon(c, p.animal, sx, sy + Math.sin(this.time * 3 + p.seat) * 2, PASSENGER_SIZE, this.time + p.seat);
         continue;
       }
       // hop down in front of the train, then walk off to the right and fade
@@ -306,7 +307,8 @@ export class TrainRenderer {
       const y = sy + (f.railY + 70 - sy) * hop - Math.sin(hop * Math.PI) * 90;
       c.save();
       c.globalAlpha = Math.max(0, Math.min(1, (PASSENGER_LEAVE - t) / 0.6));
-      c.fillText(p.emoji, x, y);
+      // (walking off to the right: turned round)
+      drawAnimalIcon(c, p.animal, x, y, PASSENGER_SIZE, this.time + p.seat, { flip: true, running: hop >= 1 });
       c.restore();
     }
   }
