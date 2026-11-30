@@ -93,7 +93,9 @@ export class Campaign {
       cards,
       primaryLabel: this.save.finished ? 'Călătorește din nou' : started ? 'Continuă călătoria' : 'Începe călătoria',
       traveler: this.state.travelerName ? `Bine ai revenit, ${this.state.travelerName}!` : '',
-      canReset: started,
+      // once the journey is finished, travelling again (the best stars are kept) is the only
+      // choice: "start over" (stars erased) would look just the same to a child
+      canReset: started && !this.save.finished,
     });
     if (choice.kind === 'reset') {
       this.store.clear();
