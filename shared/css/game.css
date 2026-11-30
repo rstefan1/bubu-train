@@ -600,7 +600,7 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
   margin: 0 0 8px;
 }
 .ticket-grid div { background: #fff; border-radius: 10px; padding: 2px 8px; }
-.ticket-grid dt { font-size: 12px; font-weight: 700; color: #8a7350; text-transform: uppercase; }
+.ticket-grid dt { font-size: 14px; font-weight: 700; color: #8a7350; text-transform: uppercase; }
 .ticket-grid dd { margin: 0; font-size: 20px; font-weight: 800; color: var(--ink); }
 .ticket-name { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 18px; font-weight: 700; }
 .ticket-input {
@@ -726,13 +726,13 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
   .luggage { flex-direction: column-reverse; }
   .luggage-items { grid-template-columns: repeat(3, 1fr); width: 100%; }
   .luggage-icon { font-size: 32px; }
-  .luggage-item { font-size: 13px; }
+  .luggage-item { font-size: 15px; line-height: 1.15; }
   .suitcase { width: 120px; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .luggage { gap: 10px; margin: 0; }
   .luggage-items { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
-  .luggage-item { padding: 2px 4px; font-size: 12px; border-radius: 12px; }
+  .luggage-item { padding: 2px 4px; font-size: 15px; line-height: 1.1; border-radius: 12px; }
   .luggage-icon { font-size: 26px; }
   .suitcase { width: 120px; }
   .suitcase-count { font-size: 16px; }
@@ -1186,7 +1186,7 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .sled-card { max-width: 200px; padding: 2px 6px; }
-  .sled-card figcaption { font-size: 12px; }
+  .sled-card figcaption { font-size: 14px; }
 }
 
 /* the sand button (the climb to Mestecăniș): the colour of sand */
@@ -1271,7 +1271,7 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
   font-weight: 800;
   cursor: pointer;
 }
-.logs-ticks { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #6b5a3a; padding: 0 2px; }
+.logs-ticks { display: flex; justify-content: space-between; font-size: 15px; font-weight: 700; color: #6b5a3a; padding: 0 2px; }
 .logs-pile { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .logs-log { min-width: 0; width: calc(var(--len) * 34px + 40px); }
 .logs-wood {
@@ -1308,7 +1308,7 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 .wish-count { font-size: 14px; font-weight: 800; color: #8a7350; }
 .wish-wagons { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; width: 100%; }
 .wish-wagon { padding: 6px 8px 8px; background: #f4ead9; border-bottom: 8px solid #8d6e63; border-radius: 12px; }
-.wish-wagon__label { margin: 0 0 4px; font-size: 13px; font-weight: 800; color: #6b5a3a; }
+.wish-wagon__label { margin: 0 0 4px; font-size: 15px; font-weight: 800; color: #6b5a3a; }
 .wish-goods { display: flex; gap: 6px; }
 .wish-goods .luggage-item { min-width: 104px; }
 
