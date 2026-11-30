@@ -112,9 +112,9 @@ export const FOREST_MISSIONS = {
         title: 'Animalele de pe linie',
         text: 'În pădurea sălbatică, animalele mai ies pe linie. Când vezi unul, apasă „Fluieră!”: se sperie și fuge în pădure.',
         animals: [
-          { emoji: '🦌', name: 'Un cerb' },
-          { emoji: '🦊', name: 'O vulpe' },
-          { emoji: '🐗', name: 'Un mistreț' },
+          { emoji: '🦌', name: 'Un cerb', kind: 'deer' },
+          { emoji: '🦊', name: 'O vulpe', kind: 'fox' },
+          { emoji: '🐗', name: 'Un mistreț', kind: 'boar' },
         ],
         fact: 'În pădurile de pe Valea Vaserului trăiesc cerbi, căprioare, mistreți, vulpi și chiar urși.',
       },

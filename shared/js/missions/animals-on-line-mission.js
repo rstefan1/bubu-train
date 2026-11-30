@@ -13,18 +13,20 @@
  * animal comes into view only just before the train brakes).
  *
  * Configuration (besides id/title/text):
- *   animals   [{emoji, name}] — in order along the line
+ *   animals   [{emoji, name, kind}] — in order along the line
  *   fact      shown after the last one
  */
 
 import { el } from '../ui/dom.js';
 import { leave } from '../ui/panel.js';
+import { drawAnimal } from '../gfx/animals.js';
 import { drawTouchNote } from '../gfx/hints.js';
 import { TRACK_Y } from '../world/track.js';
 import { LineStopMission } from './line-stop-mission.js';
 
 /**
- * @typedef {{emoji: string, name: string}} AnimalSpec
+ * @typedef {{emoji: string, name: string, kind?: import('../gfx/animals.js').AnimalKind}} AnimalSpec
+ *          kind: drawn as a picture (else the emoji is shown)
  * @typedef {import('./mission.js').MissionConfig & {animals: AnimalSpec[], fact: string}} AnimalsConfig
  */
 
@@ -32,6 +34,8 @@ import { LineStopMission } from './line-stop-mission.js';
 const ANIMAL_W = 110;
 /** Size of an animal on screen. */
 const SIZE = 84;
+/** Width of a drawn animal (a deer stands taller than it is wide). */
+const DRAWN = SIZE * 1.6;
 /** Seconds an animal takes to run off. */
 const RUN = 1.2;
 /** An animal whistled away within this many seconds of the train stopping before it still earns its star. */
@@ -148,6 +152,14 @@ export class AnimalsOnLineMission extends LineStopMission {
     }
     c.save();
     c.globalAlpha = alpha;
+    if (p.animal.kind) {
+      // the drawn animals look left too; feet on the rails
+      c.translate(x, y + SIZE * 0.42 + 6);
+      c.scale(p.done ? -1 : flip, 1);
+      drawAnimal(c, p.animal.kind, 0, 0, DRAWN, this.time + p.worldX * 0.01, p.done);
+      c.restore();
+      return;
+    }
     c.translate(x, y);
     // emoji animals look left; the running ones turn towards the forest (right)
     c.scale(p.done ? -1 : flip, 1);
@@ -163,7 +175,8 @@ export class AnimalsOnLineMission extends LineStopMission {
     const p = this.inSight();
     if (!p) return;
     const x = this.toScreen(p.worldX) + ANIMAL_W / 2;
-    const y = TRACK_Y - this.ctx.world.cameraY - SIZE;
+    // (above the antlers of a drawn deer)
+    const y = TRACK_Y - this.ctx.world.cameraY - (p.animal.kind ? DRAWN * 1.05 : SIZE);
     drawTouchNote(c, this.ctx.stage, x, y, `Fluieră! ${p.animal.name} e pe linie`);
   }
 
