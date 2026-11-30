@@ -5,7 +5,13 @@
  * and fades for a moment (CSS, transform and opacity only), while the new
  * one comes in on the same spot. The panel being removed no longer reacts
  * to touches.
+ *
+ * A mission can first show what there is to do on a panel of its own
+ * (showBrief), with a big text and a button, and only then its work panel:
+ * on a phone the instructions and the game do not have to share the screen.
  */
+
+import { el } from './dom.js';
 
 /** Must match the length of the `panel-out` animation in game.css. */
 const LEAVE_MS = 250;
@@ -76,4 +82,24 @@ export function leave(node) {
   if (!node || node.classList.contains('is-leaving')) return;
   node.classList.add('is-leaving');
   setTimeout(() => node.remove(), LEAVE_MS);
+}
+
+/**
+ * Shows the instructions of a station mission on a panel of their own;
+ * the button replaces them with the mission's work panel.
+ * @param {HTMLElement} root  the panel layer (#missionPanel)
+ * @param {{title: string, text: string}} brief
+ * @param {() => void} onGo   shows the work panel
+ */
+export function showBrief(root, brief, onGo) {
+  const go = el('button', { class: 'big-btn', type: 'button' }, ['Am înțeles! ▶']);
+  go.addEventListener('click', onGo, { once: true });
+  showPanel(root, el('div', { class: 'panel brief-panel' }, [
+    el('p', { class: 'panel-kicker' }, ['Misiune']),
+    el('h2', { class: 'panel-title' }, [brief.title]),
+    el('img', { class: 'brief-bubu', src: '../shared/assets/bubu.webp', alt: '', width: '84', height: '84' }),
+    el('p', { class: 'brief-text' }, [brief.text]),
+    go,
+  ]));
+  go.focus({ preventScroll: true });
 }

@@ -156,7 +156,7 @@ export const FOREST_MISSIONS = {
       config: {
         id: 'tickets-viseu',
         title: 'Controlorul de bilete',
-        text: 'Azi, Bubu lucrează la mocănița din Vișeu de Sus, una dintre ultimele căi ferate forestiere cu abur din Europa. Câțiva copii au urcat deja cu doamna învățătoare; ceilalți vin cu biletele: verifică-le și arată-le vagonul.',
+        text: 'Copiii vin cu biletele. Biletul bun e pentru 🌲 Paltin, pe 31 decembrie: compostează-l și arată-i copilului vagonul. Pentru celelalte, apasă „Nu e bun”.',
         route: { from: 'Vișeu de Sus', to: 'Paltin', toIcon: '🌲', day: 31, otherPlace: '🏙️ Vișeu de Jos' },
         children: CHILDREN.slice(0, CHECKED).map((c, i) => ({ look: c.look, coach: c.coach, ticket: /** @type {const} */ (['good', 'day', 'good', 'drawing', 'place'])[i] })),
         seats: [[6, 8], [3, 5], [0, 2]],

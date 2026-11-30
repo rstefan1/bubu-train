@@ -572,6 +572,19 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
   .panel .panel-intro { display: none; }
 }
 
+/* the instructions of a mission, on a panel of their own before the work
+   panel: a big text, easy to read on a phone held either way */
+.brief-panel { width: min(560px, 100%); }
+.brief-bubu { width: 84px; height: 84px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .3)); }
+.brief-text { margin: 0 0 6px; font-size: clamp(20px, 3vmin, 24px); font-weight: 700; line-height: 1.4; }
+@media (max-height: 520px) and (orientation: landscape) {
+  /* a low screen: Bubu beside the text */
+  .brief-panel { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: center; width: min(720px, 100%); }
+  .brief-panel > .panel-title, .brief-panel > .big-btn { grid-column: 1 / -1; justify-self: center; }
+  .brief-bubu { width: 64px; height: 64px; }
+  .brief-text { margin: 0; font-size: 19px; text-align: left; }
+}
+
 /* ---------- Ticket ---------- */
 .ticket {
   width: min(500px, 100%);

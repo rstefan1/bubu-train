@@ -13,7 +13,8 @@
  *   2. shows the child to the coach written on the ticket (1, 2 or 3): the
  *      child then sits at a window of that coach.
  *
- * Wrong choices are gentle mistakes, explained by Bubu.
+ * Wrong choices are gentle mistakes, explained by Bubu. The instructions
+ * come first, on a panel of their own; the button opens the work panel.
  *
  * Configuration (besides id/title/text):
  *   route      {from, to, toIcon, day, otherPlace} — what a good ticket says (and
@@ -28,7 +29,7 @@
 
 import { CHILD_LOOKS, drawChild } from '../gfx/children.js';
 import { el } from '../ui/dom.js';
-import { showPanel } from '../ui/panel.js';
+import { showBrief, showPanel } from '../ui/panel.js';
 import { Mission, starsForMistakes } from './mission.js';
 
 /**
@@ -46,9 +47,9 @@ import { Mission, starsForMistakes } from './mission.js';
  * @param {string} to  where the train goes
  */
 const why = (kind, to) => ({
-  day: 'Biletul ăsta e pentru ieri! Mergi la casa de bilete și cere unul pentru azi.',
-  place: `Biletul ăsta e pentru alt drum! Noi mergem la ${to}. Cere altul la casa de bilete.`,
-  drawing: 'Ce desen frumos! Dar nu e bilet. Cere unul adevărat la casa de bilete.',
+  day: 'E pentru ieri! Cere altul la casa de bilete.',
+  place: `Nu e pentru ${to}! Cere altul la casa de bilete.`,
+  drawing: 'E un desen, nu un bilet! Cere unul la casa de bilete.',
 })[kind];
 
 export class TicketsMission extends Mission {
@@ -79,6 +80,12 @@ export class TicketsMission extends Mission {
     this.phase = 'running';
     // (the train only keeps the seats: the journey draws the children at the windows)
     for (const seat of this.config.aboard ?? []) this.ctx.world.train.addPassenger('', seat);
+    showBrief(this.ctx.panel, this.config, () => this.showWork());
+  }
+
+  /** @private The work panel: the child, the ticket, the buttons. */
+  showWork() {
+    if (this.phase === 'finished') return;
     // the child at the steps of the train, drawn in winter clothes
     const face = el('canvas', { class: 'ticket-child', width: '120', height: '120', 'aria-hidden': 'true' });
     const says = el('p', { class: 'wish-says' });
@@ -90,7 +97,6 @@ export class TicketsMission extends Mission {
     showPanel(this.ctx.panel, el('div', { class: 'panel panel--wide tickets-panel' }, [
       el('p', { class: 'panel-kicker' }, ['Misiune']),
       el('h2', { class: 'panel-title' }, [this.config.title]),
-      el('p', { class: 'panel-text panel-intro' }, [this.config.text]),
       el('div', { class: 'wish-bubble' }, [face, says, count]),
       el('div', { class: 'ticket-row' }, [ticket, actions]),
       el('p', { class: 'bubu-says' }, [el('img', { src: '../shared/assets/bubu.webp', alt: '', width: '56', height: '56' }), reply]),
@@ -104,7 +110,7 @@ export class TicketsMission extends Mission {
     this.ticket = c.ticket;
     this.punched = false;
     paintChild(/** @type {HTMLCanvasElement} */ (this.ui.face), c.look);
-    this.ui.says.textContent = '„Bună ziua! Poftiți biletul meu.”';
+    this.ui.says.textContent = '„Poftiți biletul!”';
     this.ui.count.textContent = `${this.current + 1} / ${this.config.children.length}`;
     this.ui.reply.textContent = 'E bun biletul?';
     this.showTicket();
@@ -161,8 +167,8 @@ export class TicketsMission extends Mission {
       this.oops();
       shake(button);
       this.ui.reply.textContent = isGood
-        ? `Uită-te bine: e pentru ${this.config.route.to}, pe ${this.config.route.day} decembrie. E un bilet bun!`
-        : 'Mai uită-te o dată: unde merge și în ce zi?';
+        ? `E bun: ${this.config.route.to}, ${this.config.route.day} decembrie!`
+        : 'Uită-te iar: unde și în ce zi?';
       return;
     }
     if (isGood) {
@@ -180,7 +186,7 @@ export class TicketsMission extends Mission {
     this.ui.actions.replaceChildren();
     setTimeout(() => {
       if (this.phase === 'finished') return;
-      this.ui.says.textContent = '„Gata, am luat bilet nou de la casa de bilete!”';
+      this.ui.says.textContent = '„Am bilet nou!”';
       this.ticket = 'good';
       this.showTicket();
       this.ui.reply.textContent = 'E bun acum?';
@@ -213,7 +219,7 @@ export class TicketsMission extends Mission {
       this.mistakes += 1;
       this.oops();
       shake(button);
-      this.ui.reply.textContent = 'Uită-te pe bilet: ce vagon scrie acolo?';
+      this.ui.reply.textContent = 'Ce vagon scrie pe bilet?';
       return;
     }
     this.step = 'busy';
@@ -222,7 +228,7 @@ export class TicketsMission extends Mission {
     const seat = seats[this.taken[coach - 1]++ % seats.length];
     // (the train only keeps the seat: the journey draws the child at the window)
     this.ctx.world.train.addPassenger('', seat);
-    this.ui.reply.textContent = `Drum bun! Copilul urcă în vagonul ${coach}.`;
+    this.ui.reply.textContent = `Drum bun! Urcă în vagonul ${coach}.`;
     this.ui.actions.replaceChildren();
     this.current += 1;
     setTimeout(() => {
@@ -235,7 +241,7 @@ export class TicketsMission extends Mission {
   /** @private Everyone is on the train. */
   showEnd() {
     this.ui.face.hidden = true;
-    this.ui.says.textContent = 'Toți copiii sunt în tren, cu biletele compostate!';
+    this.ui.says.textContent = 'Toți copiii sunt în tren!';
     this.ui.count.textContent = '';
     this.ui.ticket.replaceChildren();
     this.ui.ticket.hidden = true;
@@ -254,8 +260,8 @@ export class TicketsMission extends Mission {
     this.time += dt;
     if (this.doneAt >= 0 && this.time - this.doneAt > 0.6) {
       this.complete(starsForMistakes(this.mistakes, 2, 0), this.mistakes === 0
-        ? 'Perfect! Ai verificat fiecare bilet ca un controlor adevărat.'
-        : 'Bravo! Toți copiii au bilete bune și stau în vagonul lor.');
+        ? 'Perfect! Ești un controlor adevărat.'
+        : 'Bravo! Toți copiii au bilete bune.');
     }
   }
 
