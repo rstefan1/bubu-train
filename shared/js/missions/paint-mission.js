@@ -38,18 +38,25 @@ const COLORS = [
  * @type {ReadonlyArray<{id: string, n: number, label: [number, number], path: (p: Path2D) => void}>}
  */
 const PARTS = [
-  { id: 'wall', n: 1, label: [44, 72], path: p => p.rect(18, 54, 84, 42) },
-  { id: 'apse', n: 1, label: [111, 80], path: p => { p.moveTo(102, 60); p.lineTo(110, 60); p.quadraticCurveTo(122, 62, 122, 78); p.lineTo(122, 96); p.lineTo(102, 96); p.closePath(); } },
-  { id: 'drum', n: 1, label: [68.4, 45], path: p => p.rect(52, 34, 20, 18) },
-  { id: 'roof', n: 2, label: [86, 48], path: p => { p.moveTo(8, 58); p.lineTo(30, 42); p.lineTo(52, 42); p.lineTo(52, 52); p.lineTo(72, 52); p.lineTo(72, 42); p.lineTo(98, 42); p.lineTo(126, 62); p.lineTo(126, 64); p.lineTo(8, 60); p.closePath(); } },
-  { id: 'cap', n: 2, label: [62, 27], path: p => { p.moveTo(48, 35); p.quadraticCurveTo(62, 10, 76, 35); p.closePath(); } },
-  // the cross stands on the top of the cap (the curve above peaks at y 22.5)
-  { id: 'cross', n: 3, label: [70, 13], path: p => { p.rect(61, 8, 2.6, 15.5); p.rect(57.5, 12, 9.6, 2.6); } },
-  { id: 'win1', n: 3, label: [60, 72], path: p => { p.moveTo(56, 80); p.lineTo(56, 70); p.quadraticCurveTo(59, 64, 62, 70); p.lineTo(62, 80); p.closePath(); } },
-  { id: 'win2', n: 3, label: [84, 72], path: p => { p.moveTo(80, 80); p.lineTo(80, 70); p.quadraticCurveTo(83, 64, 86, 70); p.lineTo(86, 80); p.closePath(); } },
-  { id: 'win3', n: 3, label: [62, 44], path: p => { p.moveTo(59.5, 48); p.lineTo(59.5, 41); p.quadraticCurveTo(62, 37, 64.5, 41); p.lineTo(64.5, 48); p.closePath(); } },
-  { id: 'door', n: 4, label: [36, 86], path: p => { p.moveTo(30, 96); p.lineTo(30, 82); p.quadraticCurveTo(36, 72, 42, 82); p.lineTo(42, 96); p.closePath(); } },
+  { id: 'wall', n: 1, label: [71, 89], path: p => p.rect(18, 54, 84, 42) },
+  { id: 'apse', n: 1, label: [112, 80], path: p => { p.moveTo(102, 60); p.lineTo(110, 60); p.quadraticCurveTo(122, 62, 122, 78); p.lineTo(122, 96); p.lineTo(102, 96); p.closePath(); } },
+  { id: 'drum', n: 1, label: [62, 46], path: p => p.rect(50, 30, 24, 22) },
+  { id: 'roof', n: 2, label: [88, 50], path: p => { p.moveTo(8, 58); p.lineTo(30, 42); p.lineTo(50, 42); p.lineTo(50, 52); p.lineTo(74, 52); p.lineTo(74, 42); p.lineTo(98, 42); p.lineTo(126, 62); p.lineTo(126, 64); p.lineTo(8, 60); p.closePath(); } },
+  { id: 'cap', n: 2, label: [62, 25], path: p => { p.moveTo(46, 31); p.quadraticCurveTo(62, 6, 78, 31); p.closePath(); } },
+  // the cross stands on the top of the cap (the curve above peaks at y 18.5)
+  { id: 'cross', n: 3, label: [76, 10], path: p => { p.rect(60.5, 2, 4, 17); p.rect(55.5, 6.5, 14, 4); } },
+  { id: 'win1', n: 3, label: [59, 75], path: p => { p.moveTo(54, 82); p.lineTo(54, 70); p.quadraticCurveTo(59, 60, 64, 70); p.lineTo(64, 82); p.closePath(); } },
+  { id: 'win2', n: 3, label: [83, 75], path: p => { p.moveTo(78, 82); p.lineTo(78, 70); p.quadraticCurveTo(83, 60, 88, 70); p.lineTo(88, 82); p.closePath(); } },
+  { id: 'door', n: 4, label: [36, 89], path: p => { p.moveTo(28, 96); p.lineTo(28, 84); p.quadraticCurveTo(36, 72, 44, 84); p.lineTo(44, 96); p.closePath(); } },
 ];
+
+/** The little window of the drum: not a part to paint (too small for a finger); it turns gold with the drum. */
+const DRUM_WINDOW = (/** @type {Path2D} */ p) => { p.moveTo(59, 41); p.lineTo(59, 35); p.quadraticCurveTo(62, 31, 65, 35); p.lineTo(65, 41); p.closePath(); };
+/** The circles with the numbers: the touch targets of the parts. At least this big on screen (CSS pixels of radius)… */
+const LABEL_PX = 16;
+/** …in design units at least as on a large screen, and at most so that no two of them ever touch. */
+const LABEL_MIN = 4.2;
+const LABEL_MAX = 6.4;
 
 /**
  * @typedef {import('./mission.js').MissionConfig & {doneText: string, fact: string}} PaintConfig
@@ -128,6 +135,15 @@ export class PaintMission extends SceneMission {
     return { x: stage.width / 2 - (DESIGN_W * scale) / 2, y: bottom - DESIGN_H * scale, scale };
   }
 
+  /**
+   * Radius of the number circles, in design units.
+   * @private
+   * @param {{scale: number}} b  the drawing's box
+   */
+  labelR(b) {
+    return clamp(LABEL_PX / (this.ctx.stage.scale * b.scale), LABEL_MIN, LABEL_MAX);
+  }
+
   /** @param {import('../core/input.js').PointerInfo} p */
   pointerDown(p) {
     if (this.doneT >= 0) return;
@@ -141,9 +157,9 @@ export class PaintMission extends SceneMission {
       if (this.inside(part.id, u, v) && !this.painted.has(part.id)) target = part;
     }
     // on a small screen a finger easily misses a small part: the nearest
-    // number still to paint counts too
+    // number still to paint counts too (its circle, and a finger's width around it)
     if (!target) {
-      let best = 30 / this.ctx.stage.scale / b.scale;
+      let best = Math.max(this.labelR(b) * 1.8, 30 / this.ctx.stage.scale / b.scale);
       for (const part of PARTS) {
         if (this.painted.has(part.id)) continue;
         const d = Math.hypot(part.label[0] - u, part.label[1] - v);
@@ -179,7 +195,7 @@ export class PaintMission extends SceneMission {
     const path = /** @type {Path2D} */ (this.paths.get(id));
     if (this.hit.isPointInPath(path, u, v)) return true;
     this.hit.lineWidth = 6;
-    return ['cross', 'win1', 'win2', 'win3'].includes(id) && this.hit.isPointInStroke(path, u, v);
+    return ['cross', 'win1', 'win2'].includes(id) && this.hit.isPointInStroke(path, u, v);
   }
 
   /** @param {number} dt */
@@ -260,10 +276,18 @@ export class PaintMission extends SceneMission {
       c.stroke(path);
       c.restore();
     }
+    // the little window of the drum: gold once the drum is painted
+    const drumWindow = new Path2D();
+    DRUM_WINDOW(drumWindow);
+    c.fillStyle = this.painted.has('drum') ? COLORS[2].color : '#fbf7ee';
+    c.fill(drumWindow);
+    c.strokeStyle = '#3a2d26';
+    c.lineWidth = 0.7;
+    c.stroke(drumWindow);
     if (done) this.drawSaints(c, clamp(this.doneT / 0.8, 0, 1));
-    // the numbers of the parts still to paint
-    // (a little bigger on phones, as far as they stay apart)
-    const lk = 1 + (this.ctx.stage.ui - 1) * 0.5;
+    // the numbers of the parts still to paint: big enough for a finger on a phone
+    const r = this.labelR(b);
+    const lk = r / LABEL_MIN;
     c.font = `800 ${(6 * lk).toFixed(1)}px "Baloo 2", system-ui, sans-serif`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
@@ -272,11 +296,11 @@ export class PaintMission extends SceneMission {
       const [x, y] = part.label;
       const picked = COLORS[this.brush].n === part.n;
       c.fillStyle = picked ? '#ffd23f' : '#ffffff';
-      fillCircle(c, x, y, 4.2 * lk);
+      fillCircle(c, x, y, r);
       c.strokeStyle = '#3a2d26';
       c.lineWidth = 0.5;
       c.beginPath();
-      c.arc(x, y, 4.2 * lk, 0, Math.PI * 2);
+      c.arc(x, y, r, 0, Math.PI * 2);
       c.stroke();
       c.fillStyle = '#1b2440';
       c.fillText(String(part.n), x, y + 0.3 * lk);
