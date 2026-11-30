@@ -48,6 +48,12 @@ const LIFT_BEFORE = 1400;
 /** How much the view rises, per unit of the valley's depth: more than over other viaducts,
  *  so the piers are seen down to the valley's floor. */
 const LIFT_PER_DEPTH = 0.8;
+/** The train slows down to counting speed this far before a viaduct (stage units)… */
+const SLOW_BEFORE = 1100;
+/** …and the view stops following it and holds the whole viaduct on screen from this far. */
+const HOLD_BEFORE = 450;
+/** The question goes away unanswered once the train is this far past the viaduct. */
+const PASS_AFTER = 60;
 /** Speed of the train while a question waits, and between the viaducts (stage units/s). */
 const COUNT_SPEED = 130;
 const RUN_SPEED = 480;
@@ -164,16 +170,30 @@ export class ArchesMission extends Mission {
     const lifted = this.viaducts.find(v => d > v.x0 - LIFT_BEFORE && this.toScreen(v.x1) > left
       && !(v.state !== 'ahead' && v.state !== 'asked' && v.t > v.arches * NUMBER_STEP + 1.5));
     this.ctx.world.minLift = lifted ? lifted.depth * LIFT_PER_DEPTH : 0;
-    // the train crawls while a question waits for an answer
+    // the train slows down well before a viaduct still to count, and crawls
+    // over it while the question waits for an answer
+    const open = (/** @type {Viaduct} */ v) => v.state === 'ahead' || v.state === 'asked';
+    const coming = this.viaducts.find(v => open(v) && d > v.x0 - SLOW_BEFORE && d < v.x1 + PASS_AFTER);
     if (this.controls) {
-      this.controls.target = this.asked ? COUNT_SPEED : RUN_SPEED;
+      this.controls.target = coming ? COUNT_SPEED : RUN_SPEED;
       this.controls.stopIn = undefined;
     }
+    // the view holds the viaduct still on screen (the train crosses it), from
+    // before the train reaches it until its arches have been numbered: on a
+    // narrow screen it is the only way to see all of its arches at once
+    const held = this.viaducts.find(v => d > v.x0 - HOLD_BEFORE
+      && (open(v) ? d < v.x1 + PASS_AFTER : v.t < v.arches * NUMBER_STEP + 3));
+    if (held) this.ctx.world.showSpan({ left: held.x0 - d - 20, right: held.x1 - d + 20 });
+    else this.ctx.world.lookAhead(LOOK_AHEAD);
+    const stage = this.ctx.stage;
     for (const v of this.viaducts) {
       v.t += dt;
-      if (v.state === 'ahead' && this.toScreen(v.x1) < this.ctx.stage.viewRight - ASK_INSIDE && !this.asked && this.phase === 'running') this.ask(v);
-      // the viaduct leaves the screen without an answer
-      if (v.state === 'asked' && this.toScreen(v.x1) < this.ctx.stage.viewLeft + 60) {
+      // asked once the whole viaduct is on screen (or, when it is wider than the screen, once it fills it)
+      const whole = this.toScreen(v.x1) < stage.viewRight - ASK_INSIDE && this.toScreen(v.x0) > stage.viewLeft;
+      const fills = v.x1 - v.x0 > stage.viewRight - stage.viewLeft && this.toScreen(v.x0) < stage.viewLeft + ASK_INSIDE;
+      if (v.state === 'ahead' && held === v && (whole || fills) && !this.asked && this.phase === 'running') this.ask(v);
+      // the train is past the viaduct without an answer
+      if (v.state === 'asked' && d > v.x1 + PASS_AFTER) {
         this.close(v, 'missed');
         this.ctx.hud.announce('Inspectorul de viaducte', `Viaductul avea ${v.arches} arcade.`, 'Misiune', 2.5);
       }
@@ -256,6 +276,7 @@ export class ArchesMission extends Mission {
   dispose() {
     if (this.controls) this.ctx.journey.releaseControl();
     this.ctx.world.minLift = 0;
+    this.ctx.world.showSpan(null);
     this.ctx.world.lookAhead(null);
     this.ctx.hud.hideCounter();
     leave(this.bar);
