@@ -2,7 +2,7 @@
  * @file Travel mission "the stoker": the steam locomotive of a forest
  * railway burns wood, and Bubu feeds its fire.
  *
- * A pressure gauge stands above the cab, with a green zone. The pressure
+ * A big pressure gauge stands in the middle of the sky, with a green zone. The pressure
  * falls slowly as the locomotive works; "Pune lemne!" (or a tap on the
  * wood box by the cab, or the space bar) throws a log into the firebox and
  * raises it. The train goes as the steam lets it: slowly with little
@@ -26,6 +26,7 @@ import { clamp, smoothstep } from '../core/math.js';
 import { drawTouchNote } from '../gfx/hints.js';
 import { Particles } from '../gfx/particles.js';
 import { fillRoundRect } from '../gfx/shapes.js';
+import { zoomed } from '../gfx/ui-style.js';
 import { TRACK_Y } from '../world/track.js';
 import { el } from '../ui/dom.js';
 import { leave } from '../ui/panel.js';
@@ -52,6 +53,9 @@ const DRIFT_W = 200;
 /** Seconds at the start not counted for the stars (time to understand). */
 const GRACE = 3;
 const SNOW = ['#ffffff', '#e8f0fa', '#d5e2f2'];
+/** Radius of the gauge, with its rim, in its own units; and how much bigger than the usual UI it is drawn. */
+const GAUGE_R = 66;
+const GAUGE_SIZE = 1.5;
 
 export class StokerMission extends Mission {
   /**
@@ -80,6 +84,9 @@ export class StokerMission extends Mission {
     /** @type {HTMLButtonElement | null} */
     this.button = null;
     this.particles = new Particles();
+    /** Bottom of the heads-up display (stage units), measured now and then: the gauge stays below it. */
+    this.hudY = 0;
+    this.hudT = 0;
     /** @type {(e: KeyboardEvent) => void} */
     this.onKey = e => {
       if (e.code !== 'Space' || this.ctx.hud.paused) return;
@@ -147,6 +154,11 @@ export class StokerMission extends Mission {
     this.particles.update(dt);
     this.valveT -= dt;
     this.flame = Math.max(0, this.flame - dt);
+    if ((this.hudT -= dt) <= 0) {
+      this.hudT = 0.5;
+      const s = this.ctx.stage;
+      this.hudY = (this.ctx.hud.controlsBottom - s.offsetY) / s.scale;
+    }
     const j = this.ctx.journey;
     const front = j.distance;
 
@@ -273,7 +285,13 @@ export class StokerMission extends Mission {
         c.fill();
         c.globalAlpha = 1;
       }
-      this.drawGauge(c, cab.x + cab.w / 2 + 20, cab.y - 96);
+      // the gauge: big, in the middle of the sky between the heads-up display and the train
+      const s = this.ctx.stage;
+      const k = s.ui * GAUGE_SIZE;
+      const room = GAUGE_R * k;
+      const gx = (s.viewLeft + s.viewRight) / 2;
+      const gy = Math.max(this.hudY + room + 16, Math.min((this.hudY + cab.y) / 2, cab.y - room - 30));
+      zoomed(c, k, gx, gy, () => this.drawGauge(c, gx, gy));
       if (this.pressure < GREEN_LOW && this.logs.length === 0) {
         const pulse = 0.5 + 0.5 * Math.sin(this.time * 6);
         c.strokeStyle = `rgba(255,214,90,${0.5 + 0.5 * pulse})`;
