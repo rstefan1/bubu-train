@@ -6,8 +6,9 @@
  * Three steps:
  *
  *   1. the child touches the crane and its arm swings over the tank;
- *   2. the child holds "Dă drumul la apă" and the water runs while it is
- *      held; a tall gauge beside the locomotive shows the level, and the
+ *   2. the child holds the button ("Ține apăsat pentru apă") and the water
+ *      runs while it is held, pouring with a gurgle that rises in pitch as
+ *      the tank fills; a tall gauge beside the locomotive shows the level, and the
  *      water must be stopped in the green band. Letting it overflow is a
  *      gentle mistake (the water splashes out, the valve shuts by itself);
  *   3. the child touches the crane again to swing the arm back, away from
@@ -17,6 +18,7 @@
  *   fact   shown at the end
  */
 
+import { LoopSound, makeWaterPour } from '../audio/effects.js';
 import { clamp } from '../core/math.js';
 import { drawTouchNote } from '../gfx/hints.js';
 import { fillRoundRect } from '../gfx/shapes.js';
@@ -58,6 +60,8 @@ export class WaterCraneMission extends Mission {
     this.drops = [];
     /** @type {HTMLButtonElement | null} */
     this.button = null;
+    /** The water pouring into the tank, heard while it runs. */
+    this.pour = new LoopSound(ctx.audio, 'water-pour', makeWaterPour, 0.7);
     /** @type {(e: KeyboardEvent) => void} */
     this.onKeyDown = e => {
       if (e.code !== 'Space' || this.ctx.hud.paused || e.repeat) return;
@@ -129,7 +133,7 @@ export class WaterCraneMission extends Mission {
     if (this.step !== 'fill' || this.arm < 0.95) on = false;
     if (on === this.running) return;
     this.running = on;
-    if (on) this.sound('whoosh');
+    if (on) this.sound('tock');   // the valve opens (the pouring water is a sound of its own)
     else if (this.step === 'fill' && this.level >= BAND_LOW) this.full();
   }
 
@@ -159,6 +163,8 @@ export class WaterCraneMission extends Mission {
         this.full();
       }
     }
+    // (the tank sounds higher and higher as it fills; silent while the game waits)
+    this.pour.set(this.running && !this.ctx.hud.paused, (this.level - START) / (OVERFLOW - START));
     for (const d of this.drops) {
       d.t += dt;
       d.vy += 600 * dt;
@@ -262,6 +268,7 @@ export class WaterCraneMission extends Mission {
   }
 
   dispose() {
+    this.pour.set(false);
     this.ctx.world.lookAhead(null);
     leave(this.button);
     window.removeEventListener('keydown', this.onKeyDown);

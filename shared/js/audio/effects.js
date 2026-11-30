@@ -743,3 +743,103 @@ export async function makeRiver(ctx) {
   }
   return off.startRendering();
 }
+
+/**
+ * A few seconds of water pouring from a hose into a tank: the rush of the
+ * falling water (noise in a wide band), its splashing hiss, and the gurgle
+ * of air bubbles (short notes that rise quickly), rendered once into a
+ * sound to loop.
+ * @param {AudioContext} ctx
+ * @returns {Promise<AudioBuffer>}
+ */
+export async function makeWaterPour(ctx) {
+  const Offline = window.OfflineAudioContext || /** @type {any} */ (window).webkitOfflineAudioContext;
+  const seconds = 4;
+  const off = new Offline(1, Math.round(ctx.sampleRate * seconds), ctx.sampleRate);
+  const noise = off.createBuffer(1, off.length, off.sampleRate);
+  const nd = noise.getChannelData(0);
+  for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  for (const [type, freq, q, level] of /** @type {Array<[BiquadFilterType, number, number, number]>} */ ([
+    ['bandpass', 700, 0.6, 0.55], ['bandpass', 2200, 0.9, 0.3], ['highpass', 5000, 0.7, 0.08],
+  ])) {
+    const src = off.createBufferSource();
+    src.buffer = noise;
+    const f = off.createBiquadFilter();
+    f.type = type;
+    f.frequency.value = freq;
+    f.Q.value = q;
+    const g = off.createGain();
+    // the stream wavers a little
+    for (let at = 0; at <= seconds; at += 0.15) g.gain.linearRampToValueAtTime(level * (0.8 + Math.random() * 0.35), at);
+    src.connect(f).connect(g).connect(off.destination);
+    src.start(0);
+  }
+  for (let i = 0; i < 70; i++) {
+    const at = Math.random() * (seconds - 0.1);
+    const f = 300 + Math.random() * 900;
+    sweep(off, off.destination, { t: at, from: f, to: f * 1.8, slide: 0.04, level: 0.04 + Math.random() * 0.06, length: 0.06, attack: 0.004 });
+  }
+  return off.startRendering();
+}
+
+/**
+ * A sound that runs for as long as something lasts (water pouring, …): a
+ * sound made in code, looped, faded in and out, with a filter whose pitch
+ * can follow the game (a tank sounds higher as it fills up).
+ */
+export class LoopSound {
+  /**
+   * @param {import('./audio.js').AudioEngine | undefined} engine
+   * @param {string} name      the sound's name with the engine
+   * @param {(ctx: AudioContext) => Promise<AudioBuffer>} make  makes it (once)
+   * @param {number} [volume=0.5]
+   */
+  constructor(engine, name, make, volume = 0.5) {
+    this.engine = engine;
+    this.name = name;
+    this.volume = volume;
+    if (engine && !engine.files.has(name)) engine.registerGenerated(name, make);
+    engine?.load(name);
+    /** @type {{src: AudioBufferSourceNode, gain: GainNode, tone: BiquadFilterNode} | null} */
+    this.voice = null;
+  }
+
+  /**
+   * Starts or stops it (with a short fade); `tone` (0..1) moves its colour up.
+   * @param {boolean} on
+   * @param {number} [tone=0]
+   */
+  set(on, tone = 0) {
+    const e = this.engine;
+    if (!e?.ctx || !e.master) return;
+    e.load(this.name);
+    const ctx = e.ctx;
+    const now = ctx.currentTime;
+    if (on && !this.voice && e.ready && e.buffers.has(this.name)) {
+      const src = ctx.createBufferSource();
+      src.buffer = /** @type {AudioBuffer} */ (e.buffers.get(this.name));
+      src.loop = true;
+      const tone = ctx.createBiquadFilter();
+      tone.type = 'peaking';
+      tone.Q.value = 2.5;
+      tone.gain.value = 9;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(this.volume, now + 0.12);
+      src.connect(tone).connect(gain).connect(e.master);
+      src.start(now, Math.random() * src.buffer.duration);
+      this.voice = { src, gain, tone };
+    }
+    if (!this.voice) return;
+    if (on) {
+      this.voice.tone.frequency.setTargetAtTime(400 + 1400 * Math.max(0, Math.min(1, tone)), now, 0.1);
+      return;
+    }
+    const { src, gain } = this.voice;
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setValueAtTime(Math.max(0.0001, gain.gain.value), now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+    src.stop(now + 0.3);
+    this.voice = null;
+  }
+}
