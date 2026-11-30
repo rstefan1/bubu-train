@@ -120,7 +120,10 @@ export class PaintMission extends SceneMission {
     const panel = card ? card.getBoundingClientRect() : null;
     const bottom = panel ? stage.toStage(0, panel.top).y - 16 : stage.viewBottom - 20;
     // the church takes most of the width; the bell tower and Bubu stand beside it
-    const w = (stage.viewRight - stage.viewLeft) * 0.66;
+    // (on a phone held upright, almost all of it: its parts must be big enough for a finger,
+    // and the tower and Bubu may stand half beyond the edges)
+    const upright = stage.viewBottom - stage.viewTop > stage.viewRight - stage.viewLeft;
+    const w = (stage.viewRight - stage.viewLeft) * (upright ? 0.9 : 0.66);
     const scale = Math.max(1, Math.min(w / DESIGN_W, (bottom - top) / DESIGN_H));
     return { x: stage.width / 2 - (DESIGN_W * scale) / 2, y: bottom - DESIGN_H * scale, scale };
   }
@@ -140,7 +143,7 @@ export class PaintMission extends SceneMission {
     // on a small screen a finger easily misses a small part: the nearest
     // number still to paint counts too
     if (!target) {
-      let best = 22 / this.ctx.stage.scale / b.scale;
+      let best = 30 / this.ctx.stage.scale / b.scale;
       for (const part of PARTS) {
         if (this.painted.has(part.id)) continue;
         const d = Math.hypot(part.label[0] - u, part.label[1] - v);
