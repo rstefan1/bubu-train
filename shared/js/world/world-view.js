@@ -52,6 +52,8 @@ export class WorldView {
     /** How far the view is panned forward (the whole world moves left), and where it is heading. */
     this.pan = 0;
     this.panTarget = 0;
+    /** The fastest the view may pan (stage units/s), or 0 for no limit: a mission that wants a calm glide sets it. */
+    this.panMax = 0;
     /**
      * The camera's zoom: how far it has moved in (0 = not at all, 1 = fully)
      * and what it shows close up (see {@link zoomOn}).
@@ -97,8 +99,10 @@ export class WorldView {
    * the last ones are usually beyond the left edge; null goes back to the
    * usual place. A stretch wider than the screen is centred.
    * @param {{left: number, right: number} | null} span
+   * @param {number} [keepFront]  the front of the train stays at least this far inside the
+   *        left edge of the screen (a stretch far ahead is then reached as the train comes)
    */
-  showSpan(span) {
+  showSpan(span, keepFront) {
     if (!span) {
       this.panTarget = 0;
       return;
@@ -107,7 +111,9 @@ export class WorldView {
     const lo = stage.viewLeft - span.left;
     const hi = stage.viewRight - span.right;
     const base = this.baseAnchorX;
-    this.panTarget = base - (lo > hi ? (lo + hi) / 2 : clamp(base, lo, hi));
+    let anchor = lo > hi ? (lo + hi) / 2 : clamp(base, lo, hi);
+    if (keepFront !== undefined) anchor = clamp(anchor, stage.viewLeft + keepFront, stage.viewRight - 40);
+    this.panTarget = base - anchor;
   }
 
   /**
@@ -258,7 +264,8 @@ export class WorldView {
     this.train.update(dt, j.speed, j.distance);
     const target = Math.max(this.minLift, this.features.cameraLift(j.distance, this.train.length));
     this.cameraY = approach(this.cameraY, target, 1.6, dt);
-    this.pan = approach(this.pan, this.panTarget, 1.6, dt);
+    const pan = approach(this.pan, this.panTarget, 1.6, dt);
+    this.pan = this.panMax > 0 ? this.pan + clamp(pan - this.pan, -this.panMax * dt, this.panMax * dt) : pan;
     this.zoom = approach(this.zoom, this.zoomTarget, 2.2, dt);
     if (Math.abs(this.zoom - this.zoomTarget) < 0.002) this.zoom = this.zoomTarget;
     this.stage.zoom = this.zoomTransform.k;
