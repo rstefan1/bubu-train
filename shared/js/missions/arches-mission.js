@@ -5,14 +5,13 @@
  *
  * The question appears as soon as the whole viaduct is on screen (every
  * arch whole, none cut by the edge of the screen), with three answers.
- * Everything moves evenly, so the child can count in peace: between the
- * viaducts the train goes at a calm speed, and it slows down gently as each
- * one comes into view, so it is slow when the question appears; once the
- * arches are counted (or the viaduct is left behind) it gently speeds up
- * again. The view is
- * raised once over the valleys and stays there, and it holds
- * each viaduct still while the train crosses it, then glides calmly (never
- * back, never fast) on to the next one, the locomotive always on screen.
+ * Between the viaducts the view is the usual one, on the train, which goes
+ * at a calm speed. As a viaduct comes into view, the view glides on to it
+ * (raised over its valley) and the train slows down, so the child can count
+ * in peace; the view holds the viaduct still while the train crosses it,
+ * the locomotive always on screen. Once its arches are counted and numbered
+ * (or the viaduct is left behind), the view glides back to the train and
+ * the train gently speeds up again, until the next viaduct comes into view.
  * The mission takes the
  * controls of the train and gives them back at the end. At the first
  * viaduct one arch is outlined, with a note "Aceasta e o arcadă", so every
@@ -42,11 +41,10 @@ import { Mission } from './mission.js';
  * @property {ReturnType<typeof archLayout>} layout  where its arches are
  * @property {number} depth   of its valley
  * @property {'ahead' | 'asked' | 'right' | 'missed'} state
+ * @property {boolean} seen   it has come into view: the view is on it until it is counted
  * @property {number} t    seconds since it was answered
  */
 
-/** Where the front of the train stands on screen during the mission (share of the width). */
-const LOOK_AHEAD = 0.35;
 /** The question appears when the far end of the viaduct is this far inside the screen. */
 const ASK_INSIDE = 40;
 /** How much the view rises, per unit of the valley's depth (of the shallowest valley: the
@@ -56,16 +54,15 @@ const LIFT_PER_DEPTH = 0.8;
 const PASS_AFTER = 200;
 /** The speed of the train while the child counts the arches of a viaduct (stage units/s). */
 const COUNT_SPEED = 130;
-/** The train is already slow this far before the question of a viaduct appears (stage units). */
-const SLOW_BEFORE_ASK = 150;
 /** The speed between the viaducts: calmer than the usual one, so the landscape does not rush by
  *  between two slow crossings (stage units/s). */
 const BETWEEN_SPEED = 400;
-/** How gently the train slows down before a viaduct and speeds up after it (stage units/s²). */
-const GENTLE_BRAKE = 150;
+/** How the train slows down once a viaduct comes into view (soon enough to be slow on it) and
+ *  speeds up gently after it (stage units/s²). */
+const VIEW_BRAKE = 260;
 const GENTLE_ACCELERATION = 110;
-/** The fastest the view glides from one viaduct to the next (stage units/s). */
-const PAN_GLIDE = 180;
+/** The fastest the view glides on to a viaduct and back to the train (stage units/s). */
+const PAN_GLIDE = 360;
 /** The front of the train never goes nearer the left edge of the screen than this (on a
  *  phone held upright a whole viaduct and the locomotive do not fit together: its nose is enough). */
 const KEEP_LOCO = 40;
@@ -99,9 +96,8 @@ export class ArchesMission extends Mission {
       .map(f => {
         const v = /** @type {import('../world/features.js').SpanFeature} */ (f);
         const layout = archLayout(v.x0, v.x1);
-        return { x0: v.x0, x1: v.x1, depth: v.depth, arches: layout.count, layout, state: /** @type {const} */ ('ahead'), t: 0 };
+        return { x0: v.x0, x1: v.x1, depth: v.depth, arches: layout.count, layout, state: /** @type {const} */ ('ahead'), seen: false, t: 0 };
       });
-    this.ctx.world.lookAhead(LOOK_AHEAD);
     this.ctx.world.panMax = PAN_GLIDE;
     /** The one height of the view over the valleys. */
     this.lift = this.viaducts.length ? Math.min(...this.viaducts.map(v => v.depth)) * LIFT_PER_DEPTH : 0;
@@ -183,23 +179,27 @@ export class ArchesMission extends Mission {
     const numbered = (/** @type {Viaduct} */ v) => !open(v) && v.t > v.arches * NUMBER_STEP + 1;
     const last = this.viaducts[this.viaducts.length - 1];
     const crossed = !last || d > last.x1 + PASS_AFTER;
-    // the viaduct in view: the first one not yet counted and numbered (the last one until it is crossed)
-    const focus = this.viaducts.find(v => !numbered(v)) ?? (crossed ? null : last);
-    // one height over all the valleys, until the last viaduct is done
+    const stage = this.ctx.stage;
+    // the next viaduct is seen once it begins to come into view (the usual view, on the train)
+    const next = this.viaducts.find(open);
+    if (next && !next.seen && this.toScreen(next.x0) < stage.viewRight) next.seen = true;
+    // the viaduct in view: seen, and not yet counted and numbered; none between the viaducts
+    const focus = this.viaducts.find(v => v.seen && !numbered(v)) ?? null;
+    // raised over its valley while one is in view
     this.ctx.world.minLift = focus ? this.lift : 0;
-    // slow while the child counts the arches of a viaduct, the usual speed between them
+    // slow while the child counts the arches of a viaduct, a calm speed between them
     if (this.controls) {
-      // (speeding up gently: the target rises a little every frame)
-      const want = this.speedFor(d);
-      const now = this.controls.target;
-      this.controls.target = want > now ? Math.min(want, Math.max(now, this.ctx.journey.speed) + GENTLE_ACCELERATION * dt) : want;
+      const want = focus && open(focus) ? COUNT_SPEED : BETWEEN_SPEED;
+      const now = Math.max(this.controls.target, 0);
+      // (slowing down soon enough to be slow on the viaduct, speeding up gently)
+      this.controls.target = want > now
+        ? Math.min(want, Math.max(now, this.ctx.journey.speed) + GENTLE_ACCELERATION * dt)
+        : Math.max(want, Math.min(now, this.ctx.journey.speed) - VIEW_BRAKE * dt);
       this.controls.stopIn = undefined;
     }
-    // the view holds the viaduct in view still (the train crosses it), and goes on
-    // to the next one once its arches are numbered, reaching it as the train comes
-    if (focus) this.ctx.world.showSpan({ left: focus.x0 - d - 20, right: focus.x1 - d + 20 }, KEEP_LOCO);
-    else this.ctx.world.lookAhead(LOOK_AHEAD);
-    const stage = this.ctx.stage;
+    // the view holds the viaduct in view still (the train crosses it), and goes back
+    // to the train once its arches are numbered
+    this.ctx.world.showSpan(focus ? { left: focus.x0 - d - 20, right: focus.x1 - d + 20 } : null, KEEP_LOCO);
     for (const v of this.viaducts) {
       v.t += dt;
       // asked once the whole viaduct is on screen (or, when it is wider than the screen, once it fills it)
@@ -213,30 +213,7 @@ export class ArchesMission extends Mission {
       }
     }
     // over once every viaduct is numbered and the train has crossed the last one
-    if (!focus || (this.phase === 'wrapping' && !this.asked)) this.finishMission();
-  }
-
-  /**
-   * The speed the train should go at now: slow from a little before the
-   * question of the next viaduct appears until it is answered (or the
-   * viaduct is left behind), a calm speed between the viaducts. It brakes
-   * gently and just in time, so on a narrow screen (a phone held upright)
-   * it does not crawl before the viaduct is even in view.
-   * @private
-   * @param {number} d  the front of the train
-   */
-  speedFor(d) {
-    const v = this.viaducts.find(x => x.state === 'ahead' || x.state === 'asked');
-    if (!v) return BETWEEN_SPEED;
-    if (v.state === 'asked' || d > v.x0) return COUNT_SPEED;
-    // how far the train still goes before the question appears (on screen
-    // as it is now: once the whole viaduct is in view, or fills the screen)
-    const stage = this.ctx.stage;
-    let gap = this.toScreen(v.x1) - (stage.viewRight - ASK_INSIDE);
-    if (v.x1 - v.x0 > stage.viewRight - stage.viewLeft) gap = Math.min(gap, this.toScreen(v.x0) - stage.viewLeft - ASK_INSIDE);
-    // the fastest from which a gentle braking still ends at the slow speed in time
-    const room = Math.max(0, gap - SLOW_BEFORE_ASK);
-    return Math.min(BETWEEN_SPEED, Math.sqrt(COUNT_SPEED * COUNT_SPEED + 2 * GENTLE_BRAKE * room));
+    if ((crossed && this.viaducts.every(numbered)) || (this.phase === 'wrapping' && !this.asked)) this.finishMission();
   }
 
   /** @private */
