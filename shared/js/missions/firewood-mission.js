@@ -57,7 +57,7 @@ export class FirewoodMission extends Mission {
     showPanel(this.ctx.panel, el('div', { class: 'panel panel--wide wood-panel' }, [
       el('p', { class: 'panel-kicker' }, ['Misiune']),
       el('h2', { class: 'panel-title' }, [this.config.title]),
-      el('p', { class: 'panel-text' }, [this.config.text]),
+      el('p', { class: 'panel-text panel-intro' }, [this.config.text]),
       el('div', { class: 'wood-box-row' }, [box, count]),
       heap,
       el('p', { class: 'bubu-says' }, [el('img', { src: '../shared/assets/bubu.webp', alt: '', width: '56', height: '56' }), reply]),

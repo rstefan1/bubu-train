@@ -132,7 +132,7 @@ export class DepartureMission extends Mission {
     this.setPanel(el('div', { class: 'panel ticket-panel' }, [
       el('p', { class: 'panel-kicker' }, ['Misiune']),
       el('h2', { class: 'panel-title' }, [this.config.title]),
-      el('p', { class: 'panel-text' }, [this.config.text]),
+      el('p', { class: 'panel-text panel-intro' }, [this.config.text]),
       el('div', { class: 'ticket' }, [
         el('div', { class: 'ticket-head' }, [el('span', {}, ['Bilet de tren']), el('span', {}, [t.train])]),
         el('p', { class: 'ticket-route' }, [

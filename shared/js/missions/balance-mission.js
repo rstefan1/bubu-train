@@ -75,7 +75,7 @@ export class BalanceMission extends Mission {
     showPanel(this.ctx.panel, el('div', { class: 'panel panel--wide balance-panel' }, [
       el('p', { class: 'panel-kicker' }, ['Misiune']),
       el('h2', { class: 'panel-title' }, [this.config.title]),
-      el('p', { class: 'panel-text' }, [this.config.text]),
+      el('p', { class: 'panel-text panel-intro' }, [this.config.text]),
       el('div', { class: 'balance-dial', 'aria-hidden': 'true' }, [el('div', { class: 'balance-mark' }), needle]),
       el('div', { class: 'balance-wagon' }, [leftEl, el('div', { class: 'balance-middle' }), rightEl]),
       el('div', { class: 'balance-controls' }, [toLeft, stackEl, toRight]),

@@ -110,7 +110,7 @@ export class TracksMission extends Mission {
     showPanel(this.ctx.panel, el('div', { class: 'panel panel--wide tracks-panel' }, [
       el('p', { class: 'panel-kicker' }, ['Misiune']),
       el('h2', { class: 'panel-title' }, [this.config.title]),
-      el('p', { class: 'panel-text' }, [this.config.text]),
+      el('p', { class: 'panel-text panel-intro' }, [this.config.text]),
       el('div', { class: 'tracks-row' }, [snow, count]),
       el('div', { class: 'luggage-items tracks-animals' }, buttons),
       el('p', { class: 'bubu-says' }, [el('img', { src: '../shared/assets/bubu.webp', alt: '', width: '56', height: '56' }), says]),

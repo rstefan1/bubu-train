@@ -567,6 +567,9 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 
 @media (max-height: 520px) and (orientation: landscape) {
   .panel .panel-kicker { display: none; }
+  /* the mission's description, already read in its instructions (the "?"
+     button shows it again): a low screen keeps its room for the game */
+  .panel .panel-intro { display: none; }
 }
 
 /* ---------- Ticket ---------- */
@@ -1318,7 +1321,11 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 .tracks-snow svg { display: block; width: 100%; height: auto; }
 .tracks-animals { width: 100%; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 @media (max-height: 520px) and (orientation: landscape) {
+  /* a low screen: the trail on the left, the animals beside it */
+  .tracks-panel { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 18px; align-items: center; }
+  .tracks-panel > .panel-title, .tracks-panel > .bubu-says { grid-column: 1 / -1; justify-self: center; }
   .tracks-snow { width: 170px; }
+  .tracks-animals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 /* ---------- Counting the arches (viaducts) ---------- */

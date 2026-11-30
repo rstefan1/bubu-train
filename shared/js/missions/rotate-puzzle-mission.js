@@ -90,7 +90,7 @@ export class RotatePuzzleMission extends Mission {
     this.setPanel(el('div', { class: 'panel panel--wide' }, [
       el('p', { class: 'panel-kicker' }, ['Misiune']),
       el('h2', { class: 'panel-title' }, [this.config.title]),
-      el('p', { class: 'panel-text' }, [this.config.text]),
+      el('p', { class: 'panel-text panel-intro' }, [this.config.text]),
       el('div', { class: 'puzzle' }, [
         this.grid,
         el('figure', { class: 'puzzle-hint' }, [preview, el('figcaption', {}, ['Așa trebuie să arate'])]),
