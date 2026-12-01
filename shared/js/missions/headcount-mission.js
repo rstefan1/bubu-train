@@ -74,11 +74,14 @@ const GAMES = /** @type {const} */ (['throw', 'run', 'roll', 'wave', 'jump', 'lo
 const GAME_SECONDS = 3.6;
 /** The camera never moves in more than this on the players. */
 const MAX_CLOSE = 2.2;
-/** Laptops and other wide screens that are not short phones: there the close-up on the
- *  players looks this much lower (stage units), so the children sit higher on the
- *  screen, clear of the big button, and less of the train shows above them. */
-const LAPTOP = window.matchMedia?.('(orientation: landscape) and (min-height: 521px)');
-const LAPTOP_DOWN = 45;
+/** Screens held sideways (laptops, phones turned): there the close-up on the players
+ *  looks this much higher (stage units), so that Bubu at her window is in sight above
+ *  them too. */
+const SIDEWAYS = window.matchMedia?.('(orientation: landscape)');
+const SIDEWAYS_UP = 55;
+/** Phones held sideways, whose HUD takes more of the short screen: higher still. */
+const SHORT = window.matchMedia?.('(orientation: landscape) and (max-height: 520px)');
+const SHORT_UP = 85;
 const EMOJI_FONT = '"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
 
 export class HeadcountMission extends Mission {
@@ -278,7 +281,7 @@ export class HeadcountMission extends Mission {
         (stage.viewBottom - stage.viewTop) / (PLAY_BOTTOM - PLAY_TOP),
       );
       const cx = (PLAY_LEFT + PLAY_RIGHT) / 2;
-      const down = LAPTOP?.matches ? LAPTOP_DOWN : 0;
+      const down = SHORT?.matches ? -SHORT_UP : SIDEWAYS?.matches ? -SIDEWAYS_UP : 0;
       const cy = rail + (PLAY_TOP + PLAY_BOTTOM) / 2 + down;
       const hw = (stage.viewRight - stage.viewLeft) / k / 2;
       const hh = (stage.viewBottom - stage.viewTop) / k / 2;
