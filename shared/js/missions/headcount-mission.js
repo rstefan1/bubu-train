@@ -82,6 +82,10 @@ const SIDEWAYS_UP = 55;
 /** Phones held sideways, whose HUD takes more of the short screen: higher still. */
 const SHORT = window.matchMedia?.('(orientation: landscape) and (max-height: 520px)');
 const SHORT_UP = 85;
+/** Phones held upright: the close-up looks this much higher, so that the players, small
+ *  on the narrow screen, stand lower, nearer the middle of the tall screen. */
+const UPRIGHT = window.matchMedia?.('(orientation: portrait)');
+const UPRIGHT_UP = 120;
 const EMOJI_FONT = '"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
 
 export class HeadcountMission extends Mission {
@@ -281,7 +285,7 @@ export class HeadcountMission extends Mission {
         (stage.viewBottom - stage.viewTop) / (PLAY_BOTTOM - PLAY_TOP),
       );
       const cx = (PLAY_LEFT + PLAY_RIGHT) / 2;
-      const down = SHORT?.matches ? -SHORT_UP : SIDEWAYS?.matches ? -SIDEWAYS_UP : 0;
+      const down = -(SHORT?.matches ? SHORT_UP : SIDEWAYS?.matches ? SIDEWAYS_UP : UPRIGHT?.matches ? UPRIGHT_UP : 0);
       const cy = rail + (PLAY_TOP + PLAY_BOTTOM) / 2 + down;
       const hw = (stage.viewRight - stage.viewLeft) / k / 2;
       const hh = (stage.viewBottom - stage.viewTop) / k / 2;
