@@ -132,6 +132,8 @@ export class PotteryMission extends Mission {
     this.setWork(null, { clay: CLAY });
     const spin = el('button', { class: 'big-btn is-hint', type: 'button' }, [`🌀 Învârte roata (0/${this.config.spins})`]);
     spin.addEventListener('click', () => {
+      // the clay is up already: more taps change nothing (the shapes come next)
+      if (this.spins >= this.config.spins) return;
       this.spins += 1;
       this.sound('whoosh');
       spin.textContent = `🌀 Învârte roata (${this.spins}/${this.config.spins})`;
