@@ -1308,6 +1308,8 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 .pot-choices { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .pot-choice { width: 120px; padding: 4px; }
 .pot-choice svg { width: 100%; height: auto; }
+.pot-pattern { justify-content: center; gap: 4px; padding: 8px; }
+.pot-pattern svg { display: block; }
 
 /* ---------- The children's list (Vișeu de Jos) ---------- */
 .wish-bubble {

@@ -67,6 +67,18 @@ function potSvg(shape, look) {
 }
 
 const CLAY = '#c9875a';
+
+/**
+ * SVG of a pattern scratched on a strip of clay, for its button (fixed markup
+ * only, like potSvg).
+ * @param {string} d  the pattern's path (in the pot's box)
+ */
+function patternSvg(d) {
+  return `<svg viewBox="48 74 84 36" aria-hidden="true" focusable="false">`
+    + `<rect x="48" y="74" width="84" height="36" rx="10" fill="${CLAY}"/>`
+    + `<path d="${d}" fill="none" stroke="#7a4a2a" stroke-width="4" stroke-linecap="round"/></svg>`;
+}
+
 /** Seconds the black jug stays in the panel before the mission's end. */
 const ADMIRE_SECONDS = 2.2;
 
@@ -175,7 +187,10 @@ export class PotteryMission extends Mission {
   showPatterns() {
     this.ui.says.textContent = 'Ce model zgâriem pe ulcior? Alege-l pe cel care îți place!';
     const buttons = Object.values(PATTERNS).map(p => {
-      const b = el('button', { class: 'luggage-item', type: 'button' }, [p.label]);
+      const b = el('button', { class: 'luggage-item pot-choice pot-pattern', type: 'button' });
+      // fixed markup only (see patternSvg)
+      b.innerHTML = patternSvg(p.d);
+      b.append(el('span', {}, [p.label]));
       b.addEventListener('click', () => {
         this.pattern = p.d;
         this.sound('brush');
