@@ -40,6 +40,22 @@ export const readingTime = text => 1.8 + 0.32 * text.split(/\s+/).filter(Boolean
  */
 export const starDelay = i => 0.3 + 0.25 * i;
 
+/**
+ * Bumped whenever a box of the heads-up display appears, goes or moves, so
+ * that what was measured of it before is measured again (see measure).
+ */
+let layoutVersion = 0;
+
+/**
+ * The time of the frame being drawn: the same for everything done in one
+ * frame (or between two), null where the browser does not tell it.
+ * @returns {number | null}
+ */
+function frameTime() {
+  const t = document.timeline?.currentTime;
+  return typeof t === 'number' ? t : null;
+}
+
 export class MissionHud {
   /** @param {import('../game/state.js').GameState} state */
   constructor(state) {
@@ -86,8 +102,38 @@ export class MissionHud {
     state.on('change', (/** @type {string} */ what) => {
       if (what === 'stars') this.el.stars.textContent = String(state.totalStars);
     });
+    /** @type {Map<string, number>} what was measured in this frame (see measure) */
+    this.measured = new Map();
+    this.measuredKey = '';
     this.watchHud();
     this.watchStack();
+  }
+
+  /**
+   * Measures something of the page once per frame: the missions ask for the
+   * edges of the heads-up display many times in every frame (to place what
+   * they draw), and every measurement makes the browser work out styles and
+   * sizes. It is measured again in the next frame, or at once if a box has
+   * appeared, gone or moved meanwhile.
+   * @private
+   * @param {string} name
+   * @param {() => number} fn
+   * @returns {number}
+   */
+  measure(name, fn) {
+    const time = frameTime();
+    if (time === null) return fn();
+    const key = `${time}|${layoutVersion}`;
+    if (key !== this.measuredKey) {
+      this.measuredKey = key;
+      this.measured.clear();
+    }
+    let value = this.measured.get(name);
+    if (value === undefined) {
+      value = fn();
+      this.measured.set(name, value);
+    }
+    return value;
   }
 
   /**
@@ -114,6 +160,8 @@ export class MissionHud {
    * @param {HTMLElement[]} boxes  from the top down
    */
   stack(boxes) {
+    // (a box has changed: what was measured of them is measured again)
+    layoutVersion++;
     let floor = 0;
     for (const box of boxes) {
       const shown = !box.hidden && box.classList.contains('is-visible');
@@ -137,7 +185,11 @@ export class MissionHud {
   watchHud() {
     const hud = document.querySelector('.hud');
     if (!hud) return;
-    const update = () => document.documentElement.style.setProperty('--hud-bottom', `${Math.round(this.hudBottom)}px`);
+    const update = () => {
+      // (measured afresh: the HUD has just changed size, maybe in this very frame)
+      layoutVersion++;
+      document.documentElement.style.setProperty('--hud-bottom', `${Math.round(this.measureHudBottom())}px`);
+    };
     if (typeof ResizeObserver === 'function') new ResizeObserver(update).observe(hud);
     window.addEventListener('resize', update);
     update();
@@ -233,6 +285,11 @@ export class MissionHud {
    * @returns {number}
    */
   get hudBottom() {
+    return this.measure('hud', () => this.measureHudBottom());
+  }
+
+  /** @private */
+  measureHudBottom() {
     let bottom = 0;
     for (const node of document.querySelectorAll('.hud > *')) {
       // the help button and the counter float below the HUD on large screens
@@ -251,11 +308,13 @@ export class MissionHud {
    * @returns {number}
    */
   get controlsBottom() {
-    let bottom = this.hudBottom;
-    for (const node of [this.el.help, this.el.counter]) {
-      if (!node.hidden) bottom = Math.max(bottom, node.getBoundingClientRect().bottom);
-    }
-    return bottom;
+    return this.measure('controls', () => {
+      let bottom = this.hudBottom;
+      for (const node of [this.el.help, this.el.counter]) {
+        if (!node.hidden) bottom = Math.max(bottom, node.getBoundingClientRect().bottom);
+      }
+      return bottom;
+    });
   }
 
   /**
@@ -265,7 +324,7 @@ export class MissionHud {
    */
   get cardBottom() {
     const { card } = this.el;
-    return card.hidden ? 0 : card.getBoundingClientRect().bottom;
+    return card.hidden ? 0 : this.measure('card', () => card.getBoundingClientRect().bottom);
   }
 
   hideAnnouncement() {
@@ -353,15 +412,21 @@ const fadeIns = new WeakMap();
 /** @param {HTMLElement} node */
 function show(node) {
   node.hidden = false;
+  layoutVersion++;
   cancelAnimationFrame(fadeIns.get(node) ?? 0);
-  fadeIns.set(node, requestAnimationFrame(() => node.classList.add('is-visible')));
+  fadeIns.set(node, requestAnimationFrame(() => {
+    node.classList.add('is-visible');
+    layoutVersion++;
+  }));
 }
 
 /** @param {HTMLElement} node */
 function hide(node) {
   cancelAnimationFrame(fadeIns.get(node) ?? 0);
   node.classList.remove('is-visible');
+  layoutVersion++;
   setTimeout(() => {
     if (!node.classList.contains('is-visible')) node.hidden = true;
+    layoutVersion++;
   }, 350);
 }
