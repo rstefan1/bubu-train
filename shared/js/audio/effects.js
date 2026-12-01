@@ -61,7 +61,7 @@ const MIX = {
   // the interface: discreet
   click: -12, tock: -8,
   // small feedback, heard often
-  collect: -3, oops: -5, star: -2, chirp: -8, crunch: -10, brush: -12, shutter: -3,
+  collect: -3, oops: -5, star: -2, chirp: -8, crunch: -10, shovel: -3, brush: -12, shutter: -3,
   hop: -4, flame: -5, whoosh: -6, ding: -5, drum: -2, thud: -5,
   // work on the line and at the locomotive: each its own sound
   hammer: -3, plank: -4, stone: -4, wheelTing: -2, wheelBonk: -2, logToss: -5, steamHiss: -6,
@@ -82,7 +82,7 @@ const MIX = {
 /** The effects that lower the music while they play, and for how long (seconds). */
 const DUCK = { success: 1, chime: 1.6, chapterEnd: 2, finale: 3, star: 0.5 };
 /** Least time between two of the same sound (rubbing snow would make dozens a second). */
-const MIN_GAP = { crunch: 0.11, tock: 0.04, brush: 0.15, snowStep: 0.06 };
+const MIN_GAP = { crunch: 0.11, shovel: 0.2, tock: 0.04, brush: 0.15, snowStep: 0.06 };
 /** Random variation of every sound: pitch (± share) and volume (± dB). */
 const VARY_PITCH = 0.04;
 const VARY_DB = 1.5;
@@ -343,6 +343,17 @@ const SOUNDS = {
   /** Snow dug or a gift landing in the snow: a soft crunch. */
   crunch(ctx, out, t) {
     noisePuff(ctx, out, { t, length: 0.12, level: 0.1, type: 'lowpass', from: 1400 + Math.random() * 800, to: 500 });
+  },
+  /**
+   * A shovel in the snow (heard over the wind of a snowstorm, also on a
+   * phone's small speaker): the blade scraping in, then the snow's crunch
+   * in a few quick grains, all high enough not to blend with the wind.
+   */
+  shovel(ctx, out, t) {
+    noisePuff(ctx, out, { t, length: 0.16, level: 0.16, type: 'bandpass', from: 2600, to: 1500, q: 1.4, attack: 0.02 });
+    for (let i = 0; i < 3; i++) {
+      noisePuff(ctx, out, { t: t + 0.07 + i * 0.045 + Math.random() * 0.015, length: 0.06, level: 0.14, type: 'bandpass', from: 3400 - i * 500, to: 1800, q: 1.1 });
+    }
   },
   /** A gust of wind (blows out a torch). */
   gust(ctx, out, t) {
