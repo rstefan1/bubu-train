@@ -155,15 +155,21 @@ export class CircuitMission extends SceneMission {
         church: { x: left + w * 0.25, y: y0 - 40, h: Math.min((y0 - top) * 0.9, 800) },
       };
     }
-    const cell = Math.min((w * 0.5) / this.cols, (h * 0.8) / this.rows, size * 2);
+    // the church's tower and the tree need about 1.15 times the tree's height in width:
+    // on screens that are not very wide (tablets) the board gives up some
+    // room, so they stand beside it instead of behind it
+    const tall = Math.min(h * 0.95, 600);
+    const span = this.cols + 2;   // the generator, the board and the plug, in cells
+    const cell = Math.min((w * 0.5) / this.cols, (h * 0.8) / this.rows, size * 2, (w - 1.15 * tall * 0.65) / span);
     const x0 = left + cell * 1.1;
-    const gridRight = x0 + cell * this.cols;
+    const sceneLeft = x0 + cell * (this.cols + 0.9) + 10;
+    const treeH = Math.min(tall, (right - sceneLeft) / 1.15);
     return {
       cell,
       x0,
       y0: top + (h - cell * this.rows) / 2,
-      tree: { x: gridRight + (right - gridRight) * 0.68, y: bottom - 10, h: Math.min(h * 0.95, 600) },
-      church: { x: gridRight + (right - gridRight) * 0.16, y: bottom - 10, h: Math.min(h * 1.05, 640) },
+      tree: { x: right - treeH * 0.46, y: bottom - 10, h: treeH },
+      church: { x: sceneLeft + treeH * 0.19, y: bottom - 10, h: treeH * 1.07 },
     };
   }
 
@@ -495,7 +501,6 @@ export class CircuitMission extends SceneMission {
     c.lineTo(x0 + cols * cell, centre(this.path[this.path.length - 1]).y);
     c.stroke();
     c.restore();
-    this.drawPlug(c);
 
     for (let i = 0; i < this.tiles.length; i++) {
       const t = this.tiles[i];
@@ -528,6 +533,8 @@ export class CircuitMission extends SceneMission {
       fillCircle(c, 0, 0, cell * 0.11);
       c.restore();
     }
+    // over the pieces, so no piece hides its label
+    this.drawPlug(c);
   }
 
   /**
