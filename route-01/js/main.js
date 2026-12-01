@@ -307,9 +307,7 @@ function updateSound() {
 
 function render() {
   const ctx = stage.ctx;
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = '#0b1a3a';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  stage.fillBars(ctx, '#0b1a3a');
   stage.applyTransform(ctx);
   ctx.save();
   ctx.beginPath();

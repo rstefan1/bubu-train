@@ -38,7 +38,8 @@ export class Stage extends Emitter {
   constructor(canvas) {
     super();
     this.canvas = canvas;
-    this.ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
+    // opaque: every frame paints all of it, and the browser need not blend it with the page
+    this.ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d', { alpha: false }));
     this.height = STAGE_HEIGHT;
     this.width = 1600;
     /** Screen pixels per stage unit. */
@@ -143,6 +144,24 @@ export class Stage extends Emitter {
       x: (clientX - this.offsetX) / this.scale,
       y: (clientY - this.offsetY) / this.scale,
     };
+  }
+
+  /**
+   * Fills the bands left and right of the stage (on windows wider than
+   * {@link MAX_WIDTH} allows), the only part of the canvas the world does not
+   * paint: the rest needs no clearing before a frame.
+   * @param {CanvasRenderingContext2D} ctx
+   * @param {string} color
+   */
+  fillBars(ctx, color) {
+    if (this.offsetX <= 0) return;
+    const w = Math.ceil(this.offsetX * this.dpr) + 1;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, w, this.canvas.height);
+    ctx.fillRect(this.canvas.width - w, 0, w, this.canvas.height);
+    ctx.restore();
   }
 
   /**
