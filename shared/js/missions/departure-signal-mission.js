@@ -12,8 +12,8 @@
  *
  *   1. throws the lever of the switch (it sets the way out of the station);
  *   2. raises the green paddle ("Ridică paleta"): Bubu, who has got off her
- *      train and stands in the snow at the bottom of the screen, in the
- *      middle, lifts it towards the other train; its driver whistles and the
+ *      train and stands in the snow just below the second track, in the
+ *      middle of the screen, lifts it towards the other train; its driver whistles and the
  *      train leaves. The paddle raised before the switch is set is a gentle
  *      mistake ("Întâi macazul!").
  *
@@ -61,13 +61,11 @@ const GAP = 10;
 const TROLLEY = 210;
 /** Lengths of the trains that wait there. */
 const LENGTH = { logs: LOG_TRAIN.reduce((sum, car) => sum + car.length + GAP, -GAP), trolley: TROLLEY };
-/** Bubu in the snow: her size, the seconds she takes to hop down or back up, and the
- *  space kept between her feet and the bottom of the screen (or the big button). */
+/** Bubu in the snow: her size, the seconds she takes to hop down or back up, and where
+ *  the top of her picture is, just below the second track (stage units, without the camera). */
 const BUBU_SIZE = 96;
 const BUBU_HOP = 0.8;
-const BUBU_MARGIN = 16;
-/** How far her raised paddle reaches right of her middle (stage units). */
-const PADDLE_REACH = 104;
+const BUBU_TOP = RAIL_Y + 34;
 /** How high the paddle goes when raised (stage units). */
 const PADDLE_LIFT = 90;
 /** Vertical extent of a painted train, relative to its rail. */
@@ -75,7 +73,7 @@ const TOP = -262;
 const BOTTOM = 8;
 /** What must be seen on screen: Bubu's train (with Bubu hopping down) down to the snow
  *  below the second track, where Bubu stands. */
-const BAND = { top: TRACK_Y - 290, bottom: RAIL_Y + 30 + BUBU_SIZE + 2 * BUBU_MARGIN };
+const BAND = { top: TRACK_Y - 290, bottom: BUBU_TOP + BUBU_SIZE + 16 };
 /** Speed of a train leaving (stage units/s), and how fast it gets there. */
 const LEAVE_SPEED = 330;
 const LEAVE_ACCEL = 160;
@@ -148,23 +146,13 @@ export class DepartureSignalMission extends Mission {
 
   /**
    * Where Bubu stands in the snow (the middle of her picture, on the stage):
-   * always the same place on the screen, at its bottom and in the middle,
-   * whatever the camera does. When the big button reaches the middle (a
-   * phone held upright), she stands just above it. Measured without the
-   * button's animations (its pulse), so that she does not move.
+   * in the middle of the screen, just below the second track, close to the
+   * trains she sends off.
    * @private
    */
   groundSpot() {
     const s = this.ctx.stage;
-    const x = (s.viewLeft + s.viewRight) / 2;
-    let bottom = s.viewBottom;
-    const b = this.button;
-    if (b && b.offsetWidth) {
-      const left = s.toStage(b.offsetLeft, b.offsetTop);
-      const right = s.toStage(b.offsetLeft + b.offsetWidth, 0).x;
-      if (right > x - BUBU_SIZE / 2 - BUBU_MARGIN && left.x < x + PADDLE_REACH + BUBU_MARGIN) bottom = left.y;
-    }
-    return { x, y: bottom - BUBU_MARGIN - BUBU_SIZE / 2 };
+    return { x: (s.viewLeft + s.viewRight) / 2, y: BUBU_TOP + BUBU_SIZE / 2 - this.ctx.world.cameraY };
   }
 
   /** The train waiting now. */
