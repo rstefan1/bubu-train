@@ -861,10 +861,16 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
      words beside it */
   .puzzle-panel {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(200px, 300px);
     grid-template-rows: auto 1fr auto;
-    column-gap: 20px;
+    column-gap: 28px;
     align-items: center;
+    /* only as wide as the picture and the words beside it, in the middle of
+       the screen (the picture just left of the centre) */
+    width: auto;
+    max-width: 100%;
+    padding-left: 18px;
+    padding-right: 22px;
   }
   .puzzle-panel > .puzzle { display: contents; }
   .puzzle-panel .puzzle-grid,
