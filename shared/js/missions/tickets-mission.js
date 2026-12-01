@@ -174,7 +174,7 @@ export class TicketsMission extends Mission {
     if (isGood) {
       this.punched = true;
       this.showTicket();
-      this.sound('tock');
+      this.sound('punch');
       this.ui.reply.textContent = 'Clanc! În ce vagon urcă?';
       this.askCoach();
       return;

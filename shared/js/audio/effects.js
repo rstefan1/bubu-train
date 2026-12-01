@@ -64,7 +64,7 @@ const MIX = {
   collect: -3, oops: -5, star: -2, chirp: -8, crunch: -10, shovel: -3, brush: -12, shutter: -3,
   hop: -4, bubuSpin: -5, flame: -5, whoosh: -6, ding: -5, drum: -2, thud: -5,
   // work on the line and at the locomotive: each its own sound
-  hammer: -3, plank: -4, stone: -4, wheelTing: -2, wheelBonk: -2, logToss: -5, steamHiss: -6,
+  hammer: -3, plank: -4, punch: -3, stone: -4, wheelTing: -2, wheelBonk: -2, logToss: -5, steamHiss: -6,
   fuse: -8, cup: -8, snowStep: -14, crackle: -16,
   // the fireworks at midnight: the rockets softly under their bursts, the bursts loud (the big moment)
   rocketLaunch: -8, rocketBurst: 5,
@@ -466,6 +466,20 @@ const SOUNDS = {
     noisePuff(ctx, out, { t, length: 0.03, level: 0.35, type: 'highpass', from: 3000, attack: 0.001 });
     noisePuff(ctx, out, { t, length: 0.08, level: 0.3, type: 'bandpass', from: 850, to: 600, q: 2.5, attack: 0.001 });
     sweep(ctx, out, { t, from: 420, to: 220, slide: 0.06, level: 0.2, length: 0.09, attack: 0.002 });
+  },
+  /**
+   * A ticket punched by the conductor's punch: "clanc!" — the steel jaws
+   * snap shut through the card (a crisp snip and a metal clack), then the
+   * spring lets them open again with a lighter click.
+   */
+  punch(ctx, out, t) {
+    noisePuff(ctx, out, { t, length: 0.03, level: 0.4, type: 'highpass', from: 3800, attack: 0.001 });
+    strike(ctx, out, t, 1650, [[1, 1, 0.07], [1.9, 0.55, 0.05], [3.1, 0.3, 0.03]], 0.14);
+    noisePuff(ctx, out, { t, length: 0.06, level: 0.28, type: 'bandpass', from: 1300, to: 800, q: 2.2, attack: 0.001 });
+    sweep(ctx, out, { t, from: 360, to: 180, slide: 0.05, level: 0.2, length: 0.08, attack: 0.002 });
+    // the spring opens the jaws again
+    noisePuff(ctx, out, { t: t + 0.13, length: 0.02, level: 0.2, type: 'highpass', from: 4500, attack: 0.001 });
+    strike(ctx, out, t + 0.13, 2600, [[1, 1, 0.04], [1.7, 0.4, 0.03]], 0.06);
   },
   /** A wooden plank (or a sleeper) laid in its place: a hollow wooden clack, and a smaller one as it settles. */
   plank(ctx, out, t) {
