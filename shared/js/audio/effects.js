@@ -62,7 +62,7 @@ const MIX = {
   click: -12, tock: -8,
   // small feedback, heard often
   collect: -3, oops: -5, star: -2, chirp: -8, crunch: -10, shovel: -3, brush: -12, shutter: -3,
-  hop: -4, flame: -5, whoosh: -6, ding: -5, drum: -2, thud: -5,
+  hop: -4, bubuSpin: -5, flame: -5, whoosh: -6, ding: -5, drum: -2, thud: -5,
   // work on the line and at the locomotive: each its own sound
   hammer: -3, plank: -4, stone: -4, wheelTing: -2, wheelBonk: -2, logToss: -5, steamHiss: -6,
   fuse: -8, cup: -8, snowStep: -14, crackle: -16,
@@ -88,6 +88,9 @@ const VARY_PITCH = 0.04;
 const VARY_DB = 1.5;
 /** Effects whose pitch must not vary (melodies that go with the music, or notes in a scale). */
 const FIXED_PITCH = new Set(['success', 'chapterEnd', 'finale', 'chime', 'collect', 'star', 'hop', 'churchBell', 'wheelTing']);
+
+/** "Reduce motion" is on: Bubu only wiggles when tapped, so her spin sound is only the "boing". */
+const REDUCED_MOTION = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 /** @type {WeakMap<BaseAudioContext, AudioBuffer>} one second of white noise per context */
 const noiseBuffers = new WeakMap();
@@ -251,6 +254,55 @@ function sweep(ctx, out, { t, from, to, slide, level, length, type = 'sine', att
 }
 
 /**
+ * A tone whose pitch slides and wobbles (vibrato), for Bubu's "wheee" and "boing".
+ * @param {BaseAudioContext} ctx
+ * @param {AudioNode} out
+ * @param {object} o
+ * @param {number} o.t
+ * @param {OscillatorType} o.type
+ * @param {number} o.from     frequency at the start (Hz)…
+ * @param {number} o.to       …and at the end of the slide
+ * @param {number} o.slide    seconds of the slide
+ * @param {number} o.wobble   vibrato: speed (Hz)…
+ * @param {number} o.depth    …and depth (Hz)
+ * @param {number} o.level
+ * @param {number} o.attack
+ * @param {number} o.hold     seconds at full level after the attack
+ * @param {number} o.length   seconds until silent
+ */
+function wobbleTone(ctx, out, { t, type, from, to, slide, wobble, depth, level, attack, hold, length }) {
+  const osc = ctx.createOscillator();
+  osc.type = type;
+  osc.frequency.setValueAtTime(playable(ctx, hz(from)), t);
+  osc.frequency.exponentialRampToValueAtTime(playable(ctx, hz(to)), t + slide);
+  const lfo = ctx.createOscillator();
+  lfo.frequency.value = wobble;
+  const amount = ctx.createGain();
+  amount.gain.value = depth;
+  lfo.connect(amount).connect(osc.frequency);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(level, t + attack);
+  g.gain.setValueAtTime(level, t + attack + hold);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + length);
+  osc.connect(g).connect(out);
+  osc.start(t);
+  lfo.start(t);
+  osc.stop(t + length + 0.05);
+  lfo.stop(t + length + 0.05);
+}
+
+/**
+ * Bubu's "boing" when she lands: a low note that drops and wobbles, like a spring.
+ * @param {BaseAudioContext} ctx
+ * @param {AudioNode} out
+ * @param {number} t
+ */
+function boing(ctx, out, t) {
+  wobbleTone(ctx, out, { t, type: 'sine', from: 260, to: 110, slide: 0.35, wobble: 14, depth: 18, level: 0.3, attack: 0.015, hold: 0, length: 0.4 });
+}
+
+/**
  * Plays a phrase on the music box.
  * @param {BaseAudioContext} ctx
  * @param {AudioNode} out
@@ -367,6 +419,23 @@ const SOUNDS = {
   hop(ctx, out, t) {
     sweep(ctx, out, { t, from: 280, to: 760, slide: 0.12, level: 0.12, length: 0.16, attack: 0.01 });
     musicBox(ctx, out, fq(COLLECT[collectStep]), t + 0.12, 0.3, 0.12);
+  },
+  /**
+   * Bubu spins at her window (she was tapped), as on the class site: a funny
+   * "wheee" going up while she spins, a "whoosh" for each of her 3 turns and a
+   * "boing" when she lands, in time with her spin (1.4 s; see train-renderer.js).
+   * With "reduce motion" on she only wiggles: only the "boing".
+   */
+  bubuSpin(ctx, out, t) {
+    if (REDUCED_MOTION) {
+      boing(ctx, out, t + 0.1);
+      return;
+    }
+    wobbleTone(ctx, out, { t, type: 'triangle', from: 330, to: 990, slide: 1, wobble: 9, depth: 22, level: 0.14, attack: 0.06, hold: 0.74, length: 1.1 });
+    for (const dt of [0.22, 0.52, 0.82]) {
+      noisePuff(ctx, out, { t: t + dt, length: 0.3, level: 0.3, type: 'bandpass', from: 600, to: 2400, q: 1.2, attack: 0.12 });
+    }
+    boing(ctx, out, t + 1.24);
   },
   /** The carollers' drum: a deep, round thump with the skin's slap. */
   drum(ctx, out, t) {
