@@ -357,7 +357,9 @@ export class SignalsMission extends Mission {
     if (this.toScreen(s.worldX) < stage.viewRight + 30) return;
     const k = stage.ui;
     const right = stage.viewRight - 16;
-    const y = TRACK_Y - 300 - this.ctx.world.cameraY;
+    // (always under the screen of the driver's cab, high up on the right)
+    const cabBottom = stage.toStage(0, this.ctx.hud.hudBottom).y + 24 + 112 * k;
+    const y = Math.max(TRACK_Y - 300 - this.ctx.world.cameraY, cabBottom + 52 * k);
     const bob = Math.sin(this.time * 5) * 6;
     zoomed(c, k, right, y, () => {
       const cx = right - 52 + bob;
