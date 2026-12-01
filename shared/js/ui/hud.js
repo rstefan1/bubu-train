@@ -40,6 +40,14 @@ export class Hud {
     this.lastMinute = -1;
     this.lastNext = '';
     this.bannerTimer = 0;
+    /** Width of the progress line (px), measured when it changes, not in every frame; and the marker's last place. */
+    this.trackWidth = this.el.track.clientWidth;
+    this.markerX = '';
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver(() => { this.trackWidth = this.el.track.clientWidth; }).observe(this.el.track);
+    } else {
+      window.addEventListener('resize', () => { this.trackWidth = this.el.track.clientWidth; });
+    }
     this.buildDots();
   }
 
@@ -70,7 +78,11 @@ export class Hud {
     }
 
     const frac = j.distance / this.route.length;
-    this.el.marker.style.transform = `translateX(${(frac * this.el.track.clientWidth).toFixed(1)}px)`;
+    const x = (frac * this.trackWidth).toFixed(1);
+    if (x !== this.markerX) {
+      this.markerX = x;
+      this.el.marker.style.transform = `translateX(${x}px)`;
+    }
 
     const next = j.state === 'finished' ? '' : j.nextStation.short;
     const key = `${j.state}|${next}|${j.stationIndex}`;
