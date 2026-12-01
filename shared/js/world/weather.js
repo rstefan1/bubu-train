@@ -28,26 +28,35 @@ export class Snowfall {
   constructor(stage, maxFlakes) {
     this.stage = stage;
     /** @type {Flake[]} */
-    this.flakes = Array.from({ length: maxFlakes }, () => this.spawn(true));
+    this.flakes = Array.from({ length: maxFlakes }, () => this.spawn(this.blank(), true));
     this.intensity = 0;
   }
 
   /**
    * @private
+   * @returns {Flake}
+   */
+  blank() {
+    return { x: 0, y: 0, r: 0, fall: 0, depth: 0, phase: 0 };
+  }
+
+  /**
+   * Gives a flake a new start (the same object: no new one in every frame).
+   * @private
+   * @param {Flake} f
    * @param {boolean} anywhere  true: anywhere on screen; false: above the top
    * @returns {Flake}
    */
-  spawn(anywhere) {
+  spawn(f, anywhere) {
     const { viewTop, viewBottom, width } = this.stage;
     const depth = Math.random();
-    return {
-      x: Math.random() * (width + 400) - 200,
-      y: anywhere ? viewTop + Math.random() * (viewBottom - viewTop) : viewTop - 10 - Math.random() * 60,
-      r: 1.6 + depth * 3.8,
-      fall: 40 + depth * 70,
-      depth,
-      phase: Math.random() * TAU,
-    };
+    f.x = Math.random() * (width + 400) - 200;
+    f.y = anywhere ? viewTop + Math.random() * (viewBottom - viewTop) : viewTop - 10 - Math.random() * 60;
+    f.r = 1.6 + depth * 3.8;
+    f.fall = 40 + depth * 70;
+    f.depth = depth;
+    f.phase = Math.random() * TAU;
+    return f;
   }
 
   /**
@@ -64,7 +73,7 @@ export class Snowfall {
       const f = this.flakes[i];
       f.y += f.fall * dt;
       f.x += (Math.sin(time * 0.9 + f.phase) * 16 - trainSpeed * (0.15 + 0.5 * f.depth)) * dt;
-      if (f.y > viewBottom + 10) this.flakes[i] = this.spawn(false);
+      if (f.y > viewBottom + 10) this.spawn(f, false);
       else if (f.x < -220) f.x += width + 440;
       else if (f.x > width + 220) f.x -= width + 440;
     }
