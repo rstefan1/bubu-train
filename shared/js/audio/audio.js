@@ -24,8 +24,8 @@
  * while an important sound plays, so it is always heard clearly.
  */
 
-const MUTE_KEY = 'bubu-in-tren/muted';
-const MUSIC_KEY = 'bubu-in-tren/music-off';
+const MUTE_KEY = 'train/muted';
+const MUSIC_KEY = 'train/music-off';
 /** Overall volume when the sound is on. */
 const VOLUME = 0.8;
 /** Milliseconds to fade out before the engine pauses when the sound is turned off. */

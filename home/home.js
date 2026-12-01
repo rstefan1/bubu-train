@@ -328,7 +328,7 @@ function depotCard() {
 function seasonFilter(list) {
   const present = Object.keys(SEASONS).filter(s => ROUTES.some(r => r.season === s));
   if (present.length < 2) return null;
-  const KEY = 'bubu-in-tren/home-season';
+  const KEY = 'train/home-season';
   /** @param {string} chosen */
   const apply = chosen => {
     for (const item of list.children) {
