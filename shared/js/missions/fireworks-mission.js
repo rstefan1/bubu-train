@@ -63,6 +63,8 @@ const FINGER = 34;
 const MAX_CLOSE = 2;
 /** The size of a child (its head; stage units, before it is enlarged on phones). */
 const KID = 18;
+/** The smallest a child is drawn (stage units: laptops and tablets). */
+const KID_LEAST = 32;
 /** The colours of the fireworks. */
 const COLORS = ['#ff5252', '#ffd740', '#40c4ff', '#69f0ae', '#ff80ab', '#b388ff', '#ffffff', '#ffab40'];
 
@@ -370,8 +372,9 @@ export class FireworksMission extends Mission {
    * @private
    */
   get kidSize() {
-    // (a little more than the buttons: they stand far off in the clearing)
-    return KID * this.ctx.stage.ui ** 1.4;
+    // (a little more than the buttons: they stand far off in the clearing;
+    // on laptops and tablets never smaller than children beside Bubu look)
+    return Math.max(KID_LEAST, KID * this.ctx.stage.ui ** 1.4);
   }
 
   /** From a child's head to under its boots. @private */
@@ -389,7 +392,8 @@ export class FireworksMission extends Mission {
     const kids = this.config.children;
     const f = this.fire;
     const a = Math.PI * (0.88 + (i / Math.max(1, kids.length - 1)) * 1.24);
-    const k = Math.min(this.ctx.stage.ui, 1.35);
+    // (a ring wide enough for the children, the same on every screen)
+    const k = 1.35;
     return { x: f.x + Math.cos(a) * 150 * k, y: f.y + this.ctx.world.cameraY - 24 + Math.sin(a) * 30 * k };
   }
 
