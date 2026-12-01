@@ -62,6 +62,8 @@ export class RailSound {
     this.brakes = brakes;
     /** @type {GainNode | null} */
     this.gate = null;
+    /** The volume the sound was last asked to settle to. */
+    this.level = 0;
     /** Time (audio clock) when the train set off; null while it stands. */
     this.since = null;
     /** @type {{stop: () => void} | null} the squeal while it plays */
@@ -112,7 +114,12 @@ export class RailSound {
       level = VOLUME * PLACES[this.place ?? 'open'].loud * Math.min(1, (now - this.since) / FADE_IN);
       if (view.toStop < FADE_OUT) level *= Math.max(0, view.toStop / FADE_OUT);
     }
-    this.gate.gain.setTargetAtTime(level, now, SMOOTH);
+    // a new level only when it has really changed (not in every frame: some
+    // browsers keep every scheduled change, and slow down as they pile up)
+    if (Math.abs(level - this.level) > 0.002 || (level === 0) !== (this.level === 0)) {
+      this.level = level;
+      this.gate.gain.setTargetAtTime(level, now, SMOOTH);
+    }
 
     // the brakes squeal on the last metres before the train stands still
     if (!moving || view.toStop > SQUEAL_AT * 2) this.squealed = false;
