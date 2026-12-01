@@ -1591,6 +1591,10 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 
 /* ---------- Hats for Bubu (Rădăuți) ---------- */
 .costume-panel { width: min(560px, 100%); }
+/* sideways tablets and laptops: bigger hats, easier to see and to touch */
+@media (min-width: 760px) and (min-height: 700px) and (orientation: landscape) {
+  .costume-panel { width: min(760px, 100%); }
+}
 .costume-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; width: 100%; }
 @media (max-width: 640px), (max-aspect-ratio: 1/1) {
   .costume-grid { grid-template-columns: repeat(3, 1fr); }
