@@ -13,9 +13,9 @@
  *   1. throws the lever of the switch (it sets the way out of the station);
  *   2. raises the green paddle ("Ridică paleta"): Bubu, who has got off her
  *      train and stands in the snow just below the second track, in the
- *      middle of the screen, lifts it towards the other train; its driver whistles and the
- *      train leaves. The paddle raised before the switch is set is a gentle
- *      mistake ("Întâi macazul!").
+ *      middle of the screen, blows her whistle and lifts it towards the other
+ *      train; its driver whistles back and the train leaves. The paddle
+ *      raised before the switch is set is a gentle mistake ("Întâi macazul!").
  *
  * Then Bubu puts the switch back, and the next train rolls in.
  *
@@ -207,8 +207,9 @@ export class DepartureSignalMission extends Mission {
     this.step = 'leaving';
     this.stepT = 0;
     this.paddle = 0;
-    this.sound('ding');
-    if (this.ctx.audio?.canPlay('whistle')) this.later(() => this.ctx.audio?.play('whistle', 0.45), 500);
+    // Bubu blows her whistle as she raises the paddle; the driver answers with the locomotive's
+    this.sound('refereeWhistle', this.groundSpot().x);
+    if (this.ctx.audio?.canPlay('whistle')) this.later(() => this.ctx.audio?.play('whistle', 0.45), 1000);
   }
 
   /** @param {number} dt */
