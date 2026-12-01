@@ -15,7 +15,7 @@
  * Stars depend on the number of mistakes (wrong items, wrong coaches).
  */
 
-import { clamp, easeInOut, lerp } from '../core/math.js';
+import { approach, clamp, easeInOut, lerp } from '../core/math.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { drawBubu } from '../train/bubu.js';
 import { TRACK_Y } from '../world/track.js';
@@ -65,6 +65,8 @@ export class DepartureMission extends Mission {
     super(ctx, config);
     this.config = config;
     this.mistakes = 0;
+    /** @type {number | undefined} where Bubu stands on the platform now (stage units) */
+    this.spotX = undefined;
     /** @type {'ticket' | 'luggage' | 'boarding' | 'hop' | 'done'} */
     this.step = 'ticket';
     this.time = 0;
@@ -208,6 +210,9 @@ export class DepartureMission extends Mission {
   update(dt) {
     this.time += dt;
     this.particles.update(dt);
+    // Bubu walks to where she waits (beside a panel, or back by her coach)
+    const spot = this.platformSpot().x;
+    this.spotX = this.spotX === undefined ? spot : approach(this.spotX, spot, 3, dt);
     if (this.step === 'hop') {
       this.hopT += dt;
       if (this.hopT >= HOP_TIME) {
@@ -229,6 +234,7 @@ export class DepartureMission extends Mission {
   draw(c) {
     const size = 110;
     const ground = this.platformSpot();
+    if (this.spotX !== undefined) ground.x = this.spotX;
     if (this.step === 'boarding' || this.step === 'ticket' || this.step === 'luggage') {
       const bob = Math.sin(this.time * 3) * 5;
       drawBubu(c, ground.x, ground.y - size / 2 + bob, size, Math.sin(this.time * 2) * 0.06);
@@ -248,8 +254,24 @@ export class DepartureMission extends Mission {
    * @private
    */
   platformSpot() {
+    const stage = this.ctx.stage;
     const b = this.ctx.world.trainToStage(this.ctx.world.train.bubuPosition);
-    return { x: Math.max(this.ctx.stage.viewLeft + 80, b.x - 190), y: TRACK_Y + 70 - this.ctx.world.cameraY };
+    const spot = { x: Math.max(stage.viewLeft + 80, b.x - 190), y: TRACK_Y + 70 - this.ctx.world.cameraY };
+    // while a panel is shown in front of her, she waits beside it, not
+    // half hidden behind it (only her feet would show under it)
+    const card = this.step === 'ticket' || this.step === 'luggage' ? this.ctx.panel.firstElementChild : null;
+    const r = card && !this.ctx.panel.hidden ? card.getBoundingClientRect() : null;
+    if (r && r.width) {
+      const a = stage.toStage(r.left, r.top);
+      const z = stage.toStage(r.right, r.bottom);
+      const half = 70;
+      const behind = spot.x + half > a.x && spot.x - half < z.x && spot.y - 110 < z.y && spot.y > a.y;
+      if (behind) {
+        if (a.x - half - 20 > stage.viewLeft + half) spot.x = a.x - half - 20;
+        else if (z.x + half + 20 < stage.viewRight - half) spot.x = z.x + half + 20;
+      }
+    }
+    return spot;
   }
 
   // ------------------------------------------------------------ helpers
