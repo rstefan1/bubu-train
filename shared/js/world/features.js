@@ -905,18 +905,57 @@ function drawStation(c, v, f, lights) {
  * @param {number} scale
  */
 function drawNameBoard(c, cx, top, name, scale) {
-  c.save();
-  c.font = `800 ${Math.round(30 * scale)}px "Baloo 2", system-ui, sans-serif`;
-  const tw = c.measureText(name).width;
-  const w = tw + 40 * scale;
+  const m = c.getTransform();
+  const ratio = Math.hypot(m.a, m.b);
+  const font = `800 ${Math.round(30 * scale)}px "Baloo 2", system-ui, sans-serif`;
+  // (until the game's font has loaded, the board is drawn afresh: a picture would keep the wrong letters)
+  const ready = !document.fonts || document.fonts.check(font);
+  const key = `${name}|${scale}|${ratio.toFixed(2)}`;
+  let board = ready ? nameBoards.get(key) : undefined;
+  if (!board) {
+    board = paintNameBoard(name, scale, font, ratio);
+    if (ready) {
+      if (nameBoards.size >= MAX_NAME_BOARDS) nameBoards.clear();
+      nameBoards.set(key, board);
+    }
+  }
+  c.drawImage(board.canvas, cx - board.w / 2, top, board.w, board.h);
+}
+
+/**
+ * The station name boards already painted (text is slow to draw: a board is
+ * painted once and then only copied), by name, size and screen density.
+ * @type {Map<string, {canvas: HTMLCanvasElement, w: number, h: number}>}
+ */
+const nameBoards = new Map();
+const MAX_NAME_BOARDS = 16;
+
+/**
+ * Paints a name board into a picture of its own.
+ * @param {string} name
+ * @param {number} scale
+ * @param {string} font
+ * @param {number} ratio  device pixels per unit
+ */
+function paintNameBoard(name, scale, font, ratio) {
+  const canvas = document.createElement('canvas');
+  let c = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
+  c.font = font;
+  const w = c.measureText(name).width + 40 * scale;
   const h = 42 * scale;
-  fillRoundRect(c, cx - w / 2, top, w, h, 8, '#ffffff');
-  fillRoundRect(c, cx - w / 2 + 4, top + 4, w - 8, h - 8, 6, '#1f4f9c');
+  canvas.width = Math.max(1, Math.ceil(w * ratio));
+  canvas.height = Math.max(1, Math.ceil(h * ratio));
+  // (resizing the canvas resets its context)
+  c = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
+  c.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
+  fillRoundRect(c, 0, 0, w, h, 8, '#ffffff');
+  fillRoundRect(c, 4, 4, w - 8, h - 8, 6, '#1f4f9c');
+  c.font = font;
   c.fillStyle = '#ffffff';
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  c.fillText(name, cx, top + h / 2 + 2 * scale);
-  c.restore();
+  c.fillText(name, w / 2, h / 2 + 2 * scale);
+  return { canvas, w, h };
 }
 
 // ------------------------------------------------------------------ landmarks behind stations
