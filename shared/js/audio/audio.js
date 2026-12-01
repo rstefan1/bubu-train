@@ -30,8 +30,15 @@ const MUSIC_KEY = 'trenul-lui-bubu/music-off';
 const VOLUME = 0.8;
 /** Milliseconds to fade out before the engine pauses when the sound is turned off. */
 const MUTE_FADE_MS = 300;
-/** Seconds of the reverb's tail. */
+/** Seconds of the reverb's tail (how it dies away)… */
 const REVERB_TAIL = 2.4;
+/**
+ * …and the part of it that is kept: by then it is about 30 dB down, too soft
+ * to hear, and a shorter echo costs the processor less (it runs all the time).
+ */
+const REVERB_KEPT = 1.6;
+/** A room this small is open air: the reverb is switched off there (see setSpace). */
+const OPEN_AIR = 0.06;
 /** How much of the music goes into the room, compared with the effects. */
 const MUSIC_IN_ROOM = 0.6;
 /** The music under an important sound (share of its volume), and the times to go down and back up. */
@@ -53,6 +60,15 @@ export class AudioEngine {
     this.wet = null;
     /** @type {GainNode | null} lowers the music under important sounds */
     this.ducker = null;
+    /** @type {ConvolverNode | null} the reverb */
+    this.room = null;
+    /** @type {GainNode | null} the music's way into the reverb */
+    this.musicRoom = null;
+    /** The sounds go into the reverb (it is switched off in the open air, see setSpace). */
+    this.roomOn = false;
+    /** The room asked for last, and when the reverb, gone quiet, can be switched off (audio time). */
+    this.space = 0;
+    this.roomOffAt = /** @type {number | null} */ (null);
     this.muted = readFlag(MUTE_KEY);
     /** The music is off (the other sounds can still be on). */
     this.musicOff = readFlag(MUSIC_KEY);
@@ -113,7 +129,8 @@ export class AudioEngine {
       limiter.release.value = 0.2;
       this.out.connect(limiter).connect(ctx.destination);
       const room = ctx.createConvolver();
-      room.buffer = makeRoom(ctx, REVERB_TAIL);
+      room.buffer = makeRoom(ctx, REVERB_TAIL, REVERB_KEPT);
+      this.room = room;
       this.wet = ctx.createGain();
       this.wet.gain.value = 0;
       room.connect(this.wet).connect(this.out);
@@ -126,6 +143,8 @@ export class AudioEngine {
       const musicRoom = ctx.createGain();
       musicRoom.gain.value = MUSIC_IN_ROOM;
       this.ducker.connect(musicRoom).connect(room);
+      this.musicRoom = musicRoom;
+      this.roomOn = true;
       for (const [name, file] of this.files) if (!file.lazy) this.load(name);
       this.emit('unlock');
       // the sound was left off last time: the engine waits, paused, until it is turned on
@@ -271,13 +290,44 @@ export class AudioEngine {
   }
 
   /**
-   * The room the sounds are heard in: 0 = open fields (almost dry), up to
-   * about 0.5 = a tunnel. Changes gently.
+   * The room the sounds are heard in: up to OPEN_AIR = open fields (dry),
+   * up to about 0.5 = a tunnel. Changes gently.
    * @param {number} amount
    */
   setSpace(amount) {
-    if (!this.ctx || !this.wet || Math.abs(this.wet.gain.value - amount) < 0.005) return;
-    this.wet.gain.setTargetAtTime(amount, this.ctx.currentTime, 0.4);
+    if (!this.ctx || !this.wet) return;
+    const now = this.ctx.currentTime;
+    // in the open air there is no room: the reverb fades out, then is switched off
+    const target = amount <= OPEN_AIR ? 0 : amount;
+    if (target > 0) this.connectRoom(true);
+    if (Math.abs(target - this.space) >= 0.005) {
+      this.space = target;
+      this.wet.gain.setTargetAtTime(target, now, 0.4);
+      // (practically silent after five time constants, and once the last echo has died away)
+      this.roomOffAt = target > 0 ? null : now + 0.4 * 5 + REVERB_KEPT;
+    }
+    if (this.roomOffAt !== null && now >= this.roomOffAt) {
+      this.roomOffAt = null;
+      this.connectRoom(false);
+    }
+  }
+
+  /**
+   * Lets the sounds into the reverb, or keeps them out (with nothing coming
+   * in, the reverb rests and costs nothing).
+   * @private
+   * @param {boolean} on
+   */
+  connectRoom(on) {
+    if (on === this.roomOn || !this.room || !this.master || !this.musicRoom) return;
+    this.roomOn = on;
+    if (on) {
+      this.master.connect(this.room);
+      this.musicRoom.connect(this.room);
+    } else {
+      this.master.disconnect(this.room);
+      this.musicRoom.disconnect(this.room);
+    }
   }
 
   /**
@@ -359,20 +409,24 @@ function writeFlag(key, on) {
  * exponentially, a little darker as they fade (high sounds are absorbed
  * first), with the two channels different for a wide, natural space.
  * @param {BaseAudioContext} ctx
- * @param {number} seconds
+ * @param {number} seconds  how long it takes to die away
+ * @param {number} kept     seconds of it kept (the rest is too soft to hear)
  */
-function makeRoom(ctx, seconds) {
+function makeRoom(ctx, seconds, kept) {
   const length = Math.round(ctx.sampleRate * seconds);
-  const buffer = ctx.createBuffer(2, length, ctx.sampleRate);
+  const end = Math.min(length, Math.round(ctx.sampleRate * kept));
+  // the last tenth of what is kept fades to nothing (no click where it is cut)
+  const fade = end * 0.1;
+  const buffer = ctx.createBuffer(2, end, ctx.sampleRate);
   for (let c = 0; c < 2; c++) {
     const d = buffer.getChannelData(c);
     let low = 0;
-    for (let i = 0; i < length; i++) {
+    for (let i = 0; i < end; i++) {
       const t = i / length;
       // a one-pole low-pass that closes as the echo fades
       const k = 0.9 - 0.75 * t;
       low += k * ((Math.random() * 2 - 1) - low);
-      d[i] = low * Math.pow(1 - t, 3) * 0.6;
+      d[i] = low * Math.pow(1 - t, 3) * 0.6 * Math.min(1, (end - i) / fade);
     }
   }
   return buffer;
