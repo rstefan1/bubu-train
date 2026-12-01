@@ -55,6 +55,10 @@ const GROUND = 112;
 const PLAY_LEFT = -560;
 const PLAY_RIGHT = -110;
 const ROWS = [96, 132];
+/** The height the camera keeps in view around them (train y): from above the snowmen's
+ *  hats (and the children's jumps) down to below the feet of the front row. */
+const PLAY_TOP = -80;
+const PLAY_BOTTOM = 175;
 /** Size of the snowmen (1 = 226 stage units tall). */
 const SNOWMAN = 0.74;
 /** Size of the head of a child playing in the snow (stage units). */
@@ -259,10 +263,16 @@ export class HeadcountMission extends Mission {
       want = { left: Math.min(...xs) - 70, right: Math.max(...xs) + 70, top: top - 170, bottom: rail + (this.step === 'board' ? GROUND + 40 : 20) };
       world.showSpan({ left: want.left, right: want.right });
     } else {
-      // the players, as big as the screen allows (never too close)
-      const k = Math.min(MAX_CLOSE, (stage.viewRight - stage.viewLeft) / (PLAY_RIGHT - PLAY_LEFT + 30));
+      // the players, as big as the screen allows (never too close): all of them in
+      // the frame, from the snowmen's hats to the feet of the front row, also on a
+      // phone held sideways, where the screen is short
+      const k = Math.min(
+        MAX_CLOSE,
+        (stage.viewRight - stage.viewLeft) / (PLAY_RIGHT - PLAY_LEFT + 30),
+        (stage.viewBottom - stage.viewTop) / (PLAY_BOTTOM - PLAY_TOP),
+      );
       const cx = (PLAY_LEFT + PLAY_RIGHT) / 2;
-      const cy = rail + GROUND - 90;
+      const cy = rail + (PLAY_TOP + PLAY_BOTTOM) / 2;
       const hw = (stage.viewRight - stage.viewLeft) / k / 2;
       const hh = (stage.viewBottom - stage.viewTop) / k / 2;
       want = { left: cx - hw, right: cx + hw, top: cy - hh, bottom: cy + hh };
