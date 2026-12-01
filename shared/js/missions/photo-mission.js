@@ -93,7 +93,7 @@ export class PhotoMission extends Mission {
     for (const s of this.sightings) {
       if (s.state !== 'waiting') continue;
       const q = this.at(s);
-      if (Math.hypot(q.x - p.x, q.y - p.y) < reach && this.ctx.world.cameraY > 60) {
+      if (Math.hypot(q.x - p.x, q.y - p.y) < reach && this.ctx.world.cameraY - this.ctx.world.baseLift > 60) {
         s.state = 'taken';
         this.pending = s;
         this.sound('shutter', q.x);   // right at the touch (the snapshot itself is taken while drawing)
@@ -127,7 +127,7 @@ export class PhotoMission extends Mission {
 
   /** @param {CanvasRenderingContext2D} c */
   draw(c) {
-    const lifted = this.ctx.world.cameraY > 60;
+    const lifted = this.ctx.world.cameraY - this.ctx.world.baseLift > 60;
     const ui = this.ctx.stage.ui;   // bigger animals on phones
     for (const s of this.sightings) {
       if (s.state === 'missed') continue;

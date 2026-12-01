@@ -233,7 +233,24 @@ export class WorldView {
     this.train.setSpec(TRAINS[j.trainId]);
     this.train.passengers = [];
     this.cover = j.weather.cover;
-    this.cameraY = this.features.cameraLift(j.distance, this.train.length);
+    this.cameraY = this.liftNow();
+  }
+
+  /**
+   * How much the camera rises on screens that show the stage no taller than
+   * it is (laptops, phones and tablets held sideways): the train would sit
+   * low, under a lot of sky; raised a little, it stands about two thirds of
+   * the way down the screen, with some ground below it. Screens held
+   * upright already show ground below the track: nothing there.
+   */
+  get baseLift() {
+    const tall = this.stage.viewBottom - this.stage.viewTop;
+    return clamp((1050 - tall) * 0.5, 0, 75);
+  }
+
+  /** @private Where the camera wants to be now. */
+  liftNow() {
+    return Math.max(this.minLift, this.baseLift + this.features.cameraLift(this.journey.distance, this.train.length));
   }
 
   /**
@@ -282,8 +299,7 @@ export class WorldView {
     const j = this.journey;
     if (TRAINS[j.trainId] !== this.train.spec) this.train.setSpec(TRAINS[j.trainId]);
     this.train.update(dt, j.speed, j.distance);
-    const target = Math.max(this.minLift, this.features.cameraLift(j.distance, this.train.length));
-    this.cameraY = approach(this.cameraY, target, 1.6, dt);
+    this.cameraY = approach(this.cameraY, this.liftNow(), 1.6, dt);
     const pan = approach(this.pan, this.panTarget, 1.6, dt);
     if (this.panMax > 0 && dt > 0) {
       // a calm glide: never faster than the limit, and gathering or losing speed gently
