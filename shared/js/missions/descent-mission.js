@@ -37,9 +37,9 @@ const TAP_BRAKE = 0.45;
 /** Speed shown on the speedometer for the timetable's cruising speed (km/h). */
 const KMH_AT_CRUISE = 80;
 /** How much bigger the speedometer is drawn than the other cards. */
-const GAUGE_ZOOM = 1.3;
+const GAUGE_ZOOM = 1.1;
 /** Room left free under the heads-up display for the announcements (stage units). */
-const ANNOUNCE_ROOM = 170;
+const ANNOUNCE_ROOM = 140;
 
 export class DescentMission extends Mission {
   /**

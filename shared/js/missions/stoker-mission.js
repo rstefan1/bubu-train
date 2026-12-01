@@ -55,7 +55,7 @@ const GRACE = 3;
 const SNOW = ['#ffffff', '#e8f0fa', '#d5e2f2'];
 /** Radius of the gauge, with its rim, in its own units; and how much bigger than the usual UI it is drawn. */
 const GAUGE_R = 66;
-const GAUGE_SIZE = 1.5;
+const GAUGE_SIZE = 1.25;
 
 export class StokerMission extends Mission {
   /**
@@ -290,7 +290,8 @@ export class StokerMission extends Mission {
       const k = s.ui * GAUGE_SIZE;
       const room = GAUGE_R * k;
       const gx = (s.viewLeft + s.viewRight) / 2;
-      const gy = Math.max(this.hudY + room + 16, Math.min((this.hudY + cab.y) / 2, cab.y - room - 30));
+      // (well clear of the smoke over the locomotive: closer to the heads-up display than to the train)
+      const gy = Math.max(this.hudY + room + 12, Math.min((this.hudY + cab.y) / 2 - 30, cab.y - room - 80));
       zoomed(c, k, gx, gy, () => this.drawGauge(c, gx, gy));
       if (this.pressure < GREEN_LOW && this.logs.length === 0) {
         const pulse = 0.5 + 0.5 * Math.sin(this.time * 6);
