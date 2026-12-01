@@ -127,12 +127,14 @@ export class WorldView {
    * of the free part of the screen, between `free.top` and `free.bottom`
    * (stage units: below the HUD, above a button). Only on phones held
    * sideways, where the trains otherwise sit at the bottom, under the
-   * buttons, with a lot of sky above them. null lets the camera come back.
+   * buttons, with a lot of sky above them; on any screen with `anyScreen`.
+   * null lets the camera come back.
    * @param {{top: number, bottom: number} | null} band
    * @param {{top: number, bottom: number}} [free]
+   * @param {boolean} [anyScreen]
    */
-  frameBand(band, free) {
-    if (!band || !free || !LOW_SCREEN?.matches) {
+  frameBand(band, free, anyScreen = false) {
+    if (!band || !free || !(anyScreen || LOW_SCREEN?.matches)) {
       this.minLift = 0;
       return;
     }

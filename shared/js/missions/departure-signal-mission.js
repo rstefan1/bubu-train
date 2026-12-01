@@ -12,9 +12,10 @@
  *
  *   1. throws the lever of the switch (it sets the way out of the station);
  *   2. raises the green paddle ("Ridică paleta"): Bubu, who has got off her
- *      train and stands on the ground beside the line, lifts it towards the
- *      other train; its driver whistles and the train leaves. The paddle raised before the switch is set is a
- *      gentle mistake ("Întâi macazul!").
+ *      train and stands in the snow at the bottom of the screen, in the
+ *      middle, lifts it towards the other train; its driver whistles and the
+ *      train leaves. The paddle raised before the switch is set is a gentle
+ *      mistake ("Întâi macazul!").
  *
  * Then Bubu puts the switch back, and the next train rolls in.
  *
@@ -60,24 +61,21 @@ const GAP = 10;
 const TROLLEY = 210;
 /** Lengths of the trains that wait there. */
 const LENGTH = { logs: LOG_TRAIN.reduce((sum, car) => sum + car.length + GAP, -GAP), trolley: TROLLEY };
-/** Bubu on the ground beside the line: her size, where she stands (share of the screen's
- *  width, left of the waiting trains) and the seconds she takes to hop down or back up. */
+/** Bubu in the snow: her size, the seconds she takes to hop down or back up, and the
+ *  space kept between her feet and the bottom of the screen (or the big button). */
 const BUBU_SIZE = 96;
-const BUBU_AT = 0.23;
 const BUBU_HOP = 0.8;
-/** How far her raised paddle reaches, right of her middle and above her feet; space kept
- *  between it and the announcement card (stage units, see {@link DepartureSignalMission#groundX}). */
+const BUBU_MARGIN = 16;
+/** How far her raised paddle reaches right of her middle (stage units). */
 const PADDLE_REACH = 104;
-const PADDLE_HIGH = 205;
-const CARD_GAP = 12;
-/** How high the paddle goes when raised, at most and at least (stage units). */
+/** How high the paddle goes when raised (stage units). */
 const PADDLE_LIFT = 90;
-const PADDLE_LIFT_MIN = 40;
 /** Vertical extent of a painted train, relative to its rail. */
 const TOP = -262;
 const BOTTOM = 8;
-/** What must be seen on screen: Bubu's train (with Bubu hopping down) down to the lever's arrow. */
-const BAND = { top: TRACK_Y - 290, bottom: RAIL_Y + 70 };
+/** What must be seen on screen: Bubu's train (with Bubu hopping down) down to the snow
+ *  below the second track, where Bubu stands. */
+const BAND = { top: TRACK_Y - 290, bottom: RAIL_Y + 30 + BUBU_SIZE + 2 * BUBU_MARGIN };
 /** Speed of a train leaving (stage units/s), and how fast it gets there. */
 const LEAVE_SPEED = 330;
 const LEAVE_ACCEL = 160;
@@ -118,11 +116,6 @@ export class DepartureSignalMission extends Mission {
     this.smoke = new SteamPlume();
     /** @type {HTMLButtonElement | null} */
     this.button = null;
-    /** Where Bubu stands on the ground (stage x), measured now and then (see {@link groundX}). */
-    this.standX = NaN;
-    this.standT = 0;
-    /** How high she lifts the paddle (stage units): lower when the card leaves no room beside it. */
-    this.lift = PADDLE_LIFT;
   }
 
   start() {
@@ -138,15 +131,13 @@ export class DepartureSignalMission extends Mission {
 
   /**
    * Where Bubu is now, on the stage (the middle of her picture): at her window,
-   * on the ground beside the line, or hopping between the two.
+   * in the snow, or hopping between the two.
    * @private
    */
   bubuOnStage() {
-    const s = this.ctx.stage;
     const w = this.ctx.world;
     const win = w.trainToStage(w.train.bubuPosition);
-    if (Number.isNaN(this.standX)) this.standX = this.groundX();
-    const ground = { x: this.standX, y: TRACK_Y + 54 - w.cameraY - BUBU_SIZE / 2 };
+    const ground = this.groundSpot();
     const k = this.out;
     const e = k * k * (3 - 2 * k);
     return {
@@ -156,29 +147,24 @@ export class DepartureSignalMission extends Mission {
   }
 
   /**
-   * Where Bubu stands on the ground (stage x): left of the waiting trains,
-   * and, when the announcement card comes down as low as her raised paddle
-   * (a phone held sideways), left of the card too, so that she and her
-   * paddle are always in sight. Measured where the card stands when shown,
-   * so she does not move when it comes or goes. When even the screen's left
-   * edge leaves no room (a small phone), she lifts the paddle less high
-   * (sets {@link lift}).
+   * Where Bubu stands in the snow (the middle of her picture, on the stage):
+   * always the same place on the screen, at its bottom and in the middle,
+   * whatever the camera does. When the big button reaches the middle (a
+   * phone held upright), she stands just above it. Measured without the
+   * button's animations (its pulse), so that she does not move.
    * @private
    */
-  groundX() {
+  groundSpot() {
     const s = this.ctx.stage;
-    const usual = s.viewLeft + (s.viewRight - s.viewLeft) * BUBU_AT;
-    this.lift = PADDLE_LIFT;
-    const card = document.getElementById('missionCard')?.getBoundingClientRect();
-    if (!card || !card.width) return usual;
-    // (the card, while hidden, waits 16 px higher: see .mission-card)
-    const bottom = s.toStage(0, card.bottom + 16).y;
-    const paddleTop = TRACK_Y + 54 - this.ctx.world.cameraY - PADDLE_HIGH;
-    if (paddleTop > bottom + CARD_GAP) return usual;
-    const left = s.toStage(card.left, 0).x;
-    const x = Math.max(s.viewLeft + BUBU_SIZE / 2 + 8, Math.min(usual, left - CARD_GAP - PADDLE_REACH));
-    if (x + PADDLE_REACH + CARD_GAP > left) this.lift = clamp(PADDLE_LIFT - (bottom + CARD_GAP - paddleTop), PADDLE_LIFT_MIN, PADDLE_LIFT);
-    return x;
+    const x = (s.viewLeft + s.viewRight) / 2;
+    let bottom = s.viewBottom;
+    const b = this.button;
+    if (b && b.offsetWidth) {
+      const left = s.toStage(b.offsetLeft, b.offsetTop);
+      const right = s.toStage(b.offsetLeft + b.offsetWidth, 0).x;
+      if (right > x - BUBU_SIZE / 2 - BUBU_MARGIN && left.x < x + PADDLE_REACH + BUBU_MARGIN) bottom = left.y;
+    }
+    return { x, y: bottom - BUBU_MARGIN - BUBU_SIZE / 2 };
   }
 
   /** The train waiting now. */
@@ -243,12 +229,6 @@ export class DepartureSignalMission extends Mission {
     this.stepT += dt;
     this.lever = clamp(this.lever + (this.leverOn ? 1 : -1) * dt * 4, 0, 1);
     if (this.paddle >= 0) this.paddle += dt;
-    // where Bubu stands follows the screen (turned, resized)
-    this.standT += dt;
-    if (this.standT > 0.5) {
-      this.standT = 0;
-      this.standX = this.groundX();
-    }
     // Bubu hops down at the start, and back up to her window when all is done
     const back = this.step === 'done' && this.stepT > 0.8;
     this.out = clamp(this.out + (back ? -dt : dt) / BUBU_HOP, 0, 1);
@@ -286,8 +266,9 @@ export class DepartureSignalMission extends Mission {
         }
       }
     }
-    // phones held sideways: both trains (and Bubu, and the lever) in the middle, above the button
-    this.frameBand(BAND, { button: this.button });
+    // short screens (phones held sideways, laptops): the camera rises so that both trains,
+    // the lever and the snow where Bubu stands are all in sight
+    this.frameBand(BAND, { anyScreen: true });
     if (this.button) {
       this.button.classList.toggle('is-urgent', this.step === 'paddle');
       this.button.disabled = this.step !== 'lever' && this.step !== 'paddle';
@@ -317,8 +298,6 @@ export class DepartureSignalMission extends Mission {
     c.fillStyle = '#c9d3df';
     c.fillRect(stage.viewLeft, RAIL_Y - 3, stage.viewRight - stage.viewLeft, 2);
     c.restore();
-
-    this.drawBubu(c);
 
     // the waiting train
     if (this.index < this.config.trains.length) {
@@ -369,6 +348,9 @@ export class DepartureSignalMission extends Mission {
       c.stroke();
       drawTouchNote(c, stage, l.x, l.y - 130, 'Mută macazul!');
     }
+
+    // Bubu in the snow, in front of everything
+    this.drawBubu(c);
   }
 
   /**
@@ -389,7 +371,7 @@ export class DepartureSignalMission extends Mission {
       const hx = b.x + BUBU_SIZE * 0.36;
       const hy = y + BUBU_SIZE * 0.12;
       const dx = hx + 10 + up * 26;
-      const dy = hy - 40 - up * this.lift;
+      const dy = hy - 40 - up * PADDLE_LIFT;
       c.strokeStyle = '#6d4524';
       c.lineWidth = 7;
       c.lineCap = 'round';
