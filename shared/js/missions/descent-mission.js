@@ -38,8 +38,18 @@ const TAP_BRAKE = 0.45;
 const KMH_AT_CRUISE = 80;
 /** How much bigger the speedometer is drawn than the other cards. */
 const GAUGE_ZOOM = 1.1;
-/** Room left free under the heads-up display for the announcements (stage units). */
+/** Room left free under the heads-up display for the announcements (stage units), and the least of it when space is short. */
 const ANNOUNCE_ROOM = 140;
+const ANNOUNCE_MIN = 16;
+/** The speedometer's card, in its own units. */
+const GAUGE_W = 250;
+const GAUGE_H = 150;
+/** The least the speedometer shrinks to (of its usual size) to stay clear of the train. */
+const GAUGE_MIN = 0.55;
+/** Top of the train's roof above the rails, when the locomotive does not tell (train units). */
+const ROOF_FALLBACK = -150;
+/** Space kept between the speedometer and the roof of the train (stage units). */
+const ROOF_GAP = 14;
 
 export class DescentMission extends Mission {
   /**
@@ -127,16 +137,27 @@ export class DescentMission extends Mission {
     // the speedometer, big, in the middle of the screen (it is what the child
     // watches), below the announcements, with its green zone
     const stage = this.ctx.stage;
-    const w = 250;
-    const h = 150;
+    const w = GAUGE_W;
+    const h = GAUGE_H;
     const middle = (stage.viewLeft + stage.viewRight) / 2;
     const right = middle + w / 2;
-    // always in the same place (moving with the view, it would cover the viaducts)
-    const top = stage.toStage(0, this.ctx.hud.hudBottom).y + ANNOUNCE_ROOM;
-    zoomed(c, stage.ui * GAUGE_ZOOM, middle, top, () => {
+    // always in the same place (moving with the view, it would cover the viaducts),
+    // between the heads-up display and the roof of the train: on a short screen
+    // (a phone held sideways) the room for the announcements, then the
+    // speedometer itself, give way so that the train stays in sight
+    const hudY = stage.toStage(0, this.ctx.hud.hudBottom).y;
+    const room = this.roofY() - ROOF_GAP - hudY;
+    let k = stage.ui * GAUGE_ZOOM;
+    let gap = ANNOUNCE_ROOM;
+    if (gap + h * k > room) {
+      gap = Math.max(ANNOUNCE_MIN, room - h * k);
+      k = clamp((room - gap) / h, stage.ui * GAUGE_ZOOM * GAUGE_MIN, k);
+    }
+    const top = hudY + gap;
+    zoomed(c, k, middle, top, () => {
       const cx = right - w / 2;
-      const cy = top + 104;
-      const r = 78;
+      const cy = top + 114;
+      const r = 74;
       fillRoundRect(c, right - w, top, w, h, 18, '#1b2440');
       const angle = (/** @type {number} */ v) => Math.PI + (clamp(v, 0, MAX_SPEED) / MAX_SPEED) * Math.PI;
       c.lineWidth = 16;
@@ -168,11 +189,22 @@ export class DescentMission extends Mission {
       c.font = '800 18px "Baloo 2", system-ui, sans-serif';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillText(fast ? 'Prea repede! Frânează!' : slow ? 'Prea încet: lasă frâna' : 'Bine!', cx, top + 20);
+      c.fillText(fast ? 'Prea repede! Frânează!' : slow ? 'Prea încet: lasă frâna' : 'Bine!', cx, top + 18);
       c.font = '700 15px "Baloo 2", system-ui, sans-serif';
       c.fillStyle = '#9fb3d9';
-      c.fillText(`${Math.round((this.speed / CRUISE_SPEED) * KMH_AT_CRUISE)} km/h`, cx, cy + 22);
+      c.fillText(`${Math.round((this.speed / CRUISE_SPEED) * KMH_AT_CRUISE)} km/h`, cx, cy + 20);
     });
+  }
+
+  /**
+   * @private
+   * The roof of the train on the stage (the highest part of the locomotive).
+   */
+  roofY() {
+    const w = this.ctx.world;
+    const rects = Object.values(w.train.locoParts).flat();
+    const y = rects.length ? Math.min(...rects.map(r => r[1])) : ROOF_FALLBACK;
+    return w.trainToStage({ x: 0, y }).y;
   }
 
   dispose() {
