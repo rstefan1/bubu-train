@@ -91,6 +91,7 @@ export class CircuitMission extends SceneMission {
     this.tree = { x: 0, y: 0, h: 300 };
     this.church = { x: 0, y: 0, h: 300 };
     this.vertical = false;
+    this.narrow = false;
   }
 
   start() {
@@ -110,8 +111,11 @@ export class CircuitMission extends SceneMission {
   layout() {
     const a = this.area();
     this.vertical = a.w < a.h * 1.25;
-    this.cols = this.vertical ? 4 : 5;
-    this.rows = this.vertical ? 4 : 3;
+    // upright phones are narrow: three wider columns and five rows (the
+    // board grows into the sky) instead of four small columns
+    this.narrow = this.ctx.stage.viewBottom - this.ctx.stage.viewTop > (this.ctx.stage.viewRight - this.ctx.stage.viewLeft) * 1.8;
+    this.cols = this.vertical ? (this.narrow ? 3 : 4) : 5;
+    this.rows = this.vertical ? (this.narrow ? 5 : 4) : 3;
     Object.assign(this, this.place());
   }
 
@@ -125,8 +129,10 @@ export class CircuitMission extends SceneMission {
     const cardBottom = this.ctx.hud.cardBottom;
     const top = Math.max(stage.viewTop + 120, cardBottom ? stage.toStage(0, cardBottom + 30).y : 0) + 10;
     const bottom = stage.viewBottom - 40;
-    const left = stage.viewLeft + 60;
-    const right = stage.viewRight - 60;
+    // upright phones: closer to the edges, the board needs all the width
+    const margin = this.narrow ? 25 : 60;
+    const left = stage.viewLeft + margin;
+    const right = stage.viewRight - margin;
     return { top, bottom, left, right, w: right - left, h: bottom - top };
   }
 
@@ -138,11 +144,12 @@ export class CircuitMission extends SceneMission {
     const { top, bottom, left, right, w, h } = this.area();
     const size = Math.max(84, 50 / this.ctx.stage.scale);
     if (this.vertical) {
-      const cell = Math.min(w / (this.cols + 1.6), (h * 0.5) / this.rows, size * 1.8);
+      const cell = Math.min(w / (this.cols + 2), (h * (this.narrow ? 0.62 : 0.5)) / this.rows, size * 1.8);
       const y0 = bottom - cell * this.rows;
       return {
         cell,
-        x0: left + (w - cell * this.cols) / 2,
+        // the generator sticks out a little more on the left than the plug on the right
+        x0: left + (w - cell * this.cols) / 2 + cell * 0.1,
         y0,
         tree: { x: left + w * 0.72, y: y0 - 40, h: Math.min((y0 - top) * 0.85, 760) },
         church: { x: left + w * 0.25, y: y0 - 40, h: Math.min((y0 - top) * 0.9, 800) },
