@@ -20,6 +20,14 @@
  * (see compositor.js), then the lights are drawn on top, untinted, with the
  * strength of the night.
  *
+ * Haze. The far and mid layers are always tinted (by the haze, and by the
+ * time of day). Tinting them through the compositor would cost a pass over
+ * most of the screen in every frame; instead every tile of theirs keeps a
+ * tinted copy, washed again only when the tint has changed visibly, and the
+ * copies are drawn straight onto the screen. The near layer (with the
+ * railway and the stations drawn into its band) still goes through the
+ * compositor, and only while there is a tint at all (dusk, night).
+ *
  * Performance. Tiles are painted once and cached (LRU); far tiles are
  * painted at reduced resolution since they are blurred by distance anyway.
  * Every layer also has a highest resolution: on very sharp screens (Retina,
@@ -38,6 +46,7 @@
 import { LruCache, canvasBytes, createOffscreen, releaseCanvas } from '../core/canvas-cache.js';
 import { rngFor } from '../core/random.js';
 import { hexToRgb, css, mixRgb } from '../gfx/color.js';
+import { mergeWashes } from '../gfx/compositor.js';
 import { biome } from './biomes/index.js';
 import { NEAR_TILE_BOTTOM, TILE_WIDTH, paletteFor } from './biomes/terrain.js';
 
@@ -106,6 +115,10 @@ const IDLE_MARGIN = 4;
 /** At the latest after this long (ms), a tile is painted ahead even if the browser is never idle. */
 const IDLE_TIMEOUT = 600;
 
+/** Steps the tint of a tinted copy is rounded to (a finer change is invisible, and is not worth a new wash). */
+const TINT_ALPHA_STEPS = 128;
+const TINT_RGB_STEP = 2;
+
 const GROUND_DEEP_BARE = hexToRgb(paletteFor(false).groundDeep);
 const GROUND_DEEP_SNOWY = hexToRgb(paletteFor(true).groundDeep);
 
@@ -113,6 +126,8 @@ const GROUND_DEEP_SNOWY = hexToRgb(paletteFor(true).groundDeep);
  * @typedef {object} Tile
  * @property {HTMLCanvasElement} body
  * @property {HTMLCanvasElement | null} lights
+ * @property {{canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, key: string} | null} tinted
+ *           the body washed with the layer's tint (far and mid layers; see "Haze" above)
  * @property {number} usedIn     the last frame it was on screen
  * @property {number} keepUntil  painted ahead: kept at least until this frame
  */
@@ -153,10 +168,11 @@ export class Landscape {
     this.cache = new LruCache({
       maxBytes: tilesMaxBytes(),
       isProtected: tile => tile.usedIn === this.frame || tile.keepUntil > this.frame,
-      sizeOf: tile => canvasBytes(tile.body) + canvasBytes(tile.lights),
+      sizeOf: tile => canvasBytes(tile.body) + canvasBytes(tile.lights) + canvasBytes(tile.tinted?.canvas),
       release: tile => {
         releaseCanvas(tile.body);
         releaseCanvas(tile.lights);
+        releaseCanvas(tile.tinted?.canvas);
       },
     });
     stage.on('resize', () => {
@@ -211,7 +227,11 @@ export class Landscape {
 
     c.save();
     c.translate(0, dy);
-    this.compositor.draw(c, extras.bandTop ?? layer.top, bottom, b => {
+    if (layer.haze > 0 && !extra && !clip) {
+      // the tinted copies, straight onto the screen (see "Haze" above)
+      const tint = tintOf(washes);
+      for (const t of tiles) this.drawTileBody(c, layer, t, view.cover, tint);
+    } else this.compositor.draw(c, extras.bandTop ?? layer.top, bottom, b => {
       if (layer.id === 'near') {
         // flat ground below the painted tiles (portrait screens, camera lift)
         b.fillStyle = css(mixRgb(GROUND_DEEP_BARE, GROUND_DEEP_SNOWY, view.cover));
@@ -340,16 +360,44 @@ export class Landscape {
    * @param {{x: number, biome: string, variant: number}} t
    * @param {number} cover
    */
-  drawTileBody(b, layer, t, cover) {
+  drawTileBody(b, layer, t, cover, tint = null) {
     const h = layer.bottom - layer.top;
     if (cover < 0.999) {
-      b.drawImage(this.tile(layer, t.biome, t.variant, false).body, t.x, layer.top, TILE_WIDTH + SEAM, h);
+      b.drawImage(this.bodyOf(this.tile(layer, t.biome, t.variant, false), tint), t.x, layer.top, TILE_WIDTH + SEAM, h);
     }
     if (cover > 0.001) {
       b.globalAlpha = cover;
-      b.drawImage(this.tile(layer, t.biome, t.variant, true).body, t.x, layer.top, TILE_WIDTH + SEAM, h);
+      b.drawImage(this.bodyOf(this.tile(layer, t.biome, t.variant, true), tint), t.x, layer.top, TILE_WIDTH + SEAM, h);
       b.globalAlpha = 1;
     }
+  }
+
+  /**
+   * A tile's body as it is drawn: its tinted copy, washed again first if the
+   * tint has changed, or the body itself without a tint.
+   * @private
+   * @param {Tile} tile
+   * @param {Tint | null} tint
+   * @returns {HTMLCanvasElement}
+   */
+  bodyOf(tile, tint) {
+    const copy = tile.tinted;
+    if (!tint || !copy) return tile.body;
+    if (copy.key !== tint.key) {
+      const x = copy.ctx;
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      x.globalCompositeOperation = 'copy';
+      x.globalAlpha = 1;
+      x.drawImage(tile.body, 0, 0);
+      x.globalCompositeOperation = 'source-atop';
+      x.globalAlpha = tint.alpha;
+      x.fillStyle = tint.color;
+      x.fillRect(0, 0, copy.canvas.width, copy.canvas.height);
+      x.globalCompositeOperation = 'source-over';
+      x.globalAlpha = 1;
+      copy.key = tint.key;
+    }
+    return copy.canvas;
   }
 
   /**
@@ -376,7 +424,9 @@ export class Landscape {
         lights: () => (lights ??= createOffscreen(req)).ctx,
       };
       biome(biomeId)[layer.id](body.ctx, ctx);
-      return { body: body.canvas, lights: lights ? lights.canvas : null, usedIn: -1, keepUntil: 0 };
+      // the layers with a haze are always drawn tinted: their copy is made with the tile
+      const tinted = layer.haze > 0 ? { ...createOffscreen(req), key: '' } : null;
+      return { body: body.canvas, lights: lights ? lights.canvas : null, tinted, usedIn: -1, keepUntil: 0 };
     });
     if (ahead) tile.keepUntil = this.frame + AHEAD_KEEP;
     else {
@@ -385,4 +435,27 @@ export class Landscape {
     }
     return tile;
   }
+}
+
+/**
+ * @typedef {object} Tint
+ * @property {string} color
+ * @property {number} alpha
+ * @property {string} key   the same for tints that look the same
+ */
+
+/**
+ * The washes of a layer merged into one tint, rounded (see TINT_ALPHA_STEPS),
+ * or null if there is nothing to tint.
+ * @param {ReadonlyArray<import('../gfx/compositor.js').Wash>} washes
+ * @returns {Tint | null}
+ */
+function tintOf(washes) {
+  const [wash] = mergeWashes(washes.filter(w => w.alpha > 0.003));
+  if (!wash || !wash.rgb) return null;
+  const alpha = Math.round(Math.min(1, wash.alpha) * TINT_ALPHA_STEPS) / TINT_ALPHA_STEPS;
+  if (alpha <= 0) return null;
+  const [r, g, b] = wash.rgb.map(v => Math.min(255, Math.round(v / TINT_RGB_STEP) * TINT_RGB_STEP));
+  const color = `rgb(${r},${g},${b})`;
+  return { color, alpha, key: `${color}|${alpha}` };
 }
