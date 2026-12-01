@@ -264,6 +264,16 @@ export class WorldView {
   }
 
   /**
+   * Whether a point of the stage (already without the camera's zoom, see
+   * {@link unzoom}) is on Bubu, at her window.
+   * @param {{x: number, y: number}} p
+   * @returns {boolean}
+   */
+  bubuAtStage(p) {
+    return this.train.bubuAt(p.x - this.anchorX, p.y - TRACK_Y + this.cameraY);
+  }
+
+  /**
    * The car under a point of the stage, if any.
    * @param {number} x
    * @param {number} y

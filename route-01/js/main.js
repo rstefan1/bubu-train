@@ -229,6 +229,7 @@ journey.on('arrive', (/** @type {import('../../shared/js/journey/route.js').Stat
 const input = new PointerInput(stage);
 input.on('down', (/** @type {import('../../shared/js/core/input.js').PointerInfo} */ p) => {
   world.train.lookAt(p.x);   // Bubu turns towards what the child touches
+  if (world.bubuAtStage(world.unzoom(p))) world.train.spin();   // a tap on Bubu: she spins
   director.pointerDown(p);
 });
 input.on('move', (/** @type {import('../../shared/js/core/input.js').PointerInfo} */ p) => director.pointerMove(p));

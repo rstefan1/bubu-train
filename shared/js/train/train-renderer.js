@@ -95,6 +95,52 @@ const JOY_TIME = 1.1;
 const SAD_TIME = 1.2;
 const LOOK_TIME = 1.6;
 
+/*
+ * A tap on Bubu makes her spin, as on the home page of the class site: a little
+ * jump, three turns, a squashy landing (1.4 s). With "reduce motion" turned on
+ * she only wiggles. It costs nothing: the train is drawn every frame anyway,
+ * the spin only rotates the picture.
+ */
+const SPIN_TIME = 1.4;
+const WIGGLE_TIME = 0.6;
+const REDUCED_MOTION = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+/** @param {number} t 0..1 */
+const ease = t => t * t * (3 - 2 * t);
+
+/**
+ * Bubu's spin at a moment, like the "bubu-spin" keyframes of the class site.
+ * @param {number} t  seconds since the tap
+ * @returns {{lift: number, turn: number, sx: number, sy: number}}
+ */
+function spinPose(t) {
+  if (REDUCED_MOTION) {
+    // a small wiggle: left, right, back
+    const k = Math.min(1, t / WIGGLE_TIME);
+    return { lift: 0, turn: Math.sin(k * TAU) * -0.14, sx: 1, sy: 1 };
+  }
+  const k = Math.min(1, t / SPIN_TIME);
+  const DEG = Math.PI / 180;
+  if (k < 0.15) {
+    // up she goes, starting to turn
+    const e = ease(k / 0.15);
+    const s = 1 + 0.12 * e;
+    return { lift: -18 * e, turn: 60 * DEG * e, sx: s, sy: s };
+  }
+  if (k < 0.8) {
+    // three turns in the air
+    const e = ease((k - 0.15) / 0.65);
+    return { lift: -18, turn: (60 + 1020 * e) * DEG, sx: 1.12, sy: 1.12 };
+  }
+  if (k < 0.9) {
+    // she lands, a little squashed
+    const e = ease((k - 0.8) / 0.1);
+    return { lift: -18 + 22 * e, turn: 0, sx: 1.12 - 0.17 * e, sy: 1.12 - 0.07 * e };
+  }
+  const e = ease((k - 0.9) / 0.1);
+  return { lift: 4 - 4 * e, turn: 0, sx: 0.95 + 0.05 * e, sy: 1.05 - 0.05 * e };
+}
+
 export class TrainRenderer {
   /**
    * @param {import('../core/stage.js').Stage} stage
@@ -134,6 +180,8 @@ export class TrainRenderer {
     this.mood = { kind: null, t: 0 };
     /** Where Bubu looks (screen x) and for how long already. */
     this.look = { x: 0, t: Infinity };
+    /** Seconds since Bubu was tapped and started spinning. */
+    this.spinT = Infinity;
     this.setSpec(spec);
     // painted again only at a clearly different density (see sharpEnough)
     stage.on('resize', () => {
@@ -228,6 +276,7 @@ export class TrainRenderer {
     this.updateRide(dt, speed, distance);
     this.mood.t += dt;
     this.look.t += dt;
+    this.spinT += dt;
     for (const p of this.passengers) if (p.leaving >= 0) p.leaving += dt;
     this.passengers = this.passengers.filter(p => p.leaving < PASSENGER_LEAVE);
   }
@@ -270,6 +319,42 @@ export class TrainRenderer {
    */
   lookAt(x) {
     this.look = { x, t: 0 };
+  }
+
+  /**
+   * Bubu spins (she was tapped). A tap while she spins is ignored: she
+   * finishes her turns first.
+   * @returns {boolean} whether she started spinning (then her spin sound plays)
+   */
+  spin() {
+    if (this.spinning) return false;
+    this.spinT = 0;
+    return true;
+  }
+
+  /** Bubu is in the middle of her spin. */
+  get spinning() {
+    return this.spinT < (REDUCED_MOTION ? WIGGLE_TIME : SPIN_TIME);
+  }
+
+  /**
+   * Whether a point (train coordinates) is on Bubu, at her window.
+   * @param {number} x
+   * @param {number} y
+   * @returns {boolean}
+   */
+  bubuAt(x, y) {
+    if (this.bubuShown < 0.5) return false;
+    this.ensureBody();
+    for (const car of this.cars) {
+      const r = car.geo.bubuWindow;
+      if (!r) continue;
+      const cx = car.left + r[0] + r[2] / 2;
+      const cy = r[1] + r[3] - BUBU_SIZE * 0.38 + (1 - this.bubuShown) * BUBU_SIZE * 0.9;
+      // a little bigger than Bubu herself, for small fingers
+      return Math.hypot(x - cx, y - cy) < BUBU_SIZE * 0.65;
+    }
+    return false;
   }
 
   /**
@@ -722,8 +807,16 @@ export class TrainRenderer {
       c.beginPath();
       c.rect(cx - BUBU_SIZE, sill - BUBU_SIZE * 1.5 - 20, BUBU_SIZE * 2, BUBU_SIZE * 1.5 + 20);
       c.clip();
-      drawBubu(c, cx, y, BUBU_SIZE, tilt, squash);
-      drawBubuHat(c, this.hat, cx, y - BUBU_SIZE * squash * 0.5, BUBU_SIZE);
+      // spinning after a tap: turned (with her hat) around her middle
+      c.translate(cx, y);
+      if (this.spinning) {
+        const s = spinPose(this.spinT);
+        c.translate(0, s.lift);
+        c.rotate(s.turn);
+        c.scale(s.sx, s.sy);
+      }
+      drawBubu(c, 0, 0, BUBU_SIZE, tilt, squash);
+      drawBubuHat(c, this.hat, 0, -BUBU_SIZE * squash * 0.5, BUBU_SIZE);
       c.restore();
     }
   }
