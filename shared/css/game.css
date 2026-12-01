@@ -1613,12 +1613,15 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
      each side of her and the button under her */
   .costume-panel {
     align-self: stretch;
-    justify-self: stretch;
+    /* the hats close to Bubu (her stand is about as wide as the height
+       under the HUD), not out at the edges of the screen */
+    justify-self: center;
     width: auto;
+    max-width: 100%;
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto minmax(0, calc((100dvh - var(--hud-bottom, 70px)) * 1.15)) auto;
     grid-template-rows: repeat(3, minmax(0, 1fr));
-    gap: 8px 12px;
+    gap: 8px 28px;
     padding: 0;
     background: none;
     border: 0;
