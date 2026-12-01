@@ -168,7 +168,8 @@ export class SnowflakeMission extends Mission {
       const k = f.caught ? 1 + f.caught * 2 : 1;
       c.save();
       c.globalAlpha = f.caught ? clamp(1 - f.caught * 2, 0, 1) : 1;
-      drawFlake(c, f.x + sway, f.y, this.flakeR * k, f.kind, this.time * f.spin);
+      // (a caught one grows as it fades: the same picture, drawn bigger)
+      drawFlake(c, f.x + sway, f.y, this.flakeR * k, f.kind, this.time * f.spin, this.flakeR);
       c.restore();
     }
     // the model, in a frame
@@ -185,19 +186,73 @@ export class SnowflakeMission extends Mission {
   }
 }
 
+/** The snowflakes already painted, by kind, size and screen density (see drawFlake). */
+const sprites = new Map();
+/** Kept at most (a new screen density or size starts afresh). */
+const MAX_SPRITES = 24;
+
 /**
  * A six-armed snowflake; the kind decides how the arms are decorated.
+ *
+ * Its soft blue glow (a blurred shadow) is slow to draw, far too slow for
+ * several snowflakes in every frame on an old device: so every snowflake is
+ * painted once into a picture of its own, which is then only turned and
+ * copied.
  * @param {CanvasRenderingContext2D} c
  * @param {number} x
  * @param {number} y
  * @param {number} r
  * @param {number} kind  0..KINDS-1
  * @param {number} angle
+ * @param {number} [pictureR=r]  the size the picture is painted at (drawn at r)
  */
-export function drawFlake(c, x, y, r, kind, angle) {
+export function drawFlake(c, x, y, r, kind, angle, pictureR = r) {
+  const m = c.getTransform();
+  const scale = Math.hypot(m.a, m.b);
+  const key = `${kind}|${Math.round(pictureR)}|${scale.toFixed(2)}`;
+  let sprite = sprites.get(key);
+  if (!sprite) {
+    if (sprites.size >= MAX_SPRITES) sprites.clear();
+    sprite = paintSprite(Math.round(pictureR), kind, scale);
+    sprites.set(key, sprite);
+  }
+  const half = sprite.half * (r / Math.round(pictureR));
   c.save();
   c.translate(x, y);
   c.rotate(angle);
+  c.drawImage(sprite.canvas, -half, -half, half * 2, half * 2);
+  c.restore();
+}
+
+/**
+ * Paints a snowflake (centred, upright) into a picture of its own.
+ * @param {number} r
+ * @param {number} kind
+ * @param {number} scale  device pixels per unit
+ * @returns {{canvas: HTMLCanvasElement, half: number}}  half: half its width, in units
+ */
+function paintSprite(r, kind, scale) {
+  const line = Math.max(2.5, r * 0.11);
+  // room for the arms' tips, the line's width and the glow (the blur is in device pixels)
+  const half = r * 1.1 + line + (r * 0.25 * 2) / scale;
+  const canvas = document.createElement('canvas');
+  const size = Math.max(1, Math.ceil(half * 2 * scale));
+  canvas.width = size;
+  canvas.height = size;
+  const c = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
+  c.setTransform(size / (half * 2), 0, 0, size / (half * 2), size / 2, size / 2);
+  paintFlake(c, r, kind);
+  return { canvas, half };
+}
+
+/**
+ * The drawing of a snowflake, at the origin.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} r
+ * @param {number} kind
+ */
+function paintFlake(c, r, kind) {
+  c.save();
   c.strokeStyle = '#ffffff';
   c.fillStyle = '#ffffff';
   c.lineCap = 'round';
