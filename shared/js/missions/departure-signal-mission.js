@@ -355,10 +355,11 @@ export class DepartureSignalMission extends Mission {
     const hop = up > 0 && this.paddle < 0.6 ? Math.sin((this.paddle / 0.6) * Math.PI) * 10 : 0;
     const y = b.y - hop;
     if (this.out >= 1) {
-      // the paddle: its handle in her hand, the green disc low by her side or high up
-      const hx = b.x + BUBU_SIZE * 0.36;
+      // the paddle: its handle in her hand, the green disc low by her side or high up,
+      // on her left, the way the trains leave (and away from the lever, on her right)
+      const hx = b.x - BUBU_SIZE * 0.36;
       const hy = y + BUBU_SIZE * 0.12;
-      const dx = hx + 10 + up * 26;
+      const dx = hx - 10 - up * 26;
       const dy = hy - 40 - up * PADDLE_LIFT;
       c.strokeStyle = '#6d4524';
       c.lineWidth = 7;
@@ -372,7 +373,7 @@ export class DepartureSignalMission extends Mission {
       c.fillStyle = '#2e9d57';
       fillCircle(c, dx, dy, 24);
     }
-    drawBubu(c, b.x, y, BUBU_SIZE, (1 - this.out) * 0.4 + up * 0.08);
+    drawBubu(c, b.x, y, BUBU_SIZE, (1 - this.out) * 0.4 - up * 0.08);
   }
 
   /**
