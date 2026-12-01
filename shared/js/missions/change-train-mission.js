@@ -130,6 +130,8 @@ export class ChangeTrainMission extends SceneMission {
   /** @param {import('../core/input.js').PointerInfo} p */
   pointerDown(p) {
     if (this.step === 'board') {
+      // the right train is chosen: the board waits for the platforms (a second tap changes nothing)
+      if (this.picked >= 0) return;
       const b = this.board;
       const i = Math.floor((p.y - (b.y + b.head)) / b.rowH);
       if (p.x < b.x || p.x > b.x + b.w || i < 0 || i >= this.config.departures.length) return;
