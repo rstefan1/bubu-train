@@ -62,7 +62,7 @@ const MIX = {
   click: -12, tock: -8,
   // small feedback, heard often
   collect: -3, oops: -5, star: -2, chirp: -8, crunch: -10, shovel: -3, brush: -12, shutter: -3,
-  hop: -4, bubuSpin: -5, flame: -5, whoosh: -6, ding: -5, drum: -2, thud: -5,
+  hop: -4, bubuSpin: -5, flame: -5, whoosh: -6, ding: -5, drum: -2, thud: -5, refereeWhistle: -3,
   // work on the line and at the locomotive: each its own sound
   hammer: -3, plank: -4, punch: -3, stone: -4, wheelTing: -2, wheelBonk: -2, logToss: -5, steamHiss: -6,
   fuse: -8, cup: -8, snowStep: -14, crackle: -16,
@@ -290,6 +290,46 @@ function wobbleTone(ctx, out, { t, type, from, to, slide, wobble, depth, level, 
   lfo.start(t);
   osc.stop(t + length + 0.05);
   lfo.stop(t + length + 0.05);
+}
+
+/**
+ * One blast of a pea whistle, like a football referee's: a shrill tone whose
+ * level and pitch flutter fast as the little ball rattles inside, with a
+ * breath of air around it.
+ * @param {BaseAudioContext} ctx
+ * @param {AudioNode} out
+ * @param {number} t
+ * @param {number} length  seconds of the blast
+ * @param {number} level
+ */
+function peaBlast(ctx, out, t, length, level) {
+  const f = hz(2850);
+  const osc = ctx.createOscillator();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(playable(ctx, f * 0.97), t);
+  osc.frequency.exponentialRampToValueAtTime(playable(ctx, f), t + 0.04);
+  // the rattle of the pea: a fast flutter of level and pitch
+  const pea = ctx.createOscillator();
+  pea.frequency.value = 26 + Math.random() * 6;
+  const wobble = ctx.createGain();
+  wobble.gain.value = 70;
+  pea.connect(wobble).connect(osc.frequency);
+  const flutter = ctx.createGain();
+  flutter.gain.value = 0.6;
+  const depth = ctx.createGain();
+  depth.gain.value = 0.4;
+  pea.connect(depth).connect(flutter.gain);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(level, t + 0.02);
+  g.gain.setValueAtTime(level, t + length - 0.05);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + length);
+  osc.connect(flutter).connect(g).connect(out);
+  osc.start(t);
+  pea.start(t);
+  osc.stop(t + length + 0.02);
+  pea.stop(t + length + 0.02);
+  noisePuff(ctx, out, { t, length, level: level * 0.25, type: 'bandpass', from: 2850, q: 6, attack: 0.02 });
 }
 
 /**
@@ -586,6 +626,14 @@ const SOUNDS = {
   /** The big bell of a monastery's bell tower. */
   churchBell(ctx, out, t) {
     churchBell(ctx, out, fq('E3'), t);
+  },
+  /**
+   * The station's traffic controller blows the whistle as the paddle goes up,
+   * like a football referee: a short blast, then a long one ("fi-fiuuu").
+   */
+  refereeWhistle(ctx, out, t) {
+    peaBlast(ctx, out, t, 0.14, 0.2);
+    peaBlast(ctx, out, t + 0.22, 0.6, 0.2);
   },
   /** A small bell: the lantern's signal is seen. */
   ding(ctx, out, t) {
