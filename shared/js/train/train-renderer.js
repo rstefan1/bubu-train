@@ -21,7 +21,7 @@
  * pattern, name plate, stickers, flag and bow: shared/js/depot/style.js).
  */
 
-import { createOffscreen, releaseCanvas } from '../core/canvas-cache.js';
+import { createOffscreen, releaseCanvas, sharpEnough } from '../core/canvas-cache.js';
 import { TAU, approach, clamp } from '../core/math.js';
 import { drawBauble, drawGarland } from '../gfx/ornaments.js';
 import { fillCircle, glow } from '../gfx/shapes.js';
@@ -104,6 +104,8 @@ export class TrainRenderer {
     this.stage = stage;
     /** @type {HTMLCanvasElement | null} */
     this.body = null;
+    /** The density the body is painted at. */
+    this.bodyRatio = 0;
     /** @type {string[]} colours of the baubles hanging on the train */
     this.baubles = [];
     /** How much of the string of lights is lit (0..1). */
@@ -133,7 +135,10 @@ export class TrainRenderer {
     /** Where Bubu looks (screen x) and for how long already. */
     this.look = { x: 0, t: Infinity };
     this.setSpec(spec);
-    stage.on('resize', () => this.dropBody());
+    // painted again only at a clearly different density (see sharpEnough)
+    stage.on('resize', () => {
+      if (!sharpEnough([this.bodyRatio], [stage.pixelRatio])) this.dropBody();
+    });
   }
 
   /**
@@ -410,6 +415,7 @@ export class TrainRenderer {
   ensureBody() {
     if (this.body) return;
     const ratio = this.stage.pixelRatio;
+    this.bodyRatio = ratio;
     const { canvas, ctx } = createOffscreen({
       x: this.rearX - 20, y: TOP, width: -this.rearX + 40, height: BOTTOM - TOP, ratio,
     });

@@ -54,6 +54,18 @@ export function releaseCanvas(canvas) {
 }
 
 /**
+ * Can drawings painted at one density still be used at another? A little
+ * smaller is invisible, a little bigger hardly so: a phone's address bar
+ * coming and going, a window resized a bit, never make the whole landscape
+ * (or the train) be painted again, which takes time on an old device.
+ * @param {ReadonlyArray<number>} painted
+ * @param {ReadonlyArray<number>} wanted
+ */
+export function sharpEnough(painted, wanted) {
+  return painted.every((p, i) => wanted[i] >= p * 0.8 && wanted[i] <= p * 1.1);
+}
+
+/**
  * @template T
  * @typedef {object} LruOptions
  * @property {number} maxBytes                the memory the cache may hold

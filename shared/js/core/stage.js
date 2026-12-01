@@ -52,7 +52,19 @@ export class Stage extends Emitter {
     /** How far the world's camera has moved in (set by the world view; 1: not at all). */
     this.zoom = 1;
 
-    const onResize = () => this.resize();
+    /** The window's size and density last measured ("w|h|dpr"): a resize that changes none of them does nothing. */
+    this.measured = '';
+    // one window change often fires several events (resize, the visual
+    // viewport, a rotation): they are answered once, before the next frame
+    let queued = false;
+    const onResize = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        this.resize();
+      });
+    };
     window.addEventListener('resize', onResize);
     // Some mobile browsers report the new size slightly after rotating.
     window.addEventListener('orientationchange', () => setTimeout(onResize, 300));
@@ -60,11 +72,19 @@ export class Stage extends Emitter {
     this.resize();
   }
 
-  /** Recomputes the mapping between stage units and the window. */
+  /**
+   * Recomputes the mapping between stage units and the window (nothing
+   * happens if the window's size and density are the same as before:
+   * resizing the canvas clears it and costs time).
+   */
   resize() {
     const cw = window.innerWidth;
     const ch = window.innerHeight;
-    this.dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+    const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+    const measured = `${cw}|${ch}|${dpr}`;
+    if (measured === this.measured) return;
+    this.measured = measured;
+    this.dpr = dpr;
     this.canvas.width = Math.max(1, Math.round(cw * this.dpr));
     this.canvas.height = Math.max(1, Math.round(ch * this.dpr));
 

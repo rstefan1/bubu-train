@@ -43,7 +43,7 @@
  * needed.
  */
 
-import { LruCache, canvasBytes, createOffscreen, releaseCanvas } from '../core/canvas-cache.js';
+import { LruCache, canvasBytes, createOffscreen, releaseCanvas, sharpEnough } from '../core/canvas-cache.js';
 import { rngFor } from '../core/random.js';
 import { hexToRgb, css, mixRgb } from '../gfx/color.js';
 import { mergeWashes } from '../gfx/compositor.js';
@@ -175,12 +175,18 @@ export class Landscape {
         releaseCanvas(tile.tinted?.canvas);
       },
     });
+    // the tiles are painted in stage units: only a clearly different density
+    // makes them be painted again (see sharpEnough)
     stage.on('resize', () => {
+      if (sharpEnough(this.ratios, this.layerRatios())) return;
+      this.ratios = this.layerRatios();
       this.cache.clear();
       this.ahead.clear();
     });
     /** Paint the tiles at the screen's full density, without the caps (for comparing, in ?debug). */
     this.fullResolution = false;
+    /** The density of every layer the cached tiles were painted at. */
+    this.ratios = this.layerRatios();
     /** @type {Map<string, {layer: LayerSpec, biome: string, variant: number, snowy: boolean, soon: number}>} tiles to paint ahead */
     this.ahead = new Map();
     this.idleQueued = false;
@@ -193,8 +199,14 @@ export class Landscape {
   setFullResolution(full) {
     if (full === this.fullResolution) return;
     this.fullResolution = full;
+    this.ratios = this.layerRatios();
     this.cache.clear();
     this.ahead.clear();
+  }
+
+  /** @private The density every layer's tiles are painted at now. */
+  layerRatios() {
+    return LAYERS.map(layer => this.ratioOf(layer));
   }
 
   /**
