@@ -406,7 +406,7 @@ if (testMode) {
 } else {
   const campaign = new Campaign({
     journey, director, world, state, hud, missionHud,
-    store: new SaveStore('trenul-lui-bubu/route-03'),
+    store: new SaveStore('bubu-in-tren/route-03'),
     book: new ChapterBook(route, FOREST_CHAPTERS, FOREST_MISSIONS),
     screens: new ChapterScreens(audio),
     teacher: params.has('profesor'),

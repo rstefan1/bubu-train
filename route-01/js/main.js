@@ -367,7 +367,7 @@ if (testMode) {
 } else {
   const campaign = new Campaign({
     journey, director, world, state, hud, missionHud,
-    store: new SaveStore('trenul-lui-bubu/route-01'),
+    store: new SaveStore('bubu-in-tren/route-01'),
     book: new ChapterBook(route, WINTER_CHAPTERS, WINTER_MISSIONS),
     screens: new ChapterScreens(audio),
     teacher: params.has('profesor'),

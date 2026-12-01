@@ -23,7 +23,7 @@
  */
 
 /** Where the styles are kept. */
-const KEY = 'trenul-lui-bubu/depot';
+const KEY = 'bubu-in-tren/depot';
 
 /** How many stickers fit on the side of a locomotive. */
 export const STICKER_SLOTS = 4;
