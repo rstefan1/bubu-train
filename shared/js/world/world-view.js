@@ -245,7 +245,8 @@ export class WorldView {
    */
   get baseLift() {
     const tall = this.stage.viewBottom - this.stage.viewTop;
-    return clamp((1050 - tall) * 0.5, 0, 75);
+    // (none while the camera has moved in on something: the close-up frames it)
+    return clamp((1050 - tall) * 0.5, 0, 75) * (1 - smoothstep(0, 1, this.zoom));
   }
 
   /** @private Where the camera wants to be now. */
