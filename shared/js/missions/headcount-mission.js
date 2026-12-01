@@ -262,6 +262,7 @@ export class HeadcountMission extends Mission {
       const top = rail + Math.min(...windows.map(w => w.y));
       want = { left: Math.min(...xs) - 70, right: Math.max(...xs) + 70, top: top - 170, bottom: rail + (this.step === 'board' ? GROUND + 40 : 20) };
       world.showSpan({ left: want.left, right: want.right });
+      world.revealDown(null);
     } else {
       // the players, as big as the screen allows (never too close): all of them in
       // the frame, from the snowmen's hats to the feet of the front row, also on a
@@ -277,6 +278,10 @@ export class HeadcountMission extends Mission {
       const hh = (stage.viewBottom - stage.viewTop) / k / 2;
       want = { left: cx - hw, right: cx + hw, top: cy - hh, bottom: cy + hh };
       world.showSpan({ left: PLAY_LEFT - 40, right: PLAY_RIGHT + 40 });
+      // the close-up cannot go past the bottom edge of the world drawn on screen, so on
+      // short screens (phones held sideways, laptops) it would stop too high, cutting
+      // off the front row: the world rises until the players can sit in its middle
+      world.revealDown(TRACK_Y + Math.max(PLAY_BOTTOM + 10, (PLAY_TOP + PLAY_BOTTOM) / 2 + hh), true);
     }
     const v = this.view ?? { ...want };
     for (const key of /** @type {const} */ (['left', 'right', 'top', 'bottom'])) v[key] = approach(v[key], want[key], 2.5, dt);
@@ -414,6 +419,7 @@ export class HeadcountMission extends Mission {
   dispose() {
     this.ctx.world.showSpan(null);
     this.ctx.world.zoomOn(null);
+    this.ctx.world.revealDown(null);
     leave(this.button);
     leave(this.bar);
   }

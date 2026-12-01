@@ -144,11 +144,12 @@ export class WorldView {
    * Raises the camera just enough for the world to be seen down to `bottom`
    * (stage units, as drawn without the camera: e.g. the houses below the
    * track). Only on phones held sideways, where the bottom of the world is
-   * cut off. null lets the camera come back.
+   * cut off; on any screen with `anyScreen`. null lets the camera come back.
    * @param {number | null} bottom
+   * @param {boolean} [anyScreen]
    */
-  revealDown(bottom) {
-    if (bottom === null || !LOW_SCREEN?.matches) {
+  revealDown(bottom, anyScreen = false) {
+    if (bottom === null || !(anyScreen || LOW_SCREEN?.matches)) {
       this.minLift = 0;
       return;
     }
