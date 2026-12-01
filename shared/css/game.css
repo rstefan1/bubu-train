@@ -805,7 +805,8 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
   display: grid;
   grid-template-columns: repeat(var(--n), 1fr);
   gap: 4px;
-  width: min(440px, 78vw, 52vh);
+  /* big tablets get a bigger picture (the room under the HUD allows it) */
+  width: min(600px, 78vw, 56vh);
   padding: 4px;
   background: #e6d3a8;
   border-radius: 14px;
@@ -825,7 +826,7 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 .puzzle-tile:disabled { cursor: default; }
 /* solved: the picture closes up and gets smaller, so the fact and the button fit on screen */
 .puzzle.is-solved .puzzle-grid {
-  width: min(320px, 70vw, 36vh);
+  width: min(420px, 70vw, 36vh);
   gap: 0;
   padding: 0;
   box-shadow: 0 0 0 6px var(--gold), 0 0 30px rgba(255, 207, 63, .7);
