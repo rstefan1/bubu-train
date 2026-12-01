@@ -300,7 +300,9 @@ const loop = new GameLoop(dt => {
   // past midnight it is a new day, in a new month and a new year
   if (journey.clock >= DAY && dateEl.textContent !== NEW_YEAR_DATE) dateEl.textContent = NEW_YEAR_DATE;
   updateSound();
-  canvas.style.cursor = director.wantsPointer ? 'pointer' : 'default';
+  // (set only when it changes: a style written in every frame makes the browser recheck the page)
+  const cursor = director.wantsPointer ? 'pointer' : 'default';
+  if (canvas.style.cursor !== cursor) canvas.style.cursor = cursor;
 });
 
 /** How much the place echoes: a station a little, the open valley almost not at all. */

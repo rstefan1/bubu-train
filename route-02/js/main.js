@@ -228,7 +228,9 @@ const loop = new GameLoop(dt => {
   render();
   hud.update(journey);
   updateSound();
-  canvas.style.cursor = director.wantsPointer ? 'pointer' : 'default';
+  // (set only when it changes: a style written in every frame makes the browser recheck the page)
+  const cursor = director.wantsPointer ? 'pointer' : 'default';
+  if (canvas.style.cursor !== cursor) canvas.style.cursor = cursor;
 });
 
 /**
