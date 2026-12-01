@@ -243,8 +243,9 @@ export class RhythmMission extends SceneMission {
       c.globalAlpha = this.fade;
     }
     if (this.songTime < LEAD_IN) {
-      c.fillStyle = '#ffffff';
-      c.font = '700 24px "Baloo 2", system-ui, sans-serif';
+      // (dark: it is written on the snow, under the station)
+      c.fillStyle = '#1b2440';
+      c.font = '800 24px "Baloo 2", system-ui, sans-serif';
       c.fillText('Atinge ecranul când nota ajunge în cerc!', (L.drumX + L.right) / 2, L.laneY - 70);
     }
     this.particles.draw(c);
