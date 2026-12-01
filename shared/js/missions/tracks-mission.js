@@ -162,7 +162,7 @@ export class TracksMission extends Mission {
     this.ui.says.textContent = `Da! Sunt urme de ${a.label.toLowerCase()}. ${t.fact}`;
     this.current += 1;
     this.busy = true;
-    setTimeout(() => {
+    this.later(() => {
       this.busy = false;
       if (this.phase === 'finished') return;
       if (this.current < this.config.tracks.length) this.showTrack(true);

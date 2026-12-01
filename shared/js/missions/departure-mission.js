@@ -139,7 +139,7 @@ export class DepartureMission extends Mission {
         if (packed === needed.size) {
           suitcase.classList.add('is-closed');
           says.textContent = 'Bagajul e gata! Mulțumesc! Acum hai la tren!';
-          setTimeout(() => this.startBoarding(), 1600);
+          this.later(() => this.startBoarding(), 1600);
         }
       } else {
         this.mistakes += 1;

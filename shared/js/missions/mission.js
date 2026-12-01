@@ -73,6 +73,8 @@ export class Mission {
     this.fact = config.fact ?? '';
     /** What was achieved, shown above the stars at the end (optional). */
     this.doneTitle = '';
+    /** @type {Set<number>} the mission's timers still waiting (see later) */
+    this.timers = new Set();
   }
 
   get id() {
@@ -162,6 +164,27 @@ export class Mission {
     const r = o.button?.getBoundingClientRect();
     const bottom = r && r.height ? stage.toStage(0, r.top).y : stage.viewBottom;
     world.frameBand(band, { top, bottom });
+  }
+
+  /**
+   * Runs `fn` after `ms` milliseconds, unless the mission is put away first
+   * (see {@link clearTimers}): a step that comes later never acts on a
+   * screen that has moved on (the menu, the next mission).
+   * @param {() => void} fn
+   * @param {number} ms
+   */
+  later(fn, ms) {
+    const id = window.setTimeout(() => {
+      this.timers.delete(id);
+      fn();
+    }, ms);
+    this.timers.add(id);
+  }
+
+  /** Cancels every timer of {@link later} still waiting (the director calls it with dispose). */
+  clearTimers() {
+    for (const id of this.timers) clearTimeout(id);
+    this.timers.clear();
   }
 
   /** Called by the director after the mission has finished (remove panels, listeners). */

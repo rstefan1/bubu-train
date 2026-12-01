@@ -138,7 +138,7 @@ export class PotteryMission extends Mission {
       this.sound('whoosh');
       spin.textContent = `🌀 Învârte roata (${this.spins}/${this.config.spins})`;
       this.setWork(this.spins >= this.config.spins ? SHAPES[1] : null, { clay: CLAY }, true);
-      if (this.spins >= this.config.spins) setTimeout(() => this.showShapes(), 500);
+      if (this.spins >= this.config.spins) this.later(() => this.showShapes(), 500);
     });
     this.ui.step.replaceChildren(spin);
   }

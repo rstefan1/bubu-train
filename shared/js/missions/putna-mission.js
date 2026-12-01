@@ -115,7 +115,7 @@ export class PutnaMission extends SceneMission {
       this.waves.push(0);
       this.ctx.hud.setCounter('🔔', this.rings, this.config.rings);
       if (this.rings >= this.config.rings) {
-        setTimeout(() => this.toTree(), 1800);
+        this.later(() => this.toTree(), 1800);
         this.step = 'done';
       }
     } else if (this.step === 'tree') {

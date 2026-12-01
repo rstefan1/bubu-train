@@ -194,7 +194,7 @@ export class DepartureSignalMission extends Mission {
     this.stepT = 0;
     this.paddle = 0;
     this.sound('ding');
-    if (this.ctx.audio?.canPlay('whistle')) setTimeout(() => this.ctx.audio?.play('whistle', 0.45), 500);
+    if (this.ctx.audio?.canPlay('whistle')) this.later(() => this.ctx.audio?.play('whistle', 0.45), 500);
   }
 
   /** @param {number} dt */

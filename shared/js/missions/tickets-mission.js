@@ -184,7 +184,7 @@ export class TicketsMission extends Mission {
     this.sound('collect');
     this.ui.reply.textContent = why(/** @type {'day' | 'place' | 'drawing'} */ (this.ticket), this.config.route.to);
     this.ui.actions.replaceChildren();
-    setTimeout(() => {
+    this.later(() => {
       if (this.phase === 'finished') return;
       this.ui.says.textContent = '„Am bilet nou!”';
       this.ticket = 'good';
@@ -231,7 +231,7 @@ export class TicketsMission extends Mission {
     this.ui.reply.textContent = `Drum bun! Urcă în vagonul ${coach}.`;
     this.ui.actions.replaceChildren();
     this.current += 1;
-    setTimeout(() => {
+    this.later(() => {
       if (this.phase === 'finished') return;
       if (this.current < this.config.children.length) this.showChild();
       else this.showEnd();

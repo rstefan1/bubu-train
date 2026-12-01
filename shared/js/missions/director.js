@@ -99,6 +99,8 @@ export class MissionDirector extends Emitter {
     this.pending = null;
     /** @type {(station: import('../journey/route.js').Station) => boolean} */
     this.holdAt = () => false;
+    /** The whistle waiting for the doors to close (a reset cancels it). */
+    this.whistleTimer = 0;
 
     ctx.journey.on('arrive', station => this.atStation(station));
   }
@@ -143,14 +145,17 @@ export class MissionDirector extends Emitter {
     playSound(audio, 'doorsClose');
     this.departIn = DOORS_CLOSE;
     if (audio.canPlay('whistle')) {
-      setTimeout(() => audio.play('whistle'), DOORS_CLOSE * 1000);
+      this.whistleTimer = window.setTimeout(() => audio.play('whistle'), DOORS_CLOSE * 1000);
       this.departIn += audio.duration('whistle');
     }
   }
 
   /** Stops every mission and timer (when a chapter is started again, for example). */
   reset() {
-    for (const m of [...this.active, ...this.closing]) m.dispose();
+    for (const m of [...this.active, ...this.closing]) {
+      m.clearTimers();
+      m.dispose();
+    }
     this.active = [];
     this.closing = [];
     this.ctx.hud.clearInstructions();
@@ -158,6 +163,7 @@ export class MissionDirector extends Emitter {
     this.announced.clear();
     this.readyIn = Infinity;
     this.departIn = Infinity;
+    clearTimeout(this.whistleTimer);
     this.holding = false;
     this.held = false;
     this.pending = null;
@@ -293,6 +299,7 @@ export class MissionDirector extends Emitter {
       const i = this.closing.indexOf(m);
       if (i < 0) return;
       this.closing.splice(i, 1);
+      m.clearTimers();
       m.dispose();
       if (!this.active.length) this.ctx.world.zoomOn(null);
     });

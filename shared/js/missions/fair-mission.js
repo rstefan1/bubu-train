@@ -130,7 +130,7 @@ export class FairMission extends SceneMission {
     const t = this.treeSpot(i);
     this.particles.burst(t.x, t.y - t.h / 2, SPARKS, 30, 280);
     this.sound('sparkle', t.x);
-    setTimeout(() => this.setAct('down'), 1800);
+    this.later(() => this.setAct('down'), 1800);
   }
 
   /**

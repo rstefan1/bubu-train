@@ -55,7 +55,7 @@ export class SceneMission extends Mission {
    */
   showEnding(ending) {
     this.ctx.hud.hideAnnouncement();
-    setTimeout(() => {
+    this.later(() => {
       if (this.phase === 'finished') return;
       this.setPanel(null);
       this.doneTitle = ending.doneText;

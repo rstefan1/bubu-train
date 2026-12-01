@@ -119,7 +119,7 @@ export class WishlistMission extends Mission {
     this.ui.reply.textContent = `${good.icon} Mulțumesc, Bubu!`;
     this.current += 1;
     this.busy = true;
-    setTimeout(() => {
+    this.later(() => {
       this.busy = false;
       if (this.phase === 'finished') return;
       if (this.current < this.children.length) this.showChild();

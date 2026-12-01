@@ -190,7 +190,7 @@ export class MemoryMission extends SceneMission {
       return;
     }
     this.locked = true;
-    setTimeout(() => {
+    this.later(() => {
       for (const k of this.open) this.buttons[k].classList.remove('is-up');
       this.open = [];
       this.locked = false;
@@ -201,7 +201,7 @@ export class MemoryMission extends SceneMission {
   finish() {
     const pairs = this.config.motifs.length;
     const extra = this.tries - pairs;
-    setTimeout(() => this.showEnding({
+    this.later(() => this.showEnding({
       doneText: this.config.doneText,
       fact: this.config.fact,
       stars: extra <= pairs ? 3 : extra <= pairs * 2 ? 2 : 1,

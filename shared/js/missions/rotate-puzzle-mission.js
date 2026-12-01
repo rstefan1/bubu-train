@@ -125,13 +125,13 @@ export class RotatePuzzleMission extends Mission {
     this.solved = true;
     const extra = this.taps - this.minimum;
     const stars = extra <= 3 ? 3 : extra <= 10 ? 2 : 1;
-    setTimeout(() => {
+    this.later(() => {
       this.grid?.parentElement?.classList.add('is-solved');
       for (const t of this.tiles) t.disabled = true;
       this.footer?.replaceChildren(el('p', { class: 'puzzle-solved' }, [this.config.solvedText]));
     }, 450);
     // a moment to see the whole picture, then the mission's end (with the fact)
-    setTimeout(() => {
+    this.later(() => {
       if (this.phase === 'finished') return;
       this.doneTitle = this.config.solvedText;
       this.complete(stars, stars === 3
