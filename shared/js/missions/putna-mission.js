@@ -82,7 +82,10 @@ export class PutnaMission extends SceneMission {
     const bottom = stage.viewBottom - 90;
     const w = stage.viewRight - stage.viewLeft;
     const k = Math.min((bottom - top) / SCENE_H, w / 1100);
-    const ground = stage.viewBottom > stage.height ? Math.min(bottom, (top + bottom) / 2 + (SCENE_H * k) / 2) : bottom;
+    // (upright phones: in the middle; upright tablets, less tall: low, under
+    // the sky, not above an empty snowy ground)
+    const phone = stage.viewBottom - stage.viewTop > w * 1.8;
+    const ground = stage.viewBottom > stage.height ? Math.min(bottom, top + (bottom - top) * (phone ? 0.5 : 0.75) + (SCENE_H * k) / 2) : bottom;
     return {
       top, ground, k,
       left: stage.viewLeft, right: stage.viewRight,
