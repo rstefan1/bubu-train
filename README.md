@@ -77,7 +77,7 @@ They can be combined: `?from=ilva-mica&speed=3` shows the viaducts quickly.
 Station ids are listed in the `js/route-data.js` file of every journey (`route-01/`, `route-02/`, `route-03/`).
 
 The game is published inside [lumea-lui-bubu](../lumea-lui-bubu), in its
-folder `tren/`: the “← Lumea lui Bubu” button of the home page
+folder `train/`: the “← Lumea lui Bubu” button of the home page
 goes back to the village (`../`).
 
 The home page shows a landscape with a train in the colours of the season
