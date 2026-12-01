@@ -65,6 +65,14 @@ const LENGTH = { logs: LOG_TRAIN.reduce((sum, car) => sum + car.length + GAP, -G
 const BUBU_SIZE = 96;
 const BUBU_AT = 0.23;
 const BUBU_HOP = 0.8;
+/** How far her raised paddle reaches, right of her middle and above her feet; space kept
+ *  between it and the announcement card (stage units, see {@link DepartureSignalMission#groundX}). */
+const PADDLE_REACH = 104;
+const PADDLE_HIGH = 205;
+const CARD_GAP = 12;
+/** How high the paddle goes when raised, at most and at least (stage units). */
+const PADDLE_LIFT = 90;
+const PADDLE_LIFT_MIN = 40;
 /** Vertical extent of a painted train, relative to its rail. */
 const TOP = -262;
 const BOTTOM = 8;
@@ -110,6 +118,11 @@ export class DepartureSignalMission extends Mission {
     this.smoke = new SteamPlume();
     /** @type {HTMLButtonElement | null} */
     this.button = null;
+    /** Where Bubu stands on the ground (stage x), measured now and then (see {@link groundX}). */
+    this.standX = NaN;
+    this.standT = 0;
+    /** How high she lifts the paddle (stage units): lower when the card leaves no room beside it. */
+    this.lift = PADDLE_LIFT;
   }
 
   start() {
@@ -132,13 +145,40 @@ export class DepartureSignalMission extends Mission {
     const s = this.ctx.stage;
     const w = this.ctx.world;
     const win = w.trainToStage(w.train.bubuPosition);
-    const ground = { x: s.viewLeft + (s.viewRight - s.viewLeft) * BUBU_AT, y: TRACK_Y + 54 - w.cameraY - BUBU_SIZE / 2 };
+    if (Number.isNaN(this.standX)) this.standX = this.groundX();
+    const ground = { x: this.standX, y: TRACK_Y + 54 - w.cameraY - BUBU_SIZE / 2 };
     const k = this.out;
     const e = k * k * (3 - 2 * k);
     return {
       x: win.x + (ground.x - win.x) * e,
       y: win.y + (ground.y - win.y) * e - Math.sin(k * Math.PI) * 120,
     };
+  }
+
+  /**
+   * Where Bubu stands on the ground (stage x): left of the waiting trains,
+   * and, when the announcement card comes down as low as her raised paddle
+   * (a phone held sideways), left of the card too, so that she and her
+   * paddle are always in sight. Measured where the card stands when shown,
+   * so she does not move when it comes or goes. When even the screen's left
+   * edge leaves no room (a small phone), she lifts the paddle less high
+   * (sets {@link lift}).
+   * @private
+   */
+  groundX() {
+    const s = this.ctx.stage;
+    const usual = s.viewLeft + (s.viewRight - s.viewLeft) * BUBU_AT;
+    this.lift = PADDLE_LIFT;
+    const card = document.getElementById('missionCard')?.getBoundingClientRect();
+    if (!card || !card.width) return usual;
+    // (the card, while hidden, waits 16 px higher: see .mission-card)
+    const bottom = s.toStage(0, card.bottom + 16).y;
+    const paddleTop = TRACK_Y + 54 - this.ctx.world.cameraY - PADDLE_HIGH;
+    if (paddleTop > bottom + CARD_GAP) return usual;
+    const left = s.toStage(card.left, 0).x;
+    const x = Math.max(s.viewLeft + BUBU_SIZE / 2 + 8, Math.min(usual, left - CARD_GAP - PADDLE_REACH));
+    if (x + PADDLE_REACH + CARD_GAP > left) this.lift = clamp(PADDLE_LIFT - (bottom + CARD_GAP - paddleTop), PADDLE_LIFT_MIN, PADDLE_LIFT);
+    return x;
   }
 
   /** The train waiting now. */
@@ -203,6 +243,12 @@ export class DepartureSignalMission extends Mission {
     this.stepT += dt;
     this.lever = clamp(this.lever + (this.leverOn ? 1 : -1) * dt * 4, 0, 1);
     if (this.paddle >= 0) this.paddle += dt;
+    // where Bubu stands follows the screen (turned, resized)
+    this.standT += dt;
+    if (this.standT > 0.5) {
+      this.standT = 0;
+      this.standX = this.groundX();
+    }
     // Bubu hops down at the start, and back up to her window when all is done
     const back = this.step === 'done' && this.stepT > 0.8;
     this.out = clamp(this.out + (back ? -dt : dt) / BUBU_HOP, 0, 1);
@@ -343,7 +389,7 @@ export class DepartureSignalMission extends Mission {
       const hx = b.x + BUBU_SIZE * 0.36;
       const hy = y + BUBU_SIZE * 0.12;
       const dx = hx + 10 + up * 26;
-      const dy = hy - 40 - up * 90;
+      const dy = hy - 40 - up * this.lift;
       c.strokeStyle = '#6d4524';
       c.lineWidth = 7;
       c.lineCap = 'round';
