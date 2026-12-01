@@ -94,7 +94,9 @@ export class RhythmMission extends SceneMission {
     const bottom = stage.viewBottom - 40;
     // the scene reaches from the station's roof down to the lane
     const tall = stage.viewBottom > stage.height;
-    const middle = (top + bottom) / 2 + (SCENE_BELOW - SCENE_ABOVE) / 2;
+    // (lower than the middle: a starry sky above the scene looks right, an
+    // empty snowy ground under it does not)
+    const middle = top + (bottom - top) * 0.72 + (SCENE_BELOW - SCENE_ABOVE) / 2;
     const groundY = tall ? Math.min(bottom - 210, Math.max(top + SCENE_ABOVE, middle)) : bottom - 210;
     const laneY = groundY + 120;
     return { top, bottom, laneY, drumX: stage.viewLeft + Math.max(150, (stage.viewRight - stage.viewLeft) * 0.18), right: stage.viewRight - 40, groundY };
