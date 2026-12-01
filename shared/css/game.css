@@ -628,7 +628,8 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
   border-radius: 16px;
   background: #fff;
   color: var(--ink);
-  font-size: 15px;
+  /* (a little bigger on tablets) */
+  font-size: clamp(15px, 2vmin, 18px);
   font-weight: 700;
   line-height: 1.1;
   touch-action: none;
