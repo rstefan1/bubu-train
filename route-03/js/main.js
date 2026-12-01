@@ -294,6 +294,7 @@ const loop = new GameLoop(dt => {
   world.update(step);
   keepChildren();
   updateSteam(step);
+}, () => {
   render();
   hud.update(journey);
   // past midnight it is a new day, in a new month and a new year

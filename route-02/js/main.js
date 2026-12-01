@@ -224,6 +224,7 @@ const loop = new GameLoop(dt => {
   director.update(step);
   journey.update(step);
   world.update(step);
+}, () => {
   render();
   hud.update(journey);
   updateSound();
