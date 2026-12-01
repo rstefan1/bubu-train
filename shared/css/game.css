@@ -1,4 +1,4 @@
-/* Trenul lui Bubu — the page around the canvas.
+/* Bubu în tren — the page around the canvas.
    Everything in the world is drawn on the canvas; this file styles the HTML
    on top of it: the heads-up display, the station sign and the overlays.
    Animations use only transform and opacity (cheap on old devices). */

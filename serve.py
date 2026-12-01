@@ -38,7 +38,7 @@ def main():
     host = sys.argv[2] if len(sys.argv) > 2 else '127.0.0.1'
     handler = functools.partial(NoCacheHandler, directory=str(ROOT))
     with http.server.ThreadingHTTPServer((host, port), handler) as server:
-        print(f'Trenul lui Bubu: http://localhost:{port}/  (Ctrl+C to stop)')
+        print(f'Bubu în tren: http://localhost:{port}/  (Ctrl+C to stop)')
         try:
             server.serve_forever()
         except KeyboardInterrupt:

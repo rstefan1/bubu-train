@@ -1,4 +1,4 @@
-# Trenul lui Bubu
+# Bubu în tren
 
 A browser game for children: Bubu, a plush ladybug, travels by
 train across Romania and completes missions at the stations and along the
@@ -77,7 +77,7 @@ They can be combined: `?from=ilva-mica&speed=3` shows the viaducts quickly.
 Station ids are listed in the `js/route-data.js` file of every journey (`route-01/`, `route-02/`, `route-03/`).
 
 The game is published inside [lumea-lui-bubu](../lumea-lui-bubu), in its
-folder `trenul-lui-bubu/`: the “← Lumea lui Bubu” button of the home page
+folder `tren/`: the “← Lumea lui Bubu” button of the home page
 goes back to the village (`../`).
 
 The home page shows a landscape with a train in the colours of the season
