@@ -436,6 +436,7 @@ export class Landscape {
         lights: () => (lights ??= createOffscreen(req)).ctx,
       };
       biome(biomeId)[layer.id](body.ctx, ctx);
+      fillLastColumn(body.canvas);
       // the layers with a haze are always drawn tinted: their copy is made with the tile
       const tinted = layer.haze > 0 ? { ...createOffscreen(req), key: '' } : null;
       return { body: body.canvas, lights: lights ? lights.canvas : null, tinted, usedIn: -1, keepUntil: 0 };
@@ -470,4 +471,27 @@ function tintOf(washes) {
   const [r, g, b] = wash.rgb.map(v => Math.min(255, Math.round(v / TINT_RGB_STEP) * TINT_RGB_STEP));
   const color = `rgb(${r},${g},${b})`;
   return { color, alpha, key: `${color}|${alpha}` };
+}
+
+/**
+ * A tile's canvas is a whole number of pixels wide, so its last column is
+ * only partly painted (the tile ends inside it); where the next tile begins
+ * in the middle of a screen pixel, the two partial coverages leave a faint
+ * line through which the sky shows (hardly seen on snow, plain on green
+ * grass). Copying the column before into the last one closes it.
+ * @param {HTMLCanvasElement} canvas
+ */
+function fillLastColumn(canvas) {
+  const c = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
+  const w = canvas.width;
+  if (w < 2) return;
+  c.save();
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  // (only inside the last column: "copy" would clear the rest of the canvas)
+  c.beginPath();
+  c.rect(w - 1, 0, 1, canvas.height);
+  c.clip();
+  c.globalCompositeOperation = 'copy';
+  c.drawImage(canvas, w - 2, 0, 1, canvas.height, w - 1, 0, 1, canvas.height);
+  c.restore();
 }
