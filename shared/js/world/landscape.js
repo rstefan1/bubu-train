@@ -47,7 +47,7 @@ import { LruCache, canvasBytes, createOffscreen, releaseCanvas, sharpEnough } fr
 import { rngFor } from '../core/random.js';
 import { hexToRgb, css, mixRgb } from '../gfx/color.js';
 import { mergeWashes } from '../gfx/compositor.js';
-import { biome } from './biomes/index.js';
+import { BIOMES } from './biomes/index.js';
 import { NEAR_TILE_BOTTOM, TILE_WIDTH, paletteFor } from './biomes/terrain.js';
 
 /**
@@ -119,8 +119,6 @@ const IDLE_TIMEOUT = 600;
 const TINT_ALPHA_STEPS = 128;
 const TINT_RGB_STEP = 2;
 
-const GROUND_DEEP_BARE = hexToRgb(paletteFor(false).groundDeep);
-const GROUND_DEEP_SNOWY = hexToRgb(paletteFor(true).groundDeep);
 
 /**
  * @typedef {object} Tile
@@ -155,11 +153,18 @@ export class Landscape {
    * @param {import('../core/stage.js').Stage} stage
    * @param {import('../gfx/compositor.js').BandCompositor} compositor
    * @param {(distance: number) => string} biomeAt  biome id at a route distance
+   * @param {object} [options]  another game's landscapes (the train journeys' by default)
+   * @param {Readonly<Record<string, import('./biomes/index.js').Biome>>} [options.biomes]  the biomes, by id
+   * @param {(snowy: boolean) => import('./biomes/terrain.js').Palette} [options.palette]  the colours, bare or snowy
    */
-  constructor(stage, compositor, biomeAt) {
+  constructor(stage, compositor, biomeAt, options = {}) {
     this.stage = stage;
     this.compositor = compositor;
     this.biomeAt = biomeAt;
+    this.biomes = options.biomes ?? BIOMES;
+    this.palette = options.palette ?? paletteFor;
+    /** The flat ground below the painted tiles, bare and snowy (see drawLayer). */
+    this.groundDeep = [hexToRgb(this.palette(false).groundDeep), hexToRgb(this.palette(true).groundDeep)];
     /** @type {LruCache<Tile>} */
     /** Frames drawn so far (to know which tiles are on screen now). */
     this.frame = 0;
@@ -246,7 +251,7 @@ export class Landscape {
     } else this.compositor.draw(c, extras.bandTop ?? layer.top, bottom, b => {
       if (layer.id === 'near') {
         // flat ground below the painted tiles (portrait screens, camera lift)
-        b.fillStyle = css(mixRgb(GROUND_DEEP_BARE, GROUND_DEEP_SNOWY, view.cover));
+        b.fillStyle = css(mixRgb(this.groundDeep[0], this.groundDeep[1], view.cover));
         b.fillRect(-1, NEAR_TILE_BOTTOM - 2, this.stage.width + 2, bottom - NEAR_TILE_BOTTOM + 2);
       }
       if (clip) {
@@ -432,10 +437,12 @@ export class Landscape {
       const ctx = {
         // the same seed for bare and snowy tiles: only the colours differ
         rng: rngFor(`${layer.id}|${biomeId}|${variant}`),
-        pal: paletteFor(snowy),
+        pal: this.palette(snowy),
         lights: () => (lights ??= createOffscreen(req)).ctx,
       };
-      biome(biomeId)[layer.id](body.ctx, ctx);
+      const biome = this.biomes[biomeId];
+      if (!biome) throw new Error(`Unknown biome "${biomeId}"`);
+      biome[layer.id](body.ctx, ctx);
       fillLastColumn(body.canvas);
       // the layers with a haze are always drawn tinted: their copy is made with the tile
       const tinted = layer.haze > 0 ? { ...createOffscreen(req), key: '' } : null;
