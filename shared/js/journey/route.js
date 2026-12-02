@@ -45,6 +45,8 @@ import { MotionPlan, tripLength } from './motion.js';
  * @typedef {object} RouteData
  * @property {number} firstDay       day of month of the first day
  * @property {import('../world/lighting.js').SkyId} [sky]  the hours the journey crosses (default: "night")
+ * @property {number} [acceleration]  how quickly the vehicle gets going and stops (default
+ *                                    ACCELERATION: a heavy train; someone on foot is much quicker)
  * @property {StationData[]} stations
  * @property {SegmentData[]} segments  one fewer than stations
  */
@@ -76,7 +78,7 @@ import { MotionPlan, tripLength } from './motion.js';
  * @property {string} train
  */
 
-/** Motion parameters shared by every segment. */
+/** Motion parameters shared by every segment (the acceleration: unless the route sets its own). */
 export const CRUISE_SPEED = 560;
 export const ACCELERATION = 140;
 
@@ -99,6 +101,8 @@ export class Route {
     this.firstDay = data.firstDay;
     /** @type {import('../world/lighting.js').SkyId} */
     this.sky = data.sky ?? 'night';
+    /** Acceleration, also used for braking (world units per second²). */
+    this.acceleration = data.acceleration ?? ACCELERATION;
 
     /** @type {Station[]} */
     this.stations = data.stations.map((s, index) => ({
@@ -121,12 +125,12 @@ export class Route {
     data.segments.forEach((seg, index) => {
       const from = this.stations[index];
       const to = this.stations[index + 1];
-      const length = tripLength(seg.duration, CRUISE_SPEED, ACCELERATION);
+      const length = tripLength(seg.duration, CRUISE_SPEED, this.acceleration);
       const limits = (seg.features || [])
         .filter(f => f.type === 'viaduct')
         .map(f => ({ from: f.at * length - SLOW_BEFORE, to: f.at * length + f.length + SLOW_AFTER, speed: VIADUCT_SPEED, kind: /** @type {const} */ ('viaduct') }))
         .concat((seg.slow || []).map(([from, to, speed]) => ({ from: from * length, to: to * length, speed, kind: /** @type {const} */ ('mission') })));
-      const profile = new MotionPlan(length, CRUISE_SPEED, ACCELERATION, limits);
+      const profile = new MotionPlan(length, CRUISE_SPEED, this.acceleration, limits);
       from.distance = distance;
       this.segments.push({
         index,

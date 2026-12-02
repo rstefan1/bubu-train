@@ -30,7 +30,7 @@
 import { Emitter } from '../core/emitter.js';
 import { clamp, lerp, progress } from '../core/math.js';
 import { MotionPlan } from './motion.js';
-import { ACCELERATION, CRUISE_SPEED } from './route.js';
+import { CRUISE_SPEED } from './route.js';
 
 /** How much faster the train goes when it hurries to the next station. */
 const HURRY = 1.7;
@@ -135,7 +135,7 @@ export class Journey extends Emitter {
         speed: skipMissionStretches && l.kind === 'viaduct' ? l.speed * HURRY : l.speed,
         kind: l.kind,
       }));
-    this.leg = { plan: new MotionPlan(remaining, cruise, ACCELERATION * (cruise / CRUISE_SPEED), limits, this.speed), start: this.distance, elapsed: 0 };
+    this.leg = { plan: new MotionPlan(remaining, cruise, this.route.acceleration * (cruise / CRUISE_SPEED), limits, this.speed), start: this.distance, elapsed: 0 };
   }
 
   /** @returns {import('./route.js').Station} */
@@ -229,7 +229,7 @@ export class Journey extends Emitter {
       this.speed += delta;
       this.distance += this.speed * dt;
       // safety: never let a mission drive the train into the station
-      const brake = (this.speed * this.speed) / (2 * ACCELERATION);
+      const brake = (this.speed * this.speed) / (2 * this.route.acceleration);
       if (seg.start + seg.length - this.distance < brake + 400) this.releaseControl();
     } else {
       leg.elapsed += dt;
