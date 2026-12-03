@@ -30,6 +30,19 @@ export const SEASIDE_MISSIONS = {
     },
   ],
   stations: {
+    medgidia: {
+      ambience: 'fields',
+      type: 'watermelon',
+      config: {
+        id: 'melons-medgidia',
+        title: 'Pepenele copt',
+        text: 'Bate cu degetul în pepeni și ascultă: cel copt răspunde „BUM!”, adânc, cel necopt doar „toc”. Găsește cei 3 pepeni copți și apasă „Îl iau!”.',
+        melons: 6,
+        ripe: 3,
+        doneText: 'Trei pepeni copți și dulci pentru drumul spre mare!',
+        fact: 'Dobrogea e una dintre cele mai calde și mai însorite regiuni ale României. Pepenii de aici se coc la sfârșitul verii.',
+      },
+    },
     fetesti: {
       ambience: 'fields',
       type: 'fishing',
