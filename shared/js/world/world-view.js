@@ -17,6 +17,7 @@ import { approach, clamp, smoothstep } from '../core/math.js';
 import { BandCompositor } from '../gfx/compositor.js';
 import { TrainRenderer } from '../train/train-renderer.js';
 import { TRAINS } from '../train/specs.js';
+import { seasonPalette } from './biomes/terrain.js';
 import { TrackFeatures } from './features.js';
 import { LAYERS, Landscape } from './landscape.js';
 import { lightAt } from './lighting.js';
@@ -45,8 +46,9 @@ export class WorldView {
     const route = journey.route;
     this.compositor = new BandCompositor();
     this.sky = new Sky(stage);
-    this.landscape = new Landscape(stage, this.compositor, d => route.biomeAt(d));
-    this.features = new TrackFeatures(route.features);
+    const palette = seasonPalette(route.season);
+    this.landscape = new Landscape(stage, this.compositor, d => route.biomeAt(d), { palette });
+    this.features = new TrackFeatures(route.features, palette);
     this.train = new TrainRenderer(stage, TRAINS[journey.trainId]);
     this.snow = new Snowfall(stage, REDUCED_MOTION ? 100 : 300);
     this.cameraY = 0;
@@ -364,6 +366,7 @@ export class WorldView {
       bubuOffset: this.train.bubuOffset,
       time: this.time,
       flags: this.flags,
+      colors: this.features.colors,
     };
     const electric = this.train.spec.electric;
 
