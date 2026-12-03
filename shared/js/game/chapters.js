@@ -41,7 +41,10 @@ export class ChapterBook {
       }
       for (const [id, entry] of Object.entries(plan.stations)) {
         const i = indexOf(id);
-        if ((i > fromIndex && i <= toIndex) || (i === 0 && fromIndex === 0)) missions.push(entry.config.id);
+        if ((i > fromIndex && i <= toIndex) || (i === 0 && fromIndex === 0)) {
+          missions.push(entry.config.id);
+          for (const next of entry.then ?? []) missions.push(next.config.id);
+        }
       }
       return { ...c, number: n + 1, fromIndex, toIndex, missions };
     });
