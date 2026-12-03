@@ -1,7 +1,12 @@
 /**
  * @file A tiny helper for building HTML from code, without innerHTML (so
  * text coming from the player, such as their name, can never inject markup).
+ * The emoji in its texts are drawn (ui/icons.js), the same on every system.
  */
+
+import { withIcons } from './icons.js';
+
+export { setText } from './icons.js';
 
 /**
  * Creates an element.
@@ -21,7 +26,8 @@ export function el(tag, attrs = {}, children = []) {
   }
   for (const child of children) {
     if (child === null || child === false) continue;
-    node.append(child);
+    if (typeof child === 'string') node.append(...withIcons(child));
+    else node.append(child);
   }
   return node;
 }

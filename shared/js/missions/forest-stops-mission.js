@@ -21,7 +21,7 @@ import { LIFE_SIZE, animalIconHeight, drawAnimalIcon, drawAnimalStanding } from 
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { fillRoundRect, glow } from '../gfx/shapes.js';
 import { TRACK_Y } from '../world/track.js';
-import { el } from '../ui/dom.js';
+import { el, setText } from '../ui/dom.js';
 import { zoomed } from '../gfx/ui-style.js';
 import { Mission } from './mission.js';
 import { leave } from '../ui/panel.js';
@@ -150,7 +150,7 @@ export class ForestStopsMission extends Mission {
     if (!this.button) return;
     const stopped = this.drive === 'stopped';
     const boarding = this.halts.some(h => h.state === 'boarding');
-    this.button.textContent = stopped ? '▶ Pornește trenul' : this.drive === 'braking' ? 'Oprim la stație…' : '✋ Oprește trenul';
+    setText(this.button, stopped ? '▶ Pornește trenul' : this.drive === 'braking' ? 'Oprim la stație…' : '✋ Oprește trenul');
     this.button.classList.toggle('is-stopped', stopped);
     this.button.disabled = this.drive === 'braking' || boarding;
     const urgent = this.drive === 'driving' && !!this.nextHalt && this.nextHalt.worldX - this.ctx.journey.distance < ANNOUNCE_AHEAD;

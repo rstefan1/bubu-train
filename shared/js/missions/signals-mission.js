@@ -34,7 +34,7 @@ import { Particles, SPARKS } from '../gfx/particles.js';
 import { fillCircle, fillRoundRect, glow } from '../gfx/shapes.js';
 import { zoomed } from '../gfx/ui-style.js';
 import { TRACK_Y } from '../world/track.js';
-import { el } from '../ui/dom.js';
+import { el, setText } from '../ui/dom.js';
 import { leave } from '../ui/panel.js';
 import { Mission } from './mission.js';
 
@@ -183,7 +183,7 @@ export class SignalsMission extends Mission {
   refreshButton() {
     if (!this.button) return;
     const stopping = !this.running || !!this.forcedStop;
-    this.button.textContent = stopping ? '▶ Pornește trenul' : '✋ Oprește trenul';
+    setText(this.button, stopping ? '▶ Pornește trenul' : '✋ Oprește trenul');
     this.button.classList.toggle('is-stopped', stopping);
     const s = this.shown;
     // pulse when the child should act: a red ahead while running, a green while standing

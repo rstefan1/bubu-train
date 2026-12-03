@@ -12,6 +12,8 @@
  * child presses "Mai departe".
  */
 
+import { setText } from './dom.js';
+
 /**
  * @param {string} id
  * @returns {HTMLElement}
@@ -207,9 +209,9 @@ export class MissionHud {
     // as long as the text needs: a short one goes away soon, a long one stays
     const time = seconds > 0 ? Math.max(2.5, readingTime(`${title} ${text}`)) : 0;
     const { card } = this.el;
-    this.el.kicker.textContent = kicker;
-    this.el.title.textContent = title;
-    this.el.text.textContent = text;
+    setText(this.el.kicker, kicker);
+    setText(this.el.title, title);
+    setText(this.el.text, text);
     clearTimeout(this.cardTimer);
     show(card);
     this.cardTimed = time > 0;
@@ -244,9 +246,9 @@ export class MissionHud {
   openBriefing() {
     if (!this.brief) return;
     const { briefing, briefingKicker, briefingTitle, briefingText, briefingOk } = this.el;
-    briefingKicker.textContent = this.brief.kicker;
-    briefingTitle.textContent = this.brief.title;
-    briefingText.textContent = this.brief.text;
+    setText(briefingKicker, this.brief.kicker);
+    setText(briefingTitle, this.brief.title);
+    setText(briefingText, this.brief.text);
     this.briefingOpen = true;
     show(briefing);
     briefingOk.focus({ preventScroll: true });
@@ -342,7 +344,7 @@ export class MissionHud {
    */
   setCounter(icon, value, total, extra = '') {
     const { counter } = this.el;
-    counter.textContent = `${icon} ${value}${total ? ` / ${total}` : ''}${extra ? ` · ${extra}` : ''}`;
+    setText(counter, `${icon} ${value}${total ? ` / ${total}` : ''}${extra ? ` · ${extra}` : ''}`);
     counter.classList.remove('is-bumped');
     void counter.offsetWidth;   // restart the bump animation
     counter.classList.add('is-bumped');
@@ -366,7 +368,7 @@ export class MissionHud {
     // (an announcement still being read is not needed any more)
     this.hideAnnouncement();
     const { result, resultTitle, resultStars, resultText, resultFact, resultFactText, resultNext } = this.el;
-    resultTitle.textContent = o.title ?? '';
+    setText(resultTitle, o.title ?? '');
     resultTitle.hidden = !o.title;
     resultStars.replaceChildren(...[1, 2, 3].map(i => {
       const s = document.createElement('span');
@@ -375,8 +377,8 @@ export class MissionHud {
       s.style.animationDelay = `${starDelay(i)}s`;
       return s;
     }));
-    resultText.textContent = text;
-    resultFactText.textContent = o.fact ?? '';
+    setText(resultText, text);
+    setText(resultFactText, o.fact ?? '');
     resultFact.hidden = !o.fact;
     this.onResultClosed?.();
     this.onResultClosed = onClosed ?? null;

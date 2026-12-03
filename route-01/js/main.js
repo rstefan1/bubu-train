@@ -73,6 +73,10 @@ import { WINTER_CHAPTERS } from './chapters-data.js';
 import { WINTER_MISSIONS } from './missions-data.js';
 import { WINTER_PLACES, travelPlace } from './ambience-data.js';
 import { WINTER_ROUTE } from './route-data.js';
+import { iconizeTree } from '../../shared/js/ui/icons.js';
+
+// the emoji written in the page (buttons, titles), drawn the same on every system
+iconizeTree();
 
 /** Mission types used by the winter journey. */
 const MISSION_TYPES = {

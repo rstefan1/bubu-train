@@ -8,13 +8,17 @@
  * (depot/#electric), so the browser's back button goes back to the bays.
  */
 
-import { el } from '../shared/js/ui/dom.js';
+import { el, setText } from '../shared/js/ui/dom.js';
 import { DEPOT_LOCOS, depotLoco } from '../shared/js/depot/locos.js';
 import { LocoPicture } from '../shared/js/depot/loco-picture.js';
 import {
   BOWS, FLAGS, NAME_LENGTH, PALETTES, PATTERNS, STICKERS, STICKER_SLOTS, cleanName, loadStyle, plainStyle, saveStyle,
 } from '../shared/js/depot/style.js';
 import { canDecorate, drawBow, drawFlag, drawPattern, drawSticker } from '../shared/js/train/loco-decor.js';
+import { iconizeTree } from '../shared/js/ui/icons.js';
+
+// the emoji written in the page (buttons, titles), drawn the same on every system
+iconizeTree();
 
 const bays = /** @type {HTMLElement} */ (document.getElementById('bays'));
 const workshop = /** @type {HTMLElement} */ (document.getElementById('workshop'));
@@ -136,7 +140,7 @@ function decorate(loco) {
     style = next;
     saveStyle(loco.id, style);
     picture.show(loco.car, style);
-    saved.textContent = '✔ Păstrat! Așa va merge și pe drum.';
+    setText(saved, '✔ Păstrat! Așa va merge și pe drum.');
     if (redraw) showPanel();
   };
 

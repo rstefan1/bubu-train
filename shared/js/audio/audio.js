@@ -24,6 +24,8 @@
  * while an important sound plays, so it is always heard clearly.
  */
 
+import { setText } from '../ui/dom.js';
+
 const MUTE_KEY = 'train/muted';
 const MUSIC_KEY = 'train/music-off';
 /** Overall volume when the sound is on. */
@@ -460,7 +462,7 @@ export function setupSoundButton(engine, button) {
   // (an older version also had "no music": that choice can no longer be made, so it is forgotten)
   if (engine.musicOff) engine.setMusicOff(false);
   const refresh = () => {
-    button.textContent = engine.muted ? '🔇' : '🔊';
+    setText(button, engine.muted ? '🔇' : '🔊');
     const label = engine.muted ? 'Pornește sunetul' : 'Oprește sunetul';
     button.title = label;
     button.setAttribute('aria-label', label);

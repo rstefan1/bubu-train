@@ -18,7 +18,7 @@
  *   endButton  the label of the last button
  */
 
-import { el } from '../ui/dom.js';
+import { el, setText } from '../ui/dom.js';
 import { showBrief, showPanel } from '../ui/panel.js';
 import { Mission, starsForMistakes } from './mission.js';
 
@@ -92,7 +92,7 @@ export class WishlistMission extends Mission {
   /** @private The next child comes and says what they need. */
   showChild() {
     const c = this.children[this.current];
-    this.ui.face.textContent = c.emoji;
+    setText(this.ui.face, c.emoji);
     this.ui.says.textContent = `„${c.says}”`;
     this.ui.count.textContent = `${this.current + 1} / ${this.children.length}`;
     this.ui.reply.textContent = 'Ce îi dăm?';
@@ -116,7 +116,7 @@ export class WishlistMission extends Mission {
       return;
     }
     this.sound('collect');
-    this.ui.reply.textContent = `${good.icon} Mulțumesc, Bubu!`;
+    setText(this.ui.reply, `${good.icon} Mulțumesc, Bubu!`);
     this.current += 1;
     this.busy = true;
     this.later(() => {
@@ -129,7 +129,7 @@ export class WishlistMission extends Mission {
 
   /** @private The crate, and the invitation for New Year's Eve. */
   showEnd() {
-    this.ui.face.textContent = '🎁';
+    setText(this.ui.face, '🎁');
     this.ui.says.textContent = this.config.endText;
     this.ui.count.textContent = '';
     this.ui.reply.textContent = 'Ce-o fi în ladă?';

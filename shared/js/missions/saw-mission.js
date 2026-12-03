@@ -27,7 +27,7 @@ import { drawTouchNote } from '../gfx/hints.js';
 import { Particles } from '../gfx/particles.js';
 import { drawFir, fillRoundRect } from '../gfx/shapes.js';
 import { TRACK_Y } from '../world/track.js';
-import { el } from '../ui/dom.js';
+import { el, setText } from '../ui/dom.js';
 import { leave } from '../ui/panel.js';
 import { BubuWorker, WORKER_SIZE } from './bubu-worker.js';
 import { Mission } from './mission.js';
@@ -138,7 +138,7 @@ export class SawMission extends Mission {
     if (this.step !== 'signal' || !this.button) return;
     if (this.ctx.audio?.canPlay('whistle')) this.ctx.audio.play('whistle', 0.5);
     this.horns += 1;
-    this.button.textContent = `📯 Claxonează (${this.horns}/2)`;
+    setText(this.button, `📯 Claxonează (${this.horns}/2)`);
     if (this.horns < 2) return;
     this.step = 'trees';
     leave(this.button);

@@ -67,6 +67,10 @@ import { FOREST_CHAPTERS } from './chapters-data.js';
 import { BOARDED_FLAG, CHILDREN, CLEARING_FLAG, FOREST_MISSIONS } from './missions-data.js';
 import { FOREST_PLACES, travelPlace } from './ambience-data.js';
 import { FOREST_ROUTE } from './route-data.js';
+import { iconizeTree } from '../../shared/js/ui/icons.js';
+
+// the emoji written in the page (buttons, titles), drawn the same on every system
+iconizeTree();
 
 /** Mission types used by the New Year's Eve journey. */
 const MISSION_TYPES = {

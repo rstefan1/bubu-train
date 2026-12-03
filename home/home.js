@@ -6,10 +6,14 @@
  * chose it, home/landscape.js draws it).
  */
 
-import { el } from '../shared/js/ui/dom.js';
+import { el, setText } from '../shared/js/ui/dom.js';
 import { ground, landscape } from './landscape.js';
 import { ROUTES } from './routes.js';
 import { DEPOT_LOCOS } from '../shared/js/depot/locos.js';
+import { iconizeTree } from '../shared/js/ui/icons.js';
+
+// the emoji written in the page (buttons, titles), drawn the same on every system
+iconizeTree();
 
 /**
  * @typedef {import('./routes.js').Season} Season
@@ -265,7 +269,7 @@ function routeCard(route) {
   const season = SEASONS[route.season];
   // the missions are counted when their list is read (the field shows when known)
   const missions = el('span', {}, ['🎯 …']);
-  missionCount(route).then(n => { missions.textContent = n ? `🎯 ${n}` : '🎯'; });
+  missionCount(route).then(n => { setText(missions, n ? `🎯 ${n}` : '🎯'); });
   return ticket({
     itemClass: `route-item season--${route.season} is-${p.status}`,
     itemAttrs: { 'data-season': route.season },

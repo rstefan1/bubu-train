@@ -7,7 +7,7 @@
  */
 
 import { chapterSound, finaleSound } from '../audio/effects.js';
-import { el } from './dom.js';
+import { el, setText } from './dom.js';
 import { showOverlay } from './screens.js';
 
 /**
@@ -41,6 +41,8 @@ export class ChapterScreens {
   /** @param {import('../audio/audio.js').AudioEngine} [audio]  for the fanfares */
   constructor(audio) {
     this.audio = audio;
+    /** The picture of the journey's vehicle, on the menu's button and on the chapter where the player is. */
+    this.vehicle = '🚂';
   }
 
   /**
@@ -53,7 +55,7 @@ export class ChapterScreens {
     const list = byId('chapterList');
     const primary = byId('btnContinue');
     const reset = byId('btnReset');
-    primary.textContent = `🚂 ${model.primaryLabel}`;
+    setText(primary, `${this.vehicle} ${model.primaryLabel}`);
     reset.hidden = !model.canReset;
 
     return new Promise(resolve => {
@@ -90,7 +92,7 @@ export class ChapterScreens {
     const badge = {
       locked: '🔒 Încă nu ai ajuns aici',
       open: 'Poți juca din nou',
-      current: '🚂 Ești aici',
+      current: `${this.vehicle} Ești aici`,
       done: '✔ Terminat',
     }[status];
     const button = el('button', {
@@ -123,10 +125,10 @@ export class ChapterScreens {
    */
   chapterEnd({ chapter, stars, max, next, canContinue }) {
     byId('chapterEndKicker').textContent = `Capitolul ${chapter.number} – terminat!`;
-    byId('chapterEndTitle').textContent = chapter.title;
+    setText(byId('chapterEndTitle'), chapter.title);
     byId('chapterEndStars').textContent = `★ ${stars} din ${max} stele`;
     const nextText = byId('chapterEndNext');
-    nextText.textContent = next && canContinue ? `Urmează capitolul ${next.number}: ${next.title}. ${next.teaser}` : '';
+    setText(nextText, next && canContinue ? `Urmează capitolul ${next.number}: ${next.title}. ${next.teaser}` : '');
     nextText.hidden = !nextText.textContent;
     const go = byId('btnNextChapter');
     const pause = byId('btnPause');

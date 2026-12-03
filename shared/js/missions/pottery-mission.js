@@ -20,7 +20,7 @@
  *   fact      shown when the jug comes out of the kiln
  */
 
-import { el } from '../ui/dom.js';
+import { el, setText } from '../ui/dom.js';
 import { showBrief, showPanel } from '../ui/panel.js';
 import { Mission, starsForMistakes } from './mission.js';
 
@@ -148,7 +148,7 @@ export class PotteryMission extends Mission {
       if (this.spins >= this.config.spins) return;
       this.spins += 1;
       this.sound('whoosh');
-      spin.textContent = `🌀 Învârte roata (${this.spins}/${this.config.spins})`;
+      setText(spin, `🌀 Învârte roata (${this.spins}/${this.config.spins})`);
       this.setWork(this.spins >= this.config.spins ? SHAPES[1] : null, { clay: CLAY }, true);
       if (this.spins >= this.config.spins) this.later(() => this.showShapes(), 500);
     });
