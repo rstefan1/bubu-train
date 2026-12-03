@@ -45,7 +45,7 @@ export const SEASIDE_ROUTE = {
     // Fetești → Cernavodă Pod: over the Borcea arm of the Danube, across the island
     // between the arms, and over the Danube, beside Saligny's bridge
     {
-      duration: 30,
+      duration: 26,
       biomes: [[0, 'plain'], [0.4, 'fields']],
       features: [
         { type: 'bridge', at: 0.16, length: 1500, depth: 260, water: true },
@@ -67,26 +67,26 @@ export const SEASIDE_ROUTE = {
     },
     // Constanța → Agigea Ecluză: south out of the city, over the Danube–Black Sea Canal
     {
-      duration: 22,
+      duration: 16,
       biomes: [[0, 'city'], [0.45, 'fields']],
       features: [{ type: 'bridge', at: 0.55, length: 1100, depth: 260, water: true }],
       train: 'seaside',
     },
     // Agigea Ecluză → Eforie Nord: the first sight of the sea
     {
-      duration: 20,
+      duration: 14,
       biomes: [[0, 'fields'], [0.4, 'coast']],
       train: 'seaside',
     },
     // Eforie Nord → Costinești: along the beaches
     {
-      duration: 24,
+      duration: 16,
       biomes: [[0, 'coast'], [0.45, 'fields'], [0.7, 'coast']],
       train: 'seaside',
     },
     // Costinești → Mangalia: past Olimp, Neptun and Saturn, by the sea, to the last station
     {
-      duration: 28,
+      duration: 18,
       biomes: [[0, 'coast'], [0.85, 'city']],
       train: 'seaside',
     },
