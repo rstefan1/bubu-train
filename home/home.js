@@ -135,8 +135,88 @@ const MOCANITA = sky('pic-mocanita', '#0b1638', '#2a3f7a')
   + `<circle cx="56" cy="50.5" r="2" fill="#d9a640"/><circle cx="69.5" cy="57" r="1.3" fill="#fff3b0"/>`
   + `<circle cx="42" cy="62.5" r="2.2" fill="#263238"/><circle cx="53" cy="62.5" r="2.6" fill="#263238"/><circle cx="62" cy="62.5" r="2.6" fill="#263238"/>`;
 
+/** The ground of the seasons without snow (its colour) with the rail. */
+const railOn = (/** @type {string} */ ground) =>
+  `<rect y="62" width="80" height="18" fill="${ground}"/><rect y="64" width="80" height="2.5" fill="#6d6258"/>`;
+
+/** A tree in leaf or in blossom: a trunk and a round crown. */
+const leafy = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ r, /** @type {string} */ crown) =>
+  `<rect x="${x - 1}" y="${y - r}" width="2" height="${r}" fill="#6d4c41"/>`
+  + `<circle cx="${x}" cy="${y - r * 1.4}" r="${r}" fill="${crown}"/><circle cx="${x + r * 0.6}" cy="${y - r}" r="${r * 0.7}" fill="${crown}"/>`;
+
+/**
+ * Route 4, Easter on the Semmering of Banat: the white and green railcar
+ * on a stone viaduct, out of a tunnel in a green hill, beside a cherry tree
+ * in blossom, with a painted egg in the grass.
+ */
+const EASTER = sky('pic-easter', '#5aa8ec', '#d9f1ff')
+  + `<circle cx="14" cy="13" r="6.5" fill="#fff1a0"/>`
+  + `<path d="M0 46 Q18 34 36 44 T80 40 V80 H0Z" fill="#9ad672"/>`
+  // the hill with the tunnel, on the right
+  + `<path d="M58 64 Q60 30 80 26 V64Z" fill="#7fc35e"/><path d="M66 64 V54 A7 7 0 0 1 80 54 V64Z" fill="#3b3f46"/>`
+  + `<path d="M64 64 V53 A9 9 0 0 1 80 52" fill="none" stroke="#b7a58e" stroke-width="2.5"/>`
+  // the viaduct, three arches under the rail
+  + `<path d="M4 66 H56 V80 H50 V74 A6 6 0 0 0 38 74 V80 H34 V74 A6 6 0 0 0 22 74 V80 H18 V74 A6 6 0 0 0 6 74 V80 H4Z" fill="#c9b694"/>`
+  + `<rect x="0" y="64" width="80" height="2.5" fill="#6d6258"/>`
+  // the railcar
+  + `<rect x="10" y="48" width="44" height="14" rx="4" fill="#f4f6f8"/><rect x="10" y="56" width="44" height="2.5" fill="#2e9d57"/>`
+  + `<rect x="14" y="50.5" width="6" height="4" rx="1" fill="#7aa7d8"/><rect x="23" y="50.5" width="6" height="4" rx="1" fill="#7aa7d8"/><rect x="32" y="50.5" width="6" height="4" rx="1" fill="#7aa7d8"/><rect x="45" y="50.5" width="7" height="4" rx="1.5" fill="#7aa7d8"/>`
+  + `<circle cx="17" cy="62.5" r="2.2" fill="#263238"/><circle cx="25" cy="62.5" r="2.2" fill="#263238"/><circle cx="40" cy="62.5" r="2.2" fill="#263238"/><circle cx="48" cy="62.5" r="2.2" fill="#263238"/>`
+  // the cherry tree in blossom and a painted egg
+  + leafy(70, 22, 7, '#f7b8cf')
+  + `<ellipse cx="62" cy="74" rx="3" ry="4" fill="#e53935"/><path d="M59.2 73 H64.8 M59.4 75.5 H64.6" stroke="#ffd23f" stroke-width="0.9"/>`;
+
+/**
+ * Route 5, the train to the seaside: the red electric locomotive and a
+ * white coach with a sea-blue band, by the sea, with a sailing boat, the
+ * sun high up and a beach umbrella in the sand.
+ */
+const SEASIDE = sky('pic-seaside', '#3d9be9', '#c4ecff')
+  + `<circle cx="64" cy="13" r="7" fill="#ffe04a"/>`
+  + `<rect y="36" width="80" height="22" fill="#3f8ed0"/><rect y="36" width="80" height="2" fill="#6fb2df"/>`
+  + `<path d="M10 44 V34 L17 44Z" fill="#ffffff"/><rect x="7" y="44" width="13" height="2" fill="#7a4a32"/>`
+  + `<rect y="56" width="80" height="6" fill="#ecd9a6"/>`
+  + railOn('#ecd9a6')
+  // the overhead wire
+  + `<rect x="76" y="34" width="2" height="30" fill="#5b6472"/><rect y="37" width="78" height="1" fill="#2b2f38" opacity=".7"/>`
+  // the coach
+  + `<rect x="0" y="48" width="30" height="13" rx="2" fill="#f4f6f8"/><rect x="0" y="46.5" width="30" height="2.5" rx="1" fill="#9aa4b1"/><rect x="0" y="55.5" width="30" height="2" fill="#1e88e5"/>`
+  + `<rect x="3" y="50.5" width="6" height="4" rx="1" fill="#7aa7d8"/><rect x="12" y="50.5" width="6" height="4" rx="1" fill="#7aa7d8"/><rect x="21" y="50.5" width="6" height="4" rx="1" fill="#7aa7d8"/>`
+  + `<circle cx="6" cy="62.5" r="2.4" fill="#263238"/><circle cx="24" cy="62.5" r="2.4" fill="#263238"/>`
+  // the red electric locomotive and its pantograph
+  + `<path d="M44 46 L50 38 L56 46" fill="none" stroke="#2b2f38" stroke-width="1.2"/><rect x="46" y="37.5" width="8" height="1.2" fill="#2b2f38"/>`
+  + `<rect x="32" y="46" width="32" height="15" rx="3" fill="#d8382f"/><rect x="32" y="54" width="32" height="2" fill="#fbeed2"/>`
+  + `<rect x="57" y="48.5" width="5" height="4.5" rx="1" fill="#d7efff"/><rect x="35" y="48.5" width="5" height="4.5" rx="1" fill="#d7efff"/>`
+  + `<circle cx="37" cy="62.5" r="2.6" fill="#263238"/><circle cx="43" cy="62.5" r="2.6" fill="#263238"/><circle cx="53" cy="62.5" r="2.6" fill="#263238"/><circle cx="59" cy="62.5" r="2.6" fill="#263238"/>`
+  // the beach umbrella in the sand, in front
+  + `<rect x="69.5" y="66" width="1.2" height="12" fill="#8a6a50"/><path d="M62 68 Q70 59 78 68Z" fill="#e53935"/><path d="M66 68 Q70 61 74 68Z" fill="#ffffff"/>`;
+
+/**
+ * Route 6, the harvest train in the Olt valley: the blue diesel locomotive
+ * pulling a flat wagon with pumpkins and a crate of apples, between copper
+ * hills, under a golden autumn tree.
+ */
+const HARVEST = sky('pic-harvest', '#7fa9d8', '#f7e3c0')
+  + `<circle cx="16" cy="16" r="6.5" fill="#ffd27a"/>`
+  + `<path d="M0 44 L18 24 L30 36 L46 16 L64 34 L80 22 V80 H0Z" fill="#a9a2b6"/>`
+  + `<path d="M0 54 Q20 38 40 48 T80 42 V80 H0Z" fill="#c9a24a"/>`
+  + `<g fill="#e0892c"><circle cx="8" cy="50" r="4"/><circle cx="30" cy="46" r="4"/><circle cx="52" cy="48" r="3.5"/></g>`
+  + `<g fill="#b8432a"><circle cx="18" cy="48" r="3.5"/><circle cx="42" cy="47" r="3"/></g>`
+  + railOn('#c2b26a')
+  // the flat wagon with pumpkins and a crate of apples
+  + `<rect x="2" y="58" width="28" height="4" fill="#6d4c41"/><circle cx="7" cy="63.5" r="2.4" fill="#263238"/><circle cx="25" cy="63.5" r="2.4" fill="#263238"/>`
+  + `<ellipse cx="9" cy="54" rx="5.5" ry="4" fill="#e07a24"/><ellipse cx="19" cy="54.5" rx="4.5" ry="3.5" fill="#e07a24"/><rect x="8.4" y="49" width="1.4" height="2.5" fill="#5f8a35"/>`
+  + `<rect x="22" y="51" width="8" height="7" fill="#b98b56"/><g fill="#d83a2e"><circle cx="24" cy="51" r="1.6"/><circle cx="28" cy="51" r="1.6"/></g>`
+  // the blue diesel locomotive
+  + `<rect x="34" y="46" width="32" height="15" rx="4" fill="#2f6fd0"/><rect x="34" y="54" width="32" height="2" fill="#fbeed2"/>`
+  + `<rect x="57" y="48.5" width="6" height="5" rx="1" fill="#d7efff"/><rect x="37" y="48.5" width="5" height="5" rx="1" fill="#d7efff"/><rect x="46" y="43" width="3" height="4" fill="#3b4250"/>`
+  + `<circle cx="39" cy="62.5" r="2.4" fill="#263238"/><circle cx="45" cy="62.5" r="2.4" fill="#263238"/><circle cx="55" cy="62.5" r="2.4" fill="#263238"/><circle cx="61" cy="62.5" r="2.4" fill="#263238"/>`
+  // the golden tree, and fallen leaves
+  + leafy(73, 40, 6.5, '#e8b23a')
+  + `<g fill="#c95a22"><ellipse cx="12" cy="74" rx="1.6" ry="1"/><ellipse cx="40" cy="76" rx="1.6" ry="1"/><ellipse cx="66" cy="73" rx="1.6" ry="1"/></g>`;
+
 /** @type {Record<import('./routes.js').Picture, string>} */
-const PICTURES = { christmas: CHRISTMAS, freight: FREIGHT, mocanita: MOCANITA };
+const PICTURES = { christmas: CHRISTMAS, freight: FREIGHT, mocanita: MOCANITA, easter: EASTER, seaside: SEASIDE, harvest: HARVEST };
 
 /**
  * The small picture on a ticket: the journey's own drawing.
