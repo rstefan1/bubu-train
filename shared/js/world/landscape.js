@@ -11,6 +11,13 @@
  * tile passes the middle of the screen, so the landscape changes gradually
  * and spatially as the train advances (no fading).
  *
+ * Ends. A biome that paints something running along the track (the river
+ * of the gorge) may need to end it where the next tile is of another biome,
+ * so it does not stop with a vertical cut. Such a biome says `ends: true`;
+ * its tiles are then painted (and cached) apart for every pair of
+ * neighbours, and the painter is told on which side the landscape changes
+ * (`p.ends`). The others never look at their neighbours.
+ *
  * Snow cover. Every tile exists in a "bare" and a "snowy" version; while the
  * ground is turning white both are drawn, the snowy one with growing
  * opacity.
@@ -78,6 +85,10 @@ const REFERENCE_X = 800;
  * by a fraction of a pixel and no hairline seam can appear between them.
  */
 const SEAM = 1;
+
+/** The bits of a tile's `ends`: the tile to its left, or to its right, is of another biome. */
+const ENDS_LEFT = 1;
+const ENDS_RIGHT = 2;
 
 /** Number of variants per biome and layer (avoids visible repetition). */
 const VARIANTS = 4;
@@ -192,7 +203,7 @@ export class Landscape {
     this.fullResolution = false;
     /** The density of every layer the cached tiles were painted at. */
     this.ratios = this.layerRatios();
-    /** @type {Map<string, {layer: LayerSpec, biome: string, variant: number, snowy: boolean, soon: number}>} tiles to paint ahead */
+    /** @type {Map<string, {layer: LayerSpec, biome: string, variant: number, ends: number, snowy: boolean, soon: number}>} tiles to paint ahead */
     this.ahead = new Map();
     this.idleQueued = false;
   }
@@ -269,7 +280,7 @@ export class Landscape {
     if (light.night > 0.02) {
       c.globalAlpha = Math.min(1, light.night * 1.1);
       for (const t of tiles) {
-        const tile = this.tile(layer, t.biome, t.variant, view.cover >= 0.5);
+        const tile = this.tile(layer, t.biome, t.variant, view.cover >= 0.5, false, t.ends);
         if (tile.lights) c.drawImage(tile.lights, t.x, layer.top, TILE_WIDTH + SEAM, layer.bottom - layer.top);
       }
       c.globalAlpha = 1;
@@ -295,7 +306,7 @@ export class Landscape {
       // how soon it comes into view (in stage units of the near layer: the far ones come later)
       const soon = (i * TILE_WIDTH - offset - this.stage.width) / layer.speed;
       for (const snowy of covers) {
-        const key = this.keyOf(layer, t.biome, t.variant, snowy);
+        const key = this.keyOf(layer, t.biome, t.variant, snowy, t.ends);
         if (!this.cache.has(key) && !this.ahead.has(key)) this.ahead.set(key, { layer, ...t, snowy, soon });
       }
     }
@@ -328,7 +339,7 @@ export class Landscape {
     for (const [key, job] of jobs) {
       this.ahead.delete(key);
       if (this.cache.has(key)) continue;
-      this.tile(job.layer, job.biome, job.variant, job.snowy, true);
+      this.tile(job.layer, job.biome, job.variant, job.snowy, true, job.ends);
       if (!deadline || deadline.timeRemaining() < IDLE_MARGIN) return;
     }
   }
@@ -340,8 +351,14 @@ export class Landscape {
    * @param {number} i
    */
   tileAt(layer, i) {
-    const centreDistance = (i * TILE_WIDTH + TILE_WIDTH / 2 - REFERENCE_X) / layer.speed;
-    return { biome: this.biomeAt(centreDistance), variant: ((i % VARIANTS) + VARIANTS) % VARIANTS };
+    const biomeOf = (/** @type {number} */ k) => this.biomeAt((k * TILE_WIDTH + TILE_WIDTH / 2 - REFERENCE_X) / layer.speed);
+    const biome = biomeOf(i);
+    let ends = 0;
+    if (this.biomes[biome]?.ends) {
+      if (biomeOf(i - 1) !== biome) ends |= ENDS_LEFT;
+      if (biomeOf(i + 1) !== biome) ends |= ENDS_RIGHT;
+    }
+    return { biome, variant: ((i % VARIANTS) + VARIANTS) % VARIANTS, ends };
   }
 
   /**
@@ -350,16 +367,17 @@ export class Landscape {
    * @param {string} biomeId
    * @param {number} variant
    * @param {boolean} snowy
+   * @param {number} [ends=0]  on which sides the landscape changes (ENDS_LEFT, ENDS_RIGHT)
    */
-  keyOf(layer, biomeId, variant, snowy) {
-    return `${layer.id}|${biomeId}|${variant}|${snowy ? 's' : 'b'}`;
+  keyOf(layer, biomeId, variant, snowy, ends = 0) {
+    return `${layer.id}|${biomeId}|${variant}|${snowy ? 's' : 'b'}|${ends}`;
   }
 
   /**
    * @private
    * @param {LayerSpec} layer
    * @param {LandscapeView} view
-   * @returns {Array<{x: number, biome: string, variant: number}>}
+   * @returns {Array<{x: number, biome: string, variant: number, ends: number}>}
    */
   visibleTiles(layer, view) {
     const offset = view.distance * layer.speed;
@@ -374,17 +392,17 @@ export class Landscape {
    * @private
    * @param {CanvasRenderingContext2D} b
    * @param {LayerSpec} layer
-   * @param {{x: number, biome: string, variant: number}} t
+   * @param {{x: number, biome: string, variant: number, ends: number}} t
    * @param {number} cover
    */
   drawTileBody(b, layer, t, cover, tint = null) {
     const h = layer.bottom - layer.top;
     if (cover < 0.999) {
-      b.drawImage(this.bodyOf(this.tile(layer, t.biome, t.variant, false), tint), t.x, layer.top, TILE_WIDTH + SEAM, h);
+      b.drawImage(this.bodyOf(this.tile(layer, t.biome, t.variant, false, false, t.ends), tint), t.x, layer.top, TILE_WIDTH + SEAM, h);
     }
     if (cover > 0.001) {
       b.globalAlpha = cover;
-      b.drawImage(this.bodyOf(this.tile(layer, t.biome, t.variant, true), tint), t.x, layer.top, TILE_WIDTH + SEAM, h);
+      b.drawImage(this.bodyOf(this.tile(layer, t.biome, t.variant, true, false, t.ends), tint), t.x, layer.top, TILE_WIDTH + SEAM, h);
       b.globalAlpha = 1;
     }
   }
@@ -425,10 +443,11 @@ export class Landscape {
    * @param {number} variant
    * @param {boolean} snowy
    * @param {boolean} [ahead=false]  painted ahead (not on screen yet)
+   * @param {number} [ends=0]  on which sides the landscape changes (only for biomes with `ends`)
    * @returns {Tile}
    */
-  tile(layer, biomeId, variant, snowy, ahead = false) {
-    const tile = this.cache.get(this.keyOf(layer, biomeId, variant, snowy), () => {
+  tile(layer, biomeId, variant, snowy, ahead = false, ends = 0) {
+    const tile = this.cache.get(this.keyOf(layer, biomeId, variant, snowy, ends), () => {
       const ratio = this.ratioOf(layer);
       const req = { x: 0, y: layer.top, width: TILE_WIDTH, height: layer.bottom - layer.top, ratio };
       const body = createOffscreen(req);
@@ -438,6 +457,7 @@ export class Landscape {
         // the same seed for bare and snowy tiles: only the colours differ
         rng: rngFor(`${layer.id}|${biomeId}|${variant}`),
         pal: this.palette(snowy),
+        ends: { left: (ends & ENDS_LEFT) !== 0, right: (ends & ENDS_RIGHT) !== 0 },
         lights: () => (lights ??= createOffscreen(req)).ctx,
       };
       const biome = this.biomes[biomeId];

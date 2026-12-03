@@ -215,6 +215,8 @@ export function drawTree(c, p, x, groundY, h, lean, dots = null) {
  * @typedef {object} PaintContext
  * @property {import('../../core/random.js').Rng} rng  seeded for this tile
  * @property {Palette} pal
+ * @property {{left: boolean, right: boolean}} ends  the neighbour tile on that side is of another
+ *                                  biome (told only to biomes with `ends`; for the others both false)
  * @property {() => CanvasRenderingContext2D} lights  context for the night lights (created on demand)
  */
 
