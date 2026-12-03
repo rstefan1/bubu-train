@@ -34,7 +34,7 @@ import { BACKDROPS } from '../gfx/scenes/backdrops.js';
  * @property {string} name
  * @property {'large' | 'small'} size
  * @property {number} seed
- * @property {{kind: string, litFlag?: string}} [backdrop]
+ * @property {{kind: string, litFlag?: string, at?: number}} [backdrop]
  *
  * @typedef {object} SpanFeature
  * @property {'viaduct' | 'bridge' | 'tunnel'} type
@@ -1108,7 +1108,7 @@ const DEVA = devaLayout(1600);
 /** Landmarks are far away: they slide by slower than the station. */
 const BACKDROP_PARALLAX = 0.45;
 
-/** How far to the right of the station (stage units) the other landmarks stand. */
+/** How far to the right of the station (stage units) the other landmarks stand, unless the station says otherwise. */
 const LANDMARK_OFFSET = 430;
 /** …and how far they reach on both sides of their middle. */
 const LANDMARK_HALF = 320;
@@ -1125,12 +1125,12 @@ const LANDMARK_HALF = 320;
  * @param {boolean} lights
  */
 function drawBackdrop(c, v, f, lights) {
-  const b = /** @type {{kind: string, litFlag?: string}} */ (f.backdrop);
+  const b = /** @type {{kind: string, litFlag?: string, at?: number}} */ (f.backdrop);
   if (b.kind === 'deva-fortress') drawDeva(c, v, f, b, lights);
   else {
     const paint = BACKDROPS[b.kind];
     if (!paint) throw new Error(`Unknown landmark "${b.kind}"`);
-    const cx = (f.x - v.distance) * BACKDROP_PARALLAX + v.anchorX + v.bubuOffset + LANDMARK_OFFSET;
+    const cx = (f.x - v.distance) * BACKDROP_PARALLAX + v.anchorX + v.bubuOffset + (b.at ?? LANDMARK_OFFSET);
     if (cx < v.left - LANDMARK_HALF || cx > v.right + LANDMARK_HALF) return;
     paint(c, cx, NEAR_GROUND_Y + 4, lights);
   }
