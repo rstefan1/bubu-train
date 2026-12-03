@@ -31,6 +31,64 @@ export const EASTER_MISSIONS = {
         fact: 'Liliecii dorm ziua agățați cu capul în jos. Noaptea vânează țânțari și fluturi, așa că sunt prieteni ai livezilor.',
       },
     },
+    // Brădișoru de Jos → Dobrei: the beech forest and its first two viaducts
+    {
+      segment: 1,
+      from: 0.02,
+      to: 0.97,
+      type: 'photo',
+      config: {
+        id: 'photos-banat',
+        title: 'Fotografii din pădurea de fagi',
+        text: 'Când trenul trece pe un viaduct, caută un animal în vale. Atinge-l ca să-i faci o fotografie.',
+        animals: ['deer', 'fox'],
+        pace: { far: 480, slow: 120 },
+        fact: 'În pădurile de fag din Banat trăiesc cerbi, căprioare, vulpi și mistreți. Primăvara se nasc puii lor.',
+      },
+    },
+    // Dobrei → Lișava: the children of the villages wave at the train
+    {
+      segment: 2,
+      from: 0.05,
+      to: 0.95,
+      type: 'whistle',
+      config: {
+        id: 'whistle-banat',
+        title: 'Copiii din sate',
+        text: 'E Sâmbăta Mare, iar copiii ies lângă linie să vadă trenul. Când treci pe lângă ei, apasă „Fluieră!”.',
+        groups: 4,
+        greeting: 'Paște fericit, Bubu!',
+        pace: { far: 520, slow: 150, brake: 450, near: { ahead: 60, behind: 420 } },
+        fact: 'Trenul de pe Semmeringul bănățean a fost multă vreme singurul drum spre satele din munți. Copiii veneau la linie să-l vadă trecând.',
+      },
+    },
+    // Lișava → Ciudanovița: the Jitin viaduct, the highest of the line
+    {
+      segment: 3,
+      from: 0.02,
+      to: 0.95,
+      type: 'arches',
+      config: {
+        id: 'arches-jitin',
+        title: 'Viaductul Jitin',
+        text: 'O arcadă e golul rotunjit dintre doi stâlpi ai viaductului. Numără arcadele fiecărui viaduct!',
+        fact: 'Viaductul Jitin are 37 de metri înălțime: e cel mai înalt de pe linie. Viaductele de pe Semmeringul bănățean sunt din piatră și au peste 150 de ani.',
+      },
+    },
+    // Ciudanovița → Gârliște: the steepest climb of the line, after the spring rain
+    {
+      segment: 4,
+      from: 0.02,
+      to: 0.9,
+      type: 'sand',
+      config: {
+        id: 'sand-garliste',
+        title: 'Urcușul pe șinele ude',
+        text: 'Urcăm cea mai grea rampă a liniei, iar ploaia a udat șinele. Când roțile patinează și scot scântei, apasă „Nisip!”.',
+        slips: 3,
+        fact: 'Locomotivele au cutii cu nisip lângă roți. Nisipul pus pe șine le ajută să nu alunece la urcare, pe ploaie sau pe gheață.',
+      },
+    },
     // Gârliște → Anina: the longest tunnel of the line, right after the station
     {
       segment: 5,
