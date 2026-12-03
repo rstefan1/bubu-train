@@ -32,6 +32,7 @@ import { GameState } from '../../shared/js/game/state.js';
 import { Journey } from '../../shared/js/journey/journey.js';
 import { Route } from '../../shared/js/journey/route.js';
 import { MissionDirector } from '../../shared/js/missions/director.js';
+import { FishingMission } from '../../shared/js/missions/fishing-mission.js';
 import { KiteMission } from '../../shared/js/missions/kite-mission.js';
 import { ThrowMission } from '../../shared/js/missions/throw-mission.js';
 import { loadBubu } from '../../shared/js/train/bubu.js';
@@ -57,6 +58,7 @@ iconizeTree();
 
 /** Mission types used by the summer journey. */
 const MISSION_TYPES = {
+  fishing: FishingMission,
   kite: KiteMission,
   throw: ThrowMission,
 };

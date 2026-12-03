@@ -30,6 +30,22 @@ export const SEASIDE_MISSIONS = {
     },
   ],
   stations: {
+    fetesti: {
+      ambience: 'fields',
+      type: 'fishing',
+      config: {
+        id: 'fishing-fetesti',
+        title: 'La pescuit pe Borcea',
+        text: 'Atinge apa ca să arunci undița. Când pluta se scufundă, atinge repede, apoi ține apăsat ca să tragi peștele. Dacă firul ajunge la roșu, dă drumul puțin!',
+        fish: [
+          { name: 'Caras', color: '#c9a227', size: 0.7 },
+          { name: 'Crap', color: '#a1887f', size: 1 },
+          { name: 'Șalău', color: '#90a4ae', size: 1.25 },
+        ],
+        doneText: 'Trei pești frumoși, înapoi în Dunăre!',
+        fact: 'Borcea e un braț al Dunării. În Dunăre trăiesc peste 100 de feluri de pești, printre care crapul, șalăul și somnul.',
+      },
+    },
     'eforie-nord': {
       ambience: 'beach',
       type: 'throw',
