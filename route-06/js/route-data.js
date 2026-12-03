@@ -46,14 +46,14 @@ export const HARVEST_ROUTE = {
     },
     // Tălmaciu → Podu Olt: more orchards, and over the Olt, just before its station
     {
-      duration: 24,
+      duration: 16,
       biomes: [[0, 'orchard'], [0.6, 'woods']],
       features: [{ type: 'bridge', at: 0.6, length: 900, depth: 240, water: true }],
       train: 'harvest',
     },
     // Podu Olt → Turnu Roșu: a short ride to the mouth of the gorge
     {
-      duration: 20,
+      duration: 14,
       biomes: [[0, 'woods'], [0.5, 'gorge']],
       train: 'harvest',
     },
@@ -67,13 +67,13 @@ export const HARVEST_ROUTE = {
     },
     // Lotru → Cozia: the gorge again, the Cozia mountain on the left
     {
-      duration: 28,
+      duration: 16,
       biomes: [[0, 'gorge']],
       train: 'harvest',
     },
     // Cozia → Călimănești: past the monastery, into the spa town
     {
-      duration: 20,
+      duration: 14,
       biomes: [[0, 'gorge'], [0.6, 'city']],
       train: 'harvest',
     },
