@@ -104,8 +104,8 @@ export class ThrowMission extends SceneMission {
     const W = stage.viewRight - left;
     const h = bottom - top;
     const tall = h > W;
-    const sea = top + h * (tall ? 0.4 : 0.28);
-    const shore = top + h * (this.config.thing === 'lifebuoy' ? (tall ? 0.78 : 0.72) : (tall ? 0.6 : 0.5));
+    const sea = top + h * (this.config.thing === 'lifebuoy' ? (tall ? 0.4 : 0.28) : (tall ? 0.26 : 0.24));
+    const shore = top + h * (this.config.thing === 'lifebuoy' ? (tall ? 0.78 : 0.72) : (tall ? 0.42 : 0.42));
     const s = Math.min(h * 0.07, W * (tall ? 0.065 : 0.04)) * Math.min(1.4, stage.ui);
     // Bubu's hand (where the thing leaves from)
     const tower = this.config.thing === 'lifebuoy';
@@ -380,7 +380,7 @@ export class ThrowMission extends SceneMission {
       }
     } else if (this.config.thing === 'frisbee') {
       const jump = caught ? Math.max(0, Math.sin(Math.min(1, this.stepT * 2) * Math.PI)) * s * 2 : 0;
-      drawDog(c, q.x, q.y - jump, s / 40, this.time, { running: caught });
+      drawDog(c, q.x, q.y - jump, s / 30, this.time, { running: caught });
       if (caught) drawFrisbee(c, q.x - s * 1.1, q.y - jump - s * 1.3, s * 0.6);
     } else {
       drawBeachKid(c, q.x, q.y, s, SUITS[this.index % SUITS.length], HAIRS[this.index % HAIRS.length], this.time, !caught || this.stepT < 0.6);
