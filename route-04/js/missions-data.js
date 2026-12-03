@@ -128,6 +128,36 @@ export const EASTER_MISSIONS = {
         fact: 'Curcubeul apare când soarele luminează picăturile de ploaie. Fiecare picătură desface lumina albă în cele 7 culori.',
       },
     },
+    anina: {
+      ambience: 'night',
+      type: 'easter-light',
+      config: {
+        id: 'light-anina',
+        title: 'Noaptea de Înviere',
+        text: 'Am ajuns la Anina! Așteptăm cu toții miezul nopții la biserică. Apoi trage lumina de la o lumânare la alta, ca să aibă toată lumea lumină.',
+        people: 6,
+        midnight: 24 * 60,
+        doneText: 'Toată lumea are lumină, iar clopotele bat de Înviere!',
+        fact: 'În noaptea de Înviere, la miezul nopții, preotul iese din biserică cu o lumânare aprinsă. Lumina trece apoi de la un om la altul.',
+      },
+      then: [
+        {
+          type: 'egg-tapping',
+          config: {
+            id: 'tapping-anina',
+            title: 'Ciocnitul ouălor',
+            text: 'După slujbă, toată lumea ciocnește ouă! Ține degetul apăsat ca să iei avânt, apoi dă-i drumul când acul e în zona verde.',
+            rounds: [
+              { name: 'Ana', dye: '#43a047' },
+              { name: 'Bunicul', dye: '#8e24aa' },
+              { name: 'Bubu', dye: '#d32f2f' },
+            ],
+            doneText: 'Oul tău a rămas întreg: ești campionul ciocnitului!',
+            fact: 'Când ciocnim ouăle, spunem „Hristos a înviat!” și răspundem „Adevărat a înviat!”. Oul roșu e cel mai vechi semn al Paștelui la români.',
+          },
+        },
+      ],
+    },
   },
   moments: [],
 };

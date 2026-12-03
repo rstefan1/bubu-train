@@ -30,7 +30,9 @@ import { Journey } from '../../shared/js/journey/journey.js';
 import { Route } from '../../shared/js/journey/route.js';
 import { MissionDirector } from '../../shared/js/missions/director.js';
 import { BeePathsMission } from '../../shared/js/missions/bee-paths-mission.js';
+import { EasterLightMission } from '../../shared/js/missions/easter-light-mission.js';
 import { EggPaintingMission } from '../../shared/js/missions/egg-painting-mission.js';
+import { EggTappingMission } from '../../shared/js/missions/egg-tapping-mission.js';
 import { FlashlightMission } from '../../shared/js/missions/flashlight-mission.js';
 import { HerdingMission } from '../../shared/js/missions/herding-mission.js';
 import { NestMission } from '../../shared/js/missions/nest-mission.js';
@@ -60,7 +62,9 @@ iconizeTree();
 /** Mission types used by the Easter journey. */
 const MISSION_TYPES = {
   'bee-paths': BeePathsMission,
+  'easter-light': EasterLightMission,
   'egg-painting': EggPaintingMission,
+  'egg-tapping': EggTappingMission,
   flashlight: FlashlightMission,
   herding: HerdingMission,
   nest: NestMission,
