@@ -191,5 +191,34 @@ export const HARVEST_MISSIONS = {
       },
     },
   },
-  moments: [],
+  moments: [
+    {
+      segment: 1,
+      at: 0.5,
+      kicker: 'Uite!',
+      title: 'Oltul',
+      text: 'Trecem peste Olt! De aici, râul și trenul merg împreună, prin munți, până la Călimănești.',
+    },
+    {
+      segment: 2,
+      at: 0.55,
+      kicker: 'Uite!',
+      title: 'Defileul Oltului',
+      text: 'Intrăm printre munți! Oltul și-a săpat drumul prin Carpați, iar linia ferată merge chiar pe malul lui.',
+    },
+    {
+      segment: 4,
+      at: 0.45,
+      kicker: 'Știai că?',
+      title: 'Muntele Cozia',
+      text: 'În stânga se înalță muntele Cozia. Pe stâncile lui trăiesc capre negre, care sar ușor din piatră în piatră.',
+    },
+    {
+      segment: 5,
+      at: 0.4,
+      kicker: 'Aproape am ajuns!',
+      title: 'Târgul ne așteaptă',
+      text: 'Încă puțin și ajungem la Călimănești. Negustorii din târg au ieșit deja să vadă trenul recoltei!',
+    },
+  ],
 };
