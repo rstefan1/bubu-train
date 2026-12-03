@@ -29,6 +29,46 @@ export const HARVEST_MISSIONS = {
     },
   ],
   stations: {
+    'turnu-rosu': {
+      ambience: 'fields',
+      type: 'packing',
+      config: {
+        id: 'packing-turnu-rosu',
+        title: 'Lăzile cu struguri',
+        text: 'Podgorenii au adus lăzi cu struguri. Încarcă-le pe ultimul vagon, fără să rămână niciun loc gol. Lăzile au forme diferite: gândește-te bine!',
+        board: [
+          'AABBCC',
+          'ADDBEC',
+          'FDGGEE',
+          'FFGHHH',
+        ],
+        fruits: { A: 'grapes', B: 'grapes', C: 'grapes', D: 'grapes', E: 'grapes', F: 'grapes', G: 'grapes', H: 'grapes' },
+        flags: ['loaded-grapes'],
+        result: 'Strugurii sunt pe vagon!',
+        doneText: 'Toate cele patru vagoane sunt pline. Mergem la târg!',
+        fact: 'Turnu Roșu își are numele de la un turn vechi de apărare, de lângă Olt. Se spune că zidurile lui s-au înroșit în urma unei bătălii.',
+      },
+    },
+    talmaciu: {
+      ambience: 'fields',
+      type: 'packing',
+      config: {
+        id: 'packing-talmaciu',
+        title: 'Încărcăm vagoanele',
+        text: 'Lăzile cu gutui și dovleci trebuie încărcate pe vagon. Trage-le pe vagon așa încât să nu rămână niciun loc gol!',
+        board: [
+          'AABBBC',
+          'ADDEEC',
+          'FDDEEC',
+          'FFGGHH',
+        ],
+        fruits: { A: 'quinces', B: 'quinces', C: 'quinces', D: 'pumpkins', E: 'pumpkins', F: 'quinces', G: 'pumpkins', H: 'quinces' },
+        flags: ['loaded-quinces', 'loaded-pumpkins'],
+        result: 'Gutuile și dovlecii sunt pe vagoane!',
+        doneText: 'Vagoanele 2 și 3 sunt pline, fără niciun loc gol!',
+        fact: 'Gutuia seamănă cu un măr galben, dar e tare și acrișoară. Din ea se face o dulceață foarte parfumată.',
+      },
+    },
     sibiu: {
       ambience: 'station',
       type: 'driver-check',

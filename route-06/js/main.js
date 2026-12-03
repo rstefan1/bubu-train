@@ -34,6 +34,7 @@ import { Journey } from '../../shared/js/journey/journey.js';
 import { Route } from '../../shared/js/journey/route.js';
 import { MissionDirector } from '../../shared/js/missions/director.js';
 import { DriverCheckMission } from '../../shared/js/missions/driver-check-mission.js';
+import { PackingMission } from '../../shared/js/missions/packing-mission.js';
 import { SignalsMission } from '../../shared/js/missions/signals-mission.js';
 import { loadBubu } from '../../shared/js/train/bubu.js';
 import { ChapterScreens } from '../../shared/js/ui/chapter-screens.js';
@@ -59,6 +60,7 @@ iconizeTree();
 /** Mission types used by the autumn journey. */
 const MISSION_TYPES = {
   'driver-check': DriverCheckMission,
+  packing: PackingMission,
   signals: SignalsMission,
 };
 
