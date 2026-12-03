@@ -27,6 +27,20 @@ export const HARVEST_MISSIONS = {
         fact: 'Semnalul de cale ferată e ca semaforul de pe stradă: roșu înseamnă stai, verde înseamnă poți merge.',
       },
     },
+    // Turnu Roșu → Lotru: the gorge of the Olt, rafters on the river beside the line
+    {
+      segment: 3,
+      from: 0.06,
+      to: 0.94,
+      type: 'raft',
+      config: {
+        id: 'raft-olt',
+        title: 'Cu pluta pe Olt',
+        text: 'Pe Olt, chiar lângă linie, coboară plutele! Bubu încearcă una. Mișcă degetul stânga-dreapta ca să ocolești stâncile.',
+        rocks: 12,
+        fact: 'Defileul Oltului desparte munții Carpați. Pe vremuri, plutașii coborau pe Olt bușteni legați între ei, ca pe niște plute uriașe.',
+      },
+    },
   ],
   stations: {
     'podu-olt': {
