@@ -56,6 +56,7 @@ import { devaLayout, drawDevaFortress, drawDevaTorches } from '../gfx/scenes/dev
  * @property {number} bubuOffset  train x of Bubu's window (negative)
  * @property {number} time
  * @property {ReadonlySet<string>} flags   what the player changed in the world
+ * @property {FeatureColors} colors  the colours of the season's ground (TrackFeatures#colors)
  */
 
 /** How far a station reaches on both sides of its centre. */
@@ -63,17 +64,43 @@ const STATION_HALF = 460;
 /** Top of a tunnel tube (just above the pantograph). */
 const TUBE_TOP = TRACK_Y - 268;
 
-const GROUND_TOP = [hexToRgb(paletteFor(false).ground), hexToRgb(paletteFor(true).ground)];
-const GROUND_DEEP = [hexToRgb(paletteFor(false).groundDeep), hexToRgb(paletteFor(true).groundDeep)];
-const VALLEY_BARE = hexToRgb('#7f9d68');
-const VALLEY_SNOWY = hexToRgb('#c8d6ea');
-const ROCK_BARE = hexToRgb('#8d7f6e');
-const ROCK_SNOWY = hexToRgb('#a7a6b0');
+/**
+ * The colours of the ground the features stand on, bare and snowy (the
+ * snowy ones are mixed in with the snow cover), taken from the palette of
+ * the journey's season.
+ * @typedef {object} FeatureColors
+ * @property {[Rgb, Rgb]} groundTop   the near ground, top
+ * @property {[Rgb, Rgb]} groundDeep  the near ground, bottom
+ * @property {[Rgb, Rgb]} valley      the far side of a valley
+ * @property {[Rgb, Rgb]} rock        the rock of a tunnel's mountain
+ */
+
+/** @typedef {import('../gfx/color.js').Rgb} Rgb */
+
+/**
+ * @param {(snowy: boolean) => import('./biomes/terrain.js').Palette} palette
+ * @returns {FeatureColors}
+ */
+function featureColors(palette) {
+  const [bare, snowy] = [palette(false), palette(true)];
+  const pair = (/** @type {string} */ a, /** @type {string} */ b) => /** @type {[Rgb, Rgb]} */ ([hexToRgb(a), hexToRgb(b)]);
+  return {
+    groundTop: pair(bare.ground, snowy.ground),
+    groundDeep: pair(bare.groundDeep, snowy.groundDeep),
+    valley: pair(bare.valley ?? '#7f9d68', snowy.valley ?? '#c8d6ea'),
+    rock: pair(bare.rock ?? '#8d7f6e', snowy.rock ?? '#a7a6b0'),
+  };
+}
 
 export class TrackFeatures {
-  /** @param {Feature[]} features */
-  constructor(features) {
+  /**
+   * @param {Feature[]} features
+   * @param {(snowy: boolean) => import('./biomes/terrain.js').Palette} [palette]  the season's colours (winter by default)
+   */
+  constructor(features, palette = paletteFor) {
     this.features = features;
+    /** The colours of the ground, for the view (see FeatureView.colors). */
+    this.colors = featureColors(palette);
   }
 
   /**
@@ -263,14 +290,15 @@ function drawValley(c, v, f, kind) {
   const depth = f.depth;
   // the same gradient as the near tiles, so the slopes join the ground seamlessly
   const ground = c.createLinearGradient(0, NEAR_GROUND_Y, 0, 860);
-  ground.addColorStop(0, css(mixRgb(GROUND_TOP[0], GROUND_TOP[1], v.cover)));
-  ground.addColorStop(1, css(mixRgb(GROUND_DEEP[0], GROUND_DEEP[1], v.cover)));
+  ground.addColorStop(0, css(mixRgb(v.colors.groundTop[0], v.colors.groundTop[1], v.cover)));
+  ground.addColorStop(1, css(mixRgb(v.colors.groundDeep[0], v.colors.groundDeep[1], v.cover)));
   const rng = createRng(f.seed);
 
   // 1. the far side of the valley, seen through the opening
   const far = c.createLinearGradient(0, NEAR_GROUND_Y, 0, NEAR_GROUND_Y + depth + 60);
-  far.addColorStop(0, css(mixRgb(VALLEY_BARE, VALLEY_SNOWY, v.cover)));
-  far.addColorStop(1, css(mixRgb(mixRgb(VALLEY_BARE, [40, 70, 60], 0.4), mixRgb(VALLEY_SNOWY, [120, 140, 175], 0.4), v.cover)));
+  const [valleyBare, valleySnowy] = v.colors.valley;
+  far.addColorStop(0, css(mixRgb(valleyBare, valleySnowy, v.cover)));
+  far.addColorStop(1, css(mixRgb(mixRgb(valleyBare, [40, 70, 60], 0.4), mixRgb(valleySnowy, [120, 140, 175], 0.4), v.cover)));
   c.fillStyle = far;
   c.fillRect(x0, NEAR_GROUND_Y - 2, w, v.bottom - NEAR_GROUND_Y + 2);
   // distant firs on the far slope
@@ -348,7 +376,7 @@ function drawValley(c, v, f, kind) {
   }
   // 7. low drifts at their feet: below their boughs, the cut would still show
   //    what the landscape has there (a cabin, a rock) sliced straight down
-  c.fillStyle = css(mixRgb(GROUND_TOP[0], GROUND_TOP[1], v.cover));
+  c.fillStyle = css(mixRgb(v.colors.groundTop[0], v.colors.groundTop[1], v.cover));
   c.beginPath();
   for (const [edge, dir] of [[x0, -1], [x1, 1]]) {
     for (const [dx, rx, ry] of [[-14, 46, 30], [34, 52, 38], [84, 44, 28]]) {
@@ -596,7 +624,7 @@ function drawTunnelHill(c, v, f) {
  * @param {number} shade  1 = full brightness
  */
 function rockColor(v, shade) {
-  const rgb = mixRgb(ROCK_BARE, ROCK_SNOWY, v.cover * 0.5);
+  const rgb = mixRgb(v.colors.rock[0], v.colors.rock[1], v.cover * 0.5);
   return css(/** @type {[number, number, number]} */ (rgb.map(ch => ch * shade)));
 }
 
@@ -995,7 +1023,7 @@ function drawBackdrop(c, v, f, lights) {
 
   c.save();
   if (!lights) {
-    c.fillStyle = css(mixRgb(GROUND_TOP[0], GROUND_TOP[1], v.cover));
+    c.fillStyle = css(mixRgb(v.colors.groundTop[0], v.colors.groundTop[1], v.cover));
     c.beginPath();
     c.moveTo(cx - plateau - slope - 10, NEAR_GROUND_Y + 6);
     for (let x = cx - plateau - slope; x <= cx + plateau + slope; x += 12) c.lineTo(x, hillY(x));
@@ -1003,7 +1031,7 @@ function drawBackdrop(c, v, f, lights) {
     c.closePath();
     c.fill();
     // rocks where the walls meet the hill
-    c.fillStyle = css(mixRgb(ROCK_BARE, ROCK_SNOWY, v.cover * 0.5));
+    c.fillStyle = css(mixRgb(v.colors.rock[0], v.colors.rock[1], v.cover * 0.5));
     for (const dx of [-plateau + 10, -120, 40, plateau - 30]) {
       c.beginPath();
       c.ellipse(cx + dx, base + 10, 34, 14, 0, Math.PI, 0);
