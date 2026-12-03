@@ -38,9 +38,11 @@ import { FishingMission } from '../../shared/js/missions/fishing-mission.js';
 import { KiteMission } from '../../shared/js/missions/kite-mission.js';
 import { LighthouseMission } from '../../shared/js/missions/lighthouse-mission.js';
 import { LockMission } from '../../shared/js/missions/lock-mission.js';
+import { PassingTrainMission } from '../../shared/js/missions/passing-train-mission.js';
 import { SandDrawingMission } from '../../shared/js/missions/sand-drawing-mission.js';
 import { ThrowMission } from '../../shared/js/missions/throw-mission.js';
 import { WatermelonMission } from '../../shared/js/missions/watermelon-mission.js';
+import { WhistleMission } from '../../shared/js/missions/whistle-mission.js';
 import { loadBubu } from '../../shared/js/train/bubu.js';
 import { ChapterScreens } from '../../shared/js/ui/chapter-screens.js';
 import { Hud } from '../../shared/js/ui/hud.js';
@@ -70,8 +72,10 @@ const MISSION_TYPES = {
   kite: KiteMission,
   lighthouse: LighthouseMission,
   lock: LockMission,
+  'passing-train': PassingTrainMission,
   'sand-drawing': SandDrawingMission,
   throw: ThrowMission,
+  whistle: WhistleMission,
   watermelon: WatermelonMission,
 };
 

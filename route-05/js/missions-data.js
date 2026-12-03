@@ -28,6 +28,38 @@ export const SEASIDE_MISSIONS = {
         fact: 'Bărăganul e o câmpie foarte întinsă, fără dealuri. Vântul bate liber aici, iar vara se coace grâul cât vezi cu ochii.',
       },
     },
+    // Cernavodă Pod → Medgidia: children by the line in the villages of Dobrogea
+    {
+      segment: 2,
+      from: 0.04,
+      to: 0.97,
+      type: 'whistle',
+      config: {
+        id: 'whistle-dobrogea',
+        title: 'Copiii din vacanță',
+        text: 'Și copiii din satele Dobrogei sunt în vacanță! Când treci pe lângă ei, apasă „Fluieră!” ca să-i saluți.',
+        groups: 4,
+        greeting: 'Vacanță plăcută, Bubu!',
+        clothes: 'summer',
+        pace: { far: 520, slow: 150, brake: 450, near: { ahead: 60, behind: 420 } },
+        fact: 'În Dobrogea bat vânturi puternice, așa că pe dealurile ei s-au construit multe turbine de vânt, care fac curent electric.',
+      },
+    },
+    // Medgidia → Constanța: freight trains going to the port
+    {
+      segment: 3,
+      from: 0.05,
+      to: 0.97,
+      type: 'passing-train',
+      config: {
+        id: 'wagons-port',
+        title: 'Trenul spre port',
+        text: 'Pe linia de alături trece un tren de marfă spre portul Constanța. În colț vezi ce vagon trebuie să găsești: atinge-l când trece!',
+        wagons: ['tank', 'covered', 'coal', 'tank', 'logs', 'covered', 'coal', 'tank', 'logs', 'covered'],
+        finds: 3,
+        fact: 'La portul Constanța ajung trenuri cu cereale, cărbune, lemn și petrol. De acolo, mărfurile pleacă cu vapoarele în toată lumea.',
+      },
+    },
   ],
   stations: {
     mangalia: {
@@ -176,5 +208,41 @@ export const SEASIDE_MISSIONS = {
       },
     },
   },
-  moments: [],
+  moments: [
+    {
+      segment: 1,
+      at: 0.55,
+      kicker: 'Uite!',
+      title: 'Podul peste Dunăre',
+      text: 'Trecem Dunărea! Alături se vede podul vechi, construit de inginerul Anghel Saligny acum mai bine de 125 de ani.',
+    },
+    {
+      segment: 4,
+      at: 0.5,
+      kicker: 'Uite!',
+      title: 'Canalul spre mare',
+      text: 'Sub noi e Canalul Dunăre–Marea Neagră. Pe el navele merg direct de la Dunăre până la mare.',
+    },
+    {
+      segment: 5,
+      at: 0.45,
+      kicker: 'Surpriză',
+      title: 'Marea!',
+      text: 'Uite marea! Bubu o vede prima oară în vara asta.',
+    },
+    {
+      segment: 6,
+      at: 0.35,
+      kicker: 'Știai că?',
+      title: 'Lacul Techirghiol',
+      text: 'Lângă Eforie e lacul Techirghiol, mai sărat decât marea. Oamenii se ung cu nămolul lui negru, care e bun pentru sănătate.',
+    },
+    {
+      segment: 7,
+      at: 0.4,
+      kicker: 'Știai că?',
+      title: 'Olimp, Neptun, Saturn',
+      text: 'Trecem pe lângă stațiuni cu nume de zei și de planete: Olimp, Neptun, Jupiter, Venus și Saturn.',
+    },
+  ],
 };
