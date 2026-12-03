@@ -33,6 +33,7 @@ import { Journey } from '../../shared/js/journey/journey.js';
 import { Route } from '../../shared/js/journey/route.js';
 import { MissionDirector } from '../../shared/js/missions/director.js';
 import { BeachBagMission } from '../../shared/js/missions/beach-bag-mission.js';
+import { DifferencesMission } from '../../shared/js/missions/differences-mission.js';
 import { FishingMission } from '../../shared/js/missions/fishing-mission.js';
 import { KiteMission } from '../../shared/js/missions/kite-mission.js';
 import { LighthouseMission } from '../../shared/js/missions/lighthouse-mission.js';
@@ -63,6 +64,7 @@ iconizeTree();
 /** Mission types used by the summer journey. */
 const MISSION_TYPES = {
   'beach-bag': BeachBagMission,
+  differences: DifferencesMission,
   fishing: FishingMission,
   kite: KiteMission,
   lighthouse: LighthouseMission,
