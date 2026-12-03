@@ -1,14 +1,54 @@
 /**
- * @file The missions of the Easter journey.
+ * @file The missions of the Easter journey: what Bubu does on the way and at
+ * every station, on Holy Saturday, on the oldest mountain railway in Romania.
  *
- * None yet: the journey is first built without them, so its landscape,
- * stations, tunnels and viaducts can be looked at. The missions planned for
- * every stop are in the routes plan; they will be added here one by one.
+ * Bubu is the gardener of the spring: she paints eggs at Oravița, finds her
+ * way through the dark tunnels with a flashlight, helps the shepherd, the
+ * bees and the swallows, and at Anina waits with everyone for the night of
+ * the Resurrection.
+ *
+ * Every mission's `fact` teaches something true about the railway or the
+ * places it passes. No brand or company names.
  */
 
 /** @type {import('../../shared/js/missions/director.js').MissionPlan} */
 export const EASTER_MISSIONS = {
-  travel: [],
+  travel: [
+    // Oravița → Brădișoru de Jos: the first tunnel of the line
+    {
+      segment: 0,
+      from: 0.3,
+      to: 0.99,
+      type: 'flashlight',
+      config: {
+        id: 'flashlight-bats',
+        title: 'Liliecii din tunel',
+        text: 'Intrăm în primul tunel, unde e întuneric beznă! Plimbă lanterna cu degetul pe tavanul tunelului și găsește cei 4 lilieci care dorm.',
+        finds: 'bats',
+        count: 4,
+        mode: 'crawl',
+        doneText: 'Liliecii s-au trezit și au zburat afară, în pădure.',
+        fact: 'Liliecii dorm ziua agățați cu capul în jos. Noaptea vânează țânțari și fluturi, așa că sunt prieteni ai livezilor.',
+      },
+    },
+    // Gârliște → Anina: the longest tunnel of the line, right after the station
+    {
+      segment: 5,
+      from: 0.02,
+      to: 0.99,
+      type: 'flashlight',
+      config: {
+        id: 'flashlight-lambs',
+        title: 'Mieii din tunelul mare',
+        text: 'Trenul se oprește în tunel: s-au rătăcit 4 miei! Caută-i cu lanterna în nișele din perete.',
+        finds: 'lambs',
+        count: 4,
+        mode: 'stop',
+        doneText: 'Toți mieii sunt în tren. Ciobanul îi așteaptă la Anina!',
+        fact: 'Tunelul de la Gârliște are 660 de metri: e cel mai lung de pe linie. În pereții tunelurilor sunt nișe în care muncitorii se puteau feri de tren.',
+      },
+    },
+  ],
   stations: {},
   moments: [],
 };
