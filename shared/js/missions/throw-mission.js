@@ -85,7 +85,7 @@ export class ThrowMission extends SceneMission {
 
   /** @private */
   get icon() {
-    return { lifebuoy: '🛟', frisbee: '🐕', ball: '⛱️' }[this.config.thing];
+    return { lifebuoy: '🛟', frisbee: '🐕', ball: '⛱' }[this.config.thing];
   }
 
   /** @returns {Target} */
