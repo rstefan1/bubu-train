@@ -11,8 +11,10 @@
  * journey picks one of the skies below, for the hours it crosses: the night
  * of Christmas (an afternoon, the whole night and the next morning), a
  * winter day (from sunrise to the late afternoon), New Year's Eve (from
- * the morning to past midnight), a long summer day (from dawn to dusk) or a
- * summer night (an afternoon, the short night and the sunrise).
+ * the morning to past midnight), a long summer day (from dawn to dusk), a
+ * summer night (an afternoon, the short night and the sunrise), the Easter
+ * of spring (a morning, the afternoon and the night of the Resurrection, past
+ * midnight) or an autumn day (from sunrise to dusk).
  */
 
 import { hexToRgb, mixRgb, css } from '../gfx/color.js';
@@ -106,6 +108,37 @@ const SUMMER_NIGHT_KEYS = [
   { t: DAY + 7 * 60 + 30, top: '#3f93e8', mid: '#94cdf6', bottom: '#e3f4ff', wash: '#ffffff', washAlpha: 0, night: 0 },
 ];
 
+/**
+ * @type {LightKey[]} Easter, early in May: a fresh spring morning (the sun
+ * is up soon after six), a bright day, the sunset after eight and the night
+ * of the Resurrection, until after midnight.
+ */
+const EASTER_KEYS = [
+  { t: 6 * 60 + 40, top: '#5d7fc8', mid: '#f3b49a', bottom: '#ffd98a', wash: '#ff9a5a', washAlpha: 0.12, night: 0.04 },
+  { t: 8 * 60, top: '#4a9be8', mid: '#a2d4f6', bottom: '#eaf7ff', wash: '#ffffff', washAlpha: 0, night: 0 },
+  { t: 17 * 60 + 30, top: '#4a9be8', mid: '#a2d4f6', bottom: '#eaf7ff', wash: '#ffffff', washAlpha: 0, night: 0 },
+  { t: 18 * 60 + 50, top: '#5a98df', mid: '#a5c8ee', bottom: '#ffe6bf', wash: '#ffbe78', washAlpha: 0.07, night: 0 },
+  { t: 19 * 60 + 55, top: '#4b62b0', mid: '#ea8c7a', bottom: '#ffc46b', wash: '#ff8a4a', washAlpha: 0.17, night: 0.1 },
+  { t: 20 * 60 + 40, top: '#25306e', mid: '#7b5a9e', bottom: '#f08a78', wash: '#46328a', washAlpha: 0.35, night: 0.6 },
+  { t: 21 * 60 + 25, top: '#050b2c', mid: '#132a66', bottom: '#30508f', wash: '#0c1640', washAlpha: 0.55, night: 1 },
+  { t: DAY + 2 * 60, top: '#050b2c', mid: '#132a66', bottom: '#30508f', wash: '#0c1640', washAlpha: 0.55, night: 1 },
+];
+
+/**
+ * @type {LightKey[]} An autumn day, early in October: a pink sunrise, a
+ * soft golden morning, a paler blue sky than in summer, a long golden
+ * afternoon and the sunset before seven.
+ */
+const AUTUMN_DAY_KEYS = [
+  { t: 7 * 60, top: '#1a2456', mid: '#7a4f8f', bottom: '#f2a07a', wash: '#503278', washAlpha: 0.33, night: 0.6 },
+  { t: 7 * 60 + 45, top: '#5d7fc8', mid: '#f3b49a', bottom: '#ffd98a', wash: '#ff9a5a', washAlpha: 0.13, night: 0.04 },
+  { t: 9 * 60 + 15, top: '#5b98da', mid: '#a9cdee', bottom: '#f6ead2', wash: '#ffcf8a', washAlpha: 0.05, night: 0 },
+  { t: 15 * 60, top: '#5b98da', mid: '#a9cdee', bottom: '#f6ead2', wash: '#ffcf8a', washAlpha: 0.05, night: 0 },
+  { t: 17 * 60, top: '#5a8fd2', mid: '#c6b8d8', bottom: '#ffd79a', wash: '#ffa860', washAlpha: 0.12, night: 0 },
+  { t: 18 * 60 + 25, top: '#4b62b0', mid: '#ea8c7a', bottom: '#ffc46b', wash: '#ff8a4a', washAlpha: 0.17, night: 0.1 },
+  { t: 19 * 60 + 10, top: '#25306e', mid: '#7b5a9e', bottom: '#f08a78', wash: '#46328a', washAlpha: 0.35, night: 0.6 },
+];
+
 /** @param {LightKey[]} keys */
 const parse = keys => keys.map(k => ({
   ...k,
@@ -190,12 +223,32 @@ function summerSun(minutes) {
 }
 
 /**
+ * Where the sun is on a day whose sunrise and sunset are given: up on the
+ * left, at most `height` above the horizon at midday, down on the right.
+ * @param {number} sunrise  minutes
+ * @param {number} sunset
+ * @param {number} height
+ * @returns {(minutes: number) => {x: number, y: number, alpha: number}}
+ */
+function sunOfDay(sunrise, sunset, height) {
+  return minutes => {
+    const k = ((minutes % DAY) - sunrise) / (sunset - sunrise);
+    const u = clamp(k, -0.05, 1.05);
+    return { x: lerp(0.1, 0.9, u), y: HORIZON - height * Math.sin(clamp(u, 0, 1) * Math.PI), alpha: k > -0.04 && k < 1.04 ? 1 : 0 };
+  };
+}
+
+/** The sun of early May (the Easter journey) and of early October. */
+const easterSun = sunOfDay(6 * 60 + 5, 20 * 60 + 25, 390);
+const autumnSun = sunOfDay(7 * 60 + 20, 18 * 60 + 55, 330);
+
+/**
  * @typedef {object} SkyPlan
  * @property {ReturnType<typeof parse>} keys
  * @property {(minutes: number) => {x: number, y: number, alpha: number}} sun
  */
 
-/** @typedef {'night' | 'day' | 'newYear' | 'summerDay' | 'summerNight'} SkyId */
+/** @typedef {'night' | 'day' | 'newYear' | 'summerDay' | 'summerNight' | 'easter' | 'autumnDay'} SkyId */
 
 /** @type {Readonly<Record<SkyId, SkyPlan>>} */
 const SKIES = Object.freeze({
@@ -204,6 +257,8 @@ const SKIES = Object.freeze({
   newYear: { keys: parse(NEW_YEAR_KEYS), sun: newYearSun },
   summerDay: { keys: parse(SUMMER_DAY_KEYS), sun: summerSun },
   summerNight: { keys: parse(SUMMER_NIGHT_KEYS), sun: summerSun },
+  easter: { keys: parse(EASTER_KEYS), sun: easterSun },
+  autumnDay: { keys: parse(AUTUMN_DAY_KEYS), sun: autumnSun },
 });
 
 /**
