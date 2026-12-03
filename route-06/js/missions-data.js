@@ -43,6 +43,22 @@ export const HARVEST_MISSIONS = {
     },
   ],
   stations: {
+    calimanesti: {
+      ambience: 'station',
+      type: 'harvest-fair',
+      config: {
+        id: 'fair-calimanesti',
+        title: 'Târgul de toamnă',
+        text: 'Am ajuns la târg! Fiecare negustor are pe tarabă lista cu ce a cerut. Trage fructele din lăzile trenului la tarabele care le-au cerut.',
+        stalls: [
+          { name: 'Tanti Ileana', wants: { apples: 3, quinces: 1 } },
+          { name: 'Nea Vasile', wants: { pumpkins: 2, apples: 1 } },
+          { name: 'Bunica Lina', wants: { grapes: 2, quinces: 2 } },
+        ],
+        doneText: 'Tarabele sunt pline, târgul de toamnă poate începe!',
+        fact: 'Călimănești e o stațiune cunoscută pentru apele ei minerale calde, care izvorăsc din adâncul pământului.',
+      },
+    },
     cozia: {
       ambience: 'fields',
       type: 'toaca',
