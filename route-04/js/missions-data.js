@@ -49,6 +49,20 @@ export const EASTER_MISSIONS = {
       },
     },
   ],
-  stations: {},
+  stations: {
+    oravita: {
+      ambience: 'station',
+      type: 'egg-painting',
+      config: {
+        id: 'eggs-oravita',
+        title: 'Ouăle încondeiate',
+        text: 'E Sâmbăta Mare și Bubu încondeiază ouă! Trage cu degetul peste punctele de pe ou, ca să desenezi modelul cu ceară. Apoi alege vopseaua.',
+        eggs: ['wave', 'star', 'leaf'],
+        dyes: ['#d32f2f', '#f9a825', '#1e88e5'],
+        doneText: 'Trei ouă încondeiate pentru noaptea de Înviere!',
+        fact: 'În Banat și în Bucovina, modelele se desenează pe ou cu ceară fierbinte. Unde e ceară, vopseaua nu prinde, iar modelul rămâne alb.',
+      },
+    },
+  },
   moments: [],
 };
