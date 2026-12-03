@@ -21,7 +21,7 @@
 import { TAU, clamp, lerp, smoothstep } from '../core/math.js';
 import { createRng, between } from '../core/random.js';
 import { hexToRgb, css, mixRgb } from '../gfx/color.js';
-import { drawFir, fillRoundRect, glow, lightWindows } from '../gfx/shapes.js';
+import { drawFir, drawLeafyTree, fillRoundRect, glow, lightWindows } from '../gfx/shapes.js';
 import { NEAR_GROUND_Y, paletteFor } from './biomes/terrain.js';
 import { TRACK_Y, screenX } from './track.js';
 import { devaLayout, drawDevaFortress, drawDevaTorches } from '../gfx/scenes/deva-fortress.js';
@@ -41,6 +41,7 @@ import { BACKDROPS } from '../gfx/scenes/backdrops.js';
  * @property {number} x0      world position of the start
  * @property {number} x1      world position of the end
  * @property {number} depth   depth of the valley (viaduct/bridge)
+ * @property {boolean} [water] a bridge over a wide river or a canal (see drawWideWater)
  * @property {number} seed
  *
  * @typedef {StationFeature | SpanFeature} Feature
@@ -76,6 +77,7 @@ const TUBE_TOP = TRACK_Y - 268;
  * @property {[Rgb, Rgb]} groundDeep  the near ground, bottom
  * @property {[Rgb, Rgb]} valley      the far side of a valley
  * @property {[Rgb, Rgb]} rock        the rock of a tunnel's mountain
+ * @property {string[] | undefined} crowns  the season's trees in leaf (none in winter)
  */
 
 /** @typedef {import('../gfx/color.js').Rgb} Rgb */
@@ -92,6 +94,7 @@ function featureColors(palette) {
     groundDeep: pair(bare.groundDeep, snowy.groundDeep),
     valley: pair(bare.valley ?? '#7f9d68', snowy.valley ?? '#c8d6ea'),
     rock: pair(bare.rock ?? '#8d7f6e', snowy.rock ?? '#a7a6b0'),
+    crowns: bare.canopy ?? bare.crowns,
   };
 }
 
@@ -306,6 +309,10 @@ function drawValley(c, v, f, kind) {
   far.addColorStop(1, css(mixRgb(mixRgb(valleyBare, [40, 70, 60], 0.4), mixRgb(valleySnowy, [120, 140, 175], 0.4), v.cover)));
   c.fillStyle = far;
   c.fillRect(x0, NEAR_GROUND_Y - 2, w, v.bottom - NEAR_GROUND_Y + 2);
+  if (f.water) {
+    drawWideWater(c, v, f, x0, x1);
+    return;
+  }
   // distant firs on the far slope
   // (how many comes from the length of the viaduct in the world, rounded: from its width
   // on screen, which wavers by a hair from frame to frame, a length of exactly 26 times a
@@ -385,6 +392,109 @@ function drawValley(c, v, f, kind) {
   c.beginPath();
   for (const [edge, dir] of [[x0, -1], [x1, 1]]) {
     for (const [dx, rx, ry] of [[-14, 46, 30], [34, 52, 38], [84, 44, 28]]) {
+      const cx = edge + dir * dx;
+      c.moveTo(cx - rx, NEAR_GROUND_Y + 10);
+      c.ellipse(cx, NEAR_GROUND_Y + 10, rx, ry, 0, Math.PI, 0);
+    }
+  }
+  c.fill();
+}
+
+/**
+ * A bridge over a wide river (the Danube, the Borcea) or a canal: low banks
+ * on both sides, the water from one bank to the other with the far shore
+ * and a boat on it, stone piers carrying the truss, and leafy trees (willows
+ * and poplars of the riverside) on the banks by the rims. Drawn instead of
+ * the valley of drawValley.
+ * @param {CanvasRenderingContext2D} c
+ * @param {FeatureView} v
+ * @param {SpanFeature} f
+ * @param {number} x0  start on screen
+ * @param {number} x1  end on screen
+ */
+function drawWideWater(c, v, f, x0, x1) {
+  const w = x1 - x0;
+  const depth = f.depth;
+  const bank = Math.min(260, w * 0.12);           // the sloping banks at both ends
+  const water = NEAR_GROUND_Y + 26;                // the surface of the water, just below the banks
+  const rng = createRng(f.seed);
+  // the far shore, a thin green line with willows on it
+  c.fillStyle = css(v.colors.valley[0]);
+  c.fillRect(x0, NEAR_GROUND_Y - 2, w, water - NEAR_GROUND_Y + 4);
+  c.fillStyle = 'rgba(40,80,40,0.35)';
+  for (let i = 0, n = Math.ceil(Math.round(f.x1 - f.x0) / 22); i < n; i++) {
+    const x = x0 + 10 + i * 22;
+    if (x > x1 - 10) break;
+    c.beginPath();
+    c.arc(x, NEAR_GROUND_Y + 6 + (i % 3) * 2, 12, 0, Math.PI * 2);
+    c.fill();
+  }
+  // the water, darker further down, with a few glints
+  const g = c.createLinearGradient(0, water, 0, v.bottom);
+  g.addColorStop(0, '#5f9fd0');
+  g.addColorStop(1, '#2f6a9e');
+  c.fillStyle = g;
+  c.fillRect(x0, water, w, v.bottom - water);
+  c.fillStyle = 'rgba(255,255,255,0.45)';
+  // (how many from the length in the world, rounded: see the firs of drawValley)
+  const glints = Math.ceil(Math.round(f.x1 - f.x0) / 120);
+  for (let i = 0; i < glints; i++) {
+    c.fillRect(x0 + between(rng, 0.1, 0.9) * w, water + between(rng, 14, 220), between(rng, 18, 46), 3);
+  }
+  // a boat far out on the water
+  const bx = x0 + between(rng, 0.3, 0.7) * w;
+  c.fillStyle = '#7a4a32';
+  c.beginPath();
+  c.moveTo(bx - 40, water + 26);
+  c.lineTo(bx + 40, water + 26);
+  c.lineTo(bx + 30, water + 38);
+  c.lineTo(bx - 30, water + 38);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#f2efe6';
+  c.fillRect(bx - 14, water + 12, 22, 14);
+
+  // the stone piers, standing in the water
+  const piers = Math.max(2, Math.round((f.x1 - f.x0) / 520));
+  for (let i = 1; i < piers; i++) {
+    const px = x0 + (i / piers) * w;
+    c.fillStyle = '#b8a48a';
+    c.fillRect(px - 20, TRACK_Y + 28, 40, v.bottom - TRACK_Y);
+    c.fillStyle = 'rgba(0,0,0,0.12)';
+    c.fillRect(px + 8, TRACK_Y + 28, 12, v.bottom - TRACK_Y);
+  }
+  drawAbutments(c, x0, x1, depth);
+
+  // the banks at both ends, down to the water (the same gradient as the near tiles, so
+  // they join the ground beside them seamlessly)
+  const ground = c.createLinearGradient(0, NEAR_GROUND_Y, 0, 860);
+  ground.addColorStop(0, css(mixRgb(v.colors.groundTop[0], v.colors.groundTop[1], v.cover)));
+  ground.addColorStop(1, css(mixRgb(v.colors.groundDeep[0], v.colors.groundDeep[1], v.cover)));
+  c.fillStyle = ground;
+  for (const [edge, dir] of [[x0, 1], [x1, -1]]) {
+    c.beginPath();
+    c.moveTo(edge - dir * 2, v.bottom);
+    c.lineTo(edge - dir * 2, NEAR_GROUND_Y - 2);
+    c.quadraticCurveTo(edge + dir * bank * 0.6, NEAR_GROUND_Y, edge + dir * bank, water + 10);
+    c.lineTo(edge + dir * bank, v.bottom);
+    c.closePath();
+    c.fill();
+  }
+  drawGirder(c, x0, x1);
+  drawTruss(c, x0, x1, false);
+  // trees on the rims hide where the ground beside the track is cut (see drawValley)
+  for (const edge of [x0, x1]) {
+    for (const dx of [-34, 26]) {
+      const x = edge + dx + between(rng, -6, 6);
+      if (v.colors.crowns) drawLeafyTree(c, x, NEAR_GROUND_Y + 8, between(rng, 250, 290), v.colors.crowns[(dx > 0 ? 1 : 0) % v.colors.crowns.length], rng);
+      else drawFir(c, x, NEAR_GROUND_Y + 8, between(rng, 262, 290), { snowy: v.cover > 0.5 });
+    }
+  }
+  // bushes at their feet: under the crowns the cut would still show
+  c.fillStyle = v.colors.crowns ? v.colors.crowns[0] : css(mixRgb(v.colors.groundTop[0], v.colors.groundTop[1], v.cover));
+  c.beginPath();
+  for (const [edge, dir] of [[x0, -1], [x1, 1]]) {
+    for (const [dx, rx, ry] of [[-14, 50, 46], [34, 56, 58], [84, 46, 40]]) {
       const cx = edge + dir * dx;
       c.moveTo(cx - rx, NEAR_GROUND_Y + 10);
       c.ellipse(cx, NEAR_GROUND_Y + 10, rx, ry, 0, Math.PI, 0);
