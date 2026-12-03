@@ -51,6 +51,7 @@ export const woods = {
           c.fillStyle = choose(rng, colors);
           c.beginPath();
           c.arc(x, y, r, 0, TAU);
+          c.moveTo(x + r * 0.7 + r * 0.75, y + r * 0.35);
           c.arc(x + r * 0.7, y + r * 0.35, r * 0.75, 0, TAU);
           c.fill();
           if (row < 2) {
