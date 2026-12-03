@@ -63,6 +63,18 @@ export const EASTER_MISSIONS = {
         fact: 'În Banat și în Bucovina, modelele se desenează pe ou cu ceară fierbinte. Unde e ceară, vopseaua nu prinde, iar modelul rămâne alb.',
       },
     },
+    dobrei: {
+      ambience: 'forest',
+      type: 'herding',
+      config: {
+        id: 'lambs-dobrei',
+        title: 'Mieii de pe pajiște',
+        text: 'Mieii ciobanului au fugit pe pajiștea de lângă gară! Câinele aleargă după degetul tău, iar mieii fug de câine. Du-i pe toți în țarc!',
+        lambs: 4,
+        doneText: 'Toți mieii sunt la adăpost. Ciobanul îi mulțumește lui Bubu!',
+        fact: 'Câinii ciobănești păzesc turmele de sute de ani. Ei nu mușcă oile: le adună doar alergând în jurul lor.',
+      },
+    },
   },
   moments: [],
 };
