@@ -29,6 +29,19 @@ export const HARVEST_MISSIONS = {
     },
   ],
   stations: {
+    'podu-olt': {
+      ambience: 'fields',
+      type: 'basket',
+      config: {
+        id: 'apples-podu-olt',
+        title: 'Merele din livadă',
+        text: 'În livadă cad merele coapte! Mișcă degetul stânga-dreapta ca Bubu să le prindă în coș. Ferește-te de merele viermănoase!',
+        apples: 10,
+        flag: 'loaded-apples',
+        doneText: 'Coșurile cu mere sunt pe primul vagon!',
+        fact: 'Mărul e fructul cel mai cultivat în România. Toamna, merele se culeg cu mâna, ca să nu se lovească.',
+      },
+    },
     'turnu-rosu': {
       ambience: 'fields',
       type: 'packing',
