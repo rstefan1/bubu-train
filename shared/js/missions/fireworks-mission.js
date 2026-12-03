@@ -42,6 +42,7 @@ import { TRACK_Y } from '../world/track.js';
 import { el } from '../ui/dom.js';
 import { leave } from '../ui/panel.js';
 import { Mission, starsForMistakes } from './mission.js';
+import { fillTextIcons } from '../ui/icons.js';
 
 /**
  * @typedef {import('./mission.js').MissionConfig & {
@@ -479,7 +480,7 @@ export class FireworksMission extends Mission {
     c.font = `30px ${EMOJI_FONT}`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    if (this.step === 'place') c.fillText('🎆', b.x - 80, by - 66);
+    if (this.step === 'place') fillTextIcons(c, '🎆', b.x - 80, by - 66);
     fillRoundRect(c, b.x - 26, by - 44, 52, 44, 6, '#3b4250');
     c.fillStyle = this.step === 'go' ? '#ff5252' : '#c62828';
     fillCircle(c, b.x, by - 26, 12 + (this.step === 'go' ? pulse * 3 : 0));

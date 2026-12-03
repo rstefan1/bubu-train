@@ -23,6 +23,7 @@ import { drawAnimal } from '../gfx/animals.js';
 import { drawTouchNote } from '../gfx/hints.js';
 import { TRACK_Y } from '../world/track.js';
 import { LineStopMission } from './line-stop-mission.js';
+import { fillTextIcons } from '../ui/icons.js';
 
 /**
  * @typedef {{emoji: string, name: string, kind?: import('../gfx/animals.js').AnimalKind}} AnimalSpec
@@ -166,7 +167,7 @@ export class AnimalsOnLineMission extends LineStopMission {
     c.font = `${SIZE}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText(p.animal.emoji, 0, 0);
+    fillTextIcons(c, p.animal.emoji, 0, 0);
     c.restore();
   }
 

@@ -27,6 +27,7 @@ import { ringBell } from '../audio/instruments.js';
 import { Mission } from './mission.js';
 import { drawGlassBox, zoomed } from '../gfx/ui-style.js';
 import { leave } from '../ui/panel.js';
+import { fillTextIcons } from '../ui/icons.js';
 
 /** Phones held sideways: the gearbox and the speedometer go up in the sky. */
 const SIDEWAYS = window.matchMedia?.('(max-height: 520px) and (orientation: landscape)');
@@ -453,7 +454,7 @@ export class BellsMission extends Mission {
     fillRoundRect(c, -110, -26, 220, 52, 14, band.color);
     c.fillStyle = '#ffffff';
     c.font = '800 32px "Baloo 2", system-ui, sans-serif';
-    c.fillText(`${band.icon} ${band.label}`, 0, 12);
+    fillTextIcons(c, `${band.icon} ${band.label}`, 0, 12);
     c.restore();
     // the two after it
     c.font = '700 14px "Baloo 2", system-ui, sans-serif';

@@ -22,6 +22,7 @@ import { Particles, SPARKS } from '../gfx/particles.js';
 import { fillRoundRect } from '../gfx/shapes.js';
 import { zoomed } from '../gfx/ui-style.js';
 import { Mission } from './mission.js';
+import { fillTextIcons } from '../ui/icons.js';
 
 /** @typedef {import('./mission.js').MissionConfig & {seats: number[], count?: number, fact: string}} TeaConfig */
 
@@ -226,5 +227,5 @@ function drawBrr(c, x, y) {
   c.font = '800 24px "Baloo 2", system-ui, sans-serif';
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  c.fillText('Brr! ❄', x, y + 1);
+  fillTextIcons(c, 'Brr! ❄', x, y + 1);
 }

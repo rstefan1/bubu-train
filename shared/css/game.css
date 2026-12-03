@@ -1448,7 +1448,8 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
   display: grid;
   place-items: center;
 }
-.memory-card__back::after { content: '🥄'; font-size: 28px; opacity: .6; }
+/* a spoon, drawn (an emoji may be missing on some systems) */
+.memory-card__back::after { content: ""; width: 34px; height: 34px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 10v12' stroke='%23b7bec6' stroke-width='2.6' stroke-linecap='round'/%3E%3Cellipse cx='12' cy='6' rx='4' ry='5' fill='%23b7bec6'/%3E%3Cellipse cx='12' cy='6' rx='2.5' ry='3.3' fill='%23d9dfe5'/%3E%3C/svg%3E") center / contain no-repeat; opacity: .6; }
 .memory-card__front { transform: rotateY(180deg); }
 .memory-card.is-up .memory-card__back { transform: rotateY(180deg); }
 .memory-card.is-up .memory-card__front { transform: rotateY(0); }

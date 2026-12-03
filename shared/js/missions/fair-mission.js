@@ -30,6 +30,7 @@ import { drawWinterValley } from '../gfx/scenes/winter-valley.js';
 import { drawSleighTeam } from '../gfx/sleigh.js';
 import { drawGlassBox, zoomed } from '../gfx/ui-style.js';
 import { SceneMission } from './scene-mission.js';
+import { fillTextIcons } from '../ui/icons.js';
 
 /** Seconds of the ride up the hill and down again. */
 const CLIMB_TIME = 16;
@@ -403,9 +404,9 @@ export class FairMission extends SceneMission {
         c.font = '800 20px "Baloo 2", system-ui, sans-serif';
         c.textAlign = 'center';
         c.textBaseline = 'middle';
-        c.fillText(`📏 ${fmt(offer.height)} m`, t.x, ly + 16);
+        fillTextIcons(c, `📏 ${fmt(offer.height)} m`, t.x, ly + 16);
         c.fillStyle = '#b8860b';
-        c.fillText(`🪙 ${offer.price}`, t.x, ly + 39);
+        fillTextIcons(c, `🪙 ${offer.price}`, t.x, ly + 39);
       });
     });
     this.drawWagonNote(c, L, max);

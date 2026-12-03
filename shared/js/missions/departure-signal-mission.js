@@ -35,6 +35,7 @@ import { TRACK_Y } from '../world/track.js';
 import { el } from '../ui/dom.js';
 import { leave } from '../ui/panel.js';
 import { Mission, starsForMistakes } from './mission.js';
+import { fillTextIcons } from '../ui/icons.js';
 
 /**
  * @typedef {'logs' | 'trolley'} OtherTrain
@@ -472,8 +473,8 @@ function drawTrolley(c, spin, time) {
   c.font = '48px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  c.fillText('👷', 100, -98 + Math.sin(time * 3));
-  c.fillText('👷', 154, -98 + Math.sin(time * 3 + 1));
+  fillTextIcons(c, '👷', 100, -98 + Math.sin(time * 3));
+  fillTextIcons(c, '👷', 154, -98 + Math.sin(time * 3 + 1));
   // the frame, the body and the bonnet with the engine at the front (left)
   c.fillStyle = '#2f3540';
   c.fillRect(0, -40, L, 10);

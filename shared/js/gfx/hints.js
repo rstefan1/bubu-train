@@ -7,6 +7,7 @@
 import { clamp } from '../core/math.js';
 import { fillRoundRect } from './shapes.js';
 import { zoomed } from './ui-style.js';
+import { fillTextIcons, measureTextIcons } from '../ui/icons.js';
 
 /** Height of the label (before it is enlarged), and the room between it and its tip. */
 const NOTE_H = 44;
@@ -41,7 +42,7 @@ export const touchNoteHeight = (stage, size = 1) => (NOTE_H + NOTE_TIP) * stage.
 export function drawTouchNote(c, stage, x, y, text, below = false, o = {}) {
   const fill = o.fill ?? '#ffcf3f';
   c.font = '800 21px "Baloo 2", system-ui, sans-serif';
-  const w = Math.max(150, c.measureText(text).width + 30);
+  const w = Math.max(150, measureTextIcons(c, text) + 30);
   const h = NOTE_H;
   // the edges of the canvas in the units drawn now (through the camera's zoom, if any)
   const m = c.getTransform();
@@ -74,7 +75,7 @@ export function drawTouchNote(c, stage, x, y, text, below = false, o = {}) {
       c.fillStyle = '#1b2440';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillText(text, bx + w / 2, by + h / 2 + 1);
+      fillTextIcons(c, text, bx + w / 2, by + h / 2 + 1);
     });
     return;
   }
@@ -96,6 +97,6 @@ export function drawTouchNote(c, stage, x, y, text, below = false, o = {}) {
     c.fillStyle = '#1b2440';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText(text, bx + w / 2, by + h / 2 + 1);
+    fillTextIcons(c, text, bx + w / 2, by + h / 2 + 1);
   });
 }

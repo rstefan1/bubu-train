@@ -23,6 +23,7 @@ import { Particles, SPARKS } from '../gfx/particles.js';
 import { drawFir, fillCircle, fillRoundRect, fillStar, glow } from '../gfx/shapes.js';
 import { drawBubu } from '../train/bubu.js';
 import { SceneMission } from './scene-mission.js';
+import { fillTextIcons } from '../ui/icons.js';
 
 const N = 1;
 const E = 2;
@@ -478,7 +479,7 @@ export class CircuitMission extends SceneMission {
     c.font = `800 ${Math.round(cell * 0.5)}px "Baloo 2", system-ui, sans-serif`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText('⚡', x0 - cell * 0.65, gy + 2);
+    fillTextIcons(c, '⚡', x0 - cell * 0.65, gy + 2);
     this.cable(c, [[x0 - cell * 0.25, gy], [x0, gy]], true);
     // cable from the exit to the tree
     const ey = y0 + (this.exitRow + 0.5) * cell;

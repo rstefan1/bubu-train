@@ -26,6 +26,7 @@ import { el } from '../ui/dom.js';
 import { zoomed } from '../gfx/ui-style.js';
 import { starsForMistakes } from './mission.js';
 import { SceneMission } from './scene-mission.js';
+import { fillTextIcons } from '../ui/icons.js';
 
 /** Speed of the shunting locomotive (stage units per second). */
 const SPEED = 320;
@@ -430,7 +431,7 @@ export class SwitchesMission extends SceneMission {
         fillCircle(c, p.x, p.y, r);
         c.fillStyle = '#ffffff';
         c.font = `800 ${Math.round(r * 1.1)}px "Baloo 2", system-ui, sans-serif`;
-        c.fillText(this.switches.get(key) ? '⬇' : '⬆', p.x, p.y + 2);
+        fillTextIcons(c, this.switches.get(key) ? '⬇' : '⬆', p.x, p.y + 2);
       }
     }
   }

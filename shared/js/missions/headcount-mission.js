@@ -39,6 +39,7 @@ import { TRACK_Y } from '../world/track.js';
 import { el } from '../ui/dom.js';
 import { leave } from '../ui/panel.js';
 import { Mission, starsForMistakes } from './mission.js';
+import { fillTextIcons } from '../ui/icons.js';
 
 /**
  * @typedef {{look: number, seat: number}} ListedChild
@@ -383,7 +384,7 @@ export class HeadcountMission extends Mission {
         c.font = `34px ${EMOJI_FONT}`;
         c.textAlign = 'center';
         c.textBaseline = 'middle';
-        c.fillText('🧤', p.x + 44 + Math.sin(this.time * 4) * 4, p.y - 60);
+        fillTextIcons(c, '🧤', p.x + 44 + Math.sin(this.time * 4) * 4, p.y - 60);
       }
       drawSnowman(c, p.x, p.y, tilt, SNOWMAN);
       if (this.step === 'find') {

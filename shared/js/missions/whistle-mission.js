@@ -22,6 +22,7 @@ import { el } from '../ui/dom.js';
 import { Mission } from './mission.js';
 import { TrainPace } from './pace.js';
 import { leave } from '../ui/panel.js';
+import { drawIcon } from '../ui/icons.js';
 
 /** Distance from the start of the mission to the first group, and the most between two groups. */
 const FIRST_GROUP = 2200;
@@ -180,7 +181,7 @@ export class WhistleMission extends Mission {
         c.font = '800 26px "Baloo 2", system-ui, sans-serif';
         c.textAlign = 'center';
         // a white outline: the words stay readable over the train behind them
-        const words = `❤ ${this.config.greeting ?? 'Crăciun fericit!'} ❤`;
+        const words = this.config.greeting ?? 'Crăciun fericit!';
         const y = GROUND - 150 - cam - g.t * 20;
         c.lineWidth = 6;
         c.lineJoin = 'round';
@@ -188,6 +189,10 @@ export class WhistleMission extends Mission {
         c.strokeText(words, x, y);
         c.fillStyle = '#e53935';
         c.fillText(words, x, y);
+        // a heart on each side, drawn (an emoji may be missing on some systems)
+        const side = c.measureText(words).width / 2 + 22;
+        drawIcon(c, '❤', x - side, y - 9, 30);
+        drawIcon(c, '❤', x + side, y - 9, 30);
         c.restore();
       }
     }
