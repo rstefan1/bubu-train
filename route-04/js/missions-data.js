@@ -105,6 +105,18 @@ export const EASTER_MISSIONS = {
         fact: 'Albinele duc polenul din floare în floare. Fără ele, pomii ar face foarte puține fructe.',
       },
     },
+    ciudanovita: {
+      ambience: 'station',
+      type: 'nest',
+      config: {
+        id: 'nest-ciudanovita',
+        title: 'Cuibul de rândunele',
+        text: 'Rândunelele s-au întors și vor un cuib sub streașina gării. Trage bulgări de noroi din baltă și lasă-i pe cercurile care strălucesc.',
+        rows: [2, 3, 4],
+        doneText: 'Rândunelele au un cuib nou sub streașina gării!',
+        fact: 'Rândunelele își fac cuibul din noroi și paie, sub streașina caselor. Toamna zboară până în Africa, iar primăvara se întorc la același cuib.',
+      },
+    },
   },
   moments: [],
 };
