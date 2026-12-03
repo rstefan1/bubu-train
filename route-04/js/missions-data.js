@@ -58,6 +58,7 @@ export const EASTER_MISSIONS = {
         text: 'E Sâmbăta Mare, iar copiii ies lângă linie să vadă trenul. Când treci pe lângă ei, apasă „Fluieră!”.',
         groups: 4,
         greeting: 'Paște fericit, Bubu!',
+        clothes: 'summer',
         pace: { far: 520, slow: 150, brake: 450, near: { ahead: 60, behind: 420 } },
         fact: 'Trenul de pe Semmeringul bănățean a fost multă vreme singurul drum spre satele din munți. Copiii veneau la linie să-l vadă trecând.',
       },
