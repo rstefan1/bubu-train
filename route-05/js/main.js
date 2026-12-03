@@ -35,6 +35,7 @@ import { MissionDirector } from '../../shared/js/missions/director.js';
 import { FishingMission } from '../../shared/js/missions/fishing-mission.js';
 import { KiteMission } from '../../shared/js/missions/kite-mission.js';
 import { ThrowMission } from '../../shared/js/missions/throw-mission.js';
+import { WatermelonMission } from '../../shared/js/missions/watermelon-mission.js';
 import { loadBubu } from '../../shared/js/train/bubu.js';
 import { ChapterScreens } from '../../shared/js/ui/chapter-screens.js';
 import { Hud } from '../../shared/js/ui/hud.js';
@@ -61,6 +62,7 @@ const MISSION_TYPES = {
   fishing: FishingMission,
   kite: KiteMission,
   throw: ThrowMission,
+  watermelon: WatermelonMission,
 };
 
 const params = new URLSearchParams(location.search);
