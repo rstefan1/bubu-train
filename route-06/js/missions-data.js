@@ -58,6 +58,19 @@ export const HARVEST_MISSIONS = {
         doneText: 'Tarabele sunt pline, târgul de toamnă poate începe!',
         fact: 'Călimănești e o stațiune cunoscută pentru apele ei minerale calde, care izvorăsc din adâncul pământului.',
       },
+      then: [
+        {
+          type: 'grapes',
+          config: {
+            id: 'grapes-calimanesti',
+            title: 'Călcăm strugurii',
+            text: 'La târg, strugurii se calcă în picioare, ca pe vremuri! Apasă pe rând piciorul stâng și piciorul drept ca Bubu să facă must.',
+            steps: 24,
+            doneText: 'Must dulce pentru toată lumea! Ce călătorie frumoasă de toamnă!',
+            fact: 'Din struguri se face mustul, un suc dulce. Pe dealurile de lângă Valea Oltului cresc vii de sute de ani.',
+          },
+        },
+      ],
     },
     cozia: {
       ambience: 'fields',

@@ -35,6 +35,7 @@ import { Route } from '../../shared/js/journey/route.js';
 import { MissionDirector } from '../../shared/js/missions/director.js';
 import { BasketMission } from '../../shared/js/missions/basket-mission.js';
 import { DriverCheckMission } from '../../shared/js/missions/driver-check-mission.js';
+import { GrapesMission } from '../../shared/js/missions/grapes-mission.js';
 import { HarvestFairMission } from '../../shared/js/missions/harvest-fair-mission.js';
 import { LeavesMission } from '../../shared/js/missions/leaves-mission.js';
 import { PackingMission } from '../../shared/js/missions/packing-mission.js';
@@ -66,6 +67,7 @@ iconizeTree();
 const MISSION_TYPES = {
   basket: BasketMission,
   'driver-check': DriverCheckMission,
+  grapes: GrapesMission,
   'harvest-fair': HarvestFairMission,
   leaves: LeavesMission,
   packing: PackingMission,
