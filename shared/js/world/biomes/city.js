@@ -5,10 +5,10 @@
  */
 
 import { between, choose } from '../../core/random.js';
-import { drawBareTree, drawHouse, glow, lightWindows } from '../../gfx/shapes.js';
+import { drawHouse, glow, lightWindows } from '../../gfx/shapes.js';
 import {
   EDGE_MARGIN, EDGE_Y, ROOFS, TILE_WIDTH, WALLS,
-  drawForegroundTufts, drawNearGround, fillUnder, softRidge,
+  drawForegroundTufts, drawTree, drawNearGround, fillUnder, softRidge,
 } from './terrain.js';
 
 const BLOCK_COLORS = ['#e6dcc8', '#cfd9e2', '#ead2c3', '#d8e4d2', '#e9e1f0'];
@@ -60,7 +60,7 @@ export const city = {
         drawStreetLamp(c, p, x + 10, ground);
         x += between(rng, 60, 120);
       } else {
-        drawBareTree(c, x + 20, ground, between(rng, 70, 110), pal.bare, between(rng, -1, 1));
+        drawTree(c, p, x + 20, ground, between(rng, 70, 110), between(rng, -1, 1));
         x += between(rng, 50, 90);
       }
     }

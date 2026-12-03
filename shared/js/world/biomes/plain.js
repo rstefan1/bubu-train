@@ -5,11 +5,11 @@
  */
 
 import { between, choose } from '../../core/random.js';
-import { drawBareTree, drawHouse, drawPoplar, lightWindows } from '../../gfx/shapes.js';
+import { drawHouse, drawPoplar, lightWindows } from '../../gfx/shapes.js';
 import { drawChurch } from './city.js';
 import {
   EDGE_MARGIN, EDGE_Y, ROOFS, TILE_WIDTH, WALLS,
-  drawForegroundTufts, drawNearGround, fillUnder, softRidge,
+  drawForegroundTufts, drawTree, drawNearGround, fillUnder, softRidge,
 } from './terrain.js';
 
 /** @type {import('./index.js').Biome} */
@@ -51,7 +51,7 @@ export const plain = {
     let x = EDGE_MARGIN;
     while (x < TILE_WIDTH - EDGE_MARGIN) {
       if (x < villageX - 40 || x > villageX + 420) {
-        if (rng() < 0.5) drawPoplar(c, x, groundY, between(rng, 50, 80), pal.snowy ? '#6f7f74' : '#73866a');
+        if (rng() < 0.5) drawPoplar(c, x, groundY, between(rng, 50, 80), pal.poplar ?? (pal.snowy ? '#6f7f74' : '#73866a'));
       }
       x += between(rng, 26, 70);
     }
@@ -65,7 +65,7 @@ export const plain = {
     while (x < TILE_WIDTH - EDGE_MARGIN - 120) {
       const kind = rng();
       if (kind < 0.35) {
-        drawBareTree(c, x + 20, ground, between(rng, 80, 130), pal.bare, between(rng, -1, 1));
+        drawTree(c, p, x + 20, ground, between(rng, 80, 130), between(rng, -1, 1));
         x += between(rng, 60, 140);
       } else if (kind < 0.55) {
         drawHaystack(c, x + 30, ground, pal.snowy);
