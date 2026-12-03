@@ -148,7 +148,8 @@ export class Route {
         length: profile.length,
         biomes: seg.biomes,
         snowfall: seg.snowfall || [[0, 0]],
-        cover: seg.cover || [[0, 1]],
+        // (the journeys of the other seasons have no snow on the ground)
+        cover: seg.cover || [[0, this.season === 'winter' ? 1 : 0]],
         train: seg.train || 'night',
       });
       for (const f of seg.features || []) {
