@@ -117,6 +117,17 @@ export const EASTER_MISSIONS = {
         fact: 'Rândunelele își fac cuibul din noroi și paie, sub streașina caselor. Toamna zboară până în Africa, iar primăvara se întorc la același cuib.',
       },
     },
+    garliste: {
+      ambience: 'forest',
+      type: 'rainbow',
+      config: {
+        id: 'rainbow-garliste',
+        title: 'Curcubeul de după ploaie',
+        text: 'A stat ploaia și a apărut un curcubeu, dar e încă gol! Trage fiecare picătură de culoare pe dunga ei: roșu, portocaliu, galben, verde, albastru, indigo, violet.',
+        doneText: 'Curcubeul strălucește peste munții Banatului!',
+        fact: 'Curcubeul apare când soarele luminează picăturile de ploaie. Fiecare picătură desface lumina albă în cele 7 culori.',
+      },
+    },
   },
   moments: [],
 };

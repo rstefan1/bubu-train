@@ -34,6 +34,7 @@ import { EggPaintingMission } from '../../shared/js/missions/egg-painting-missio
 import { FlashlightMission } from '../../shared/js/missions/flashlight-mission.js';
 import { HerdingMission } from '../../shared/js/missions/herding-mission.js';
 import { NestMission } from '../../shared/js/missions/nest-mission.js';
+import { RainbowMission } from '../../shared/js/missions/rainbow-mission.js';
 import { loadBubu } from '../../shared/js/train/bubu.js';
 import { ChapterScreens } from '../../shared/js/ui/chapter-screens.js';
 import { Hud } from '../../shared/js/ui/hud.js';
@@ -63,6 +64,7 @@ const MISSION_TYPES = {
   flashlight: FlashlightMission,
   herding: HerdingMission,
   nest: NestMission,
+  rainbow: RainbowMission,
 };
 
 /** What the HUD shows as the date once it is past midnight. */
