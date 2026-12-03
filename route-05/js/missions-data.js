@@ -30,6 +30,38 @@ export const SEASIDE_MISSIONS = {
     },
   ],
   stations: {
+    mangalia: {
+      ambience: 'beach',
+      type: 'sand-drawing',
+      config: {
+        id: 'sand-mangalia',
+        title: 'Desene în nisip',
+        text: 'Pe nisipul ud sunt scoici cu numere. Unește-le cu degetul, în ordine: 1, 2, 3... Ce desen iese?',
+        figures: ['heart', 'fish', 'star'],
+        doneText: 'Valurile au șters desenele, dar Bubu le ține minte!',
+        fact: 'Mangalia e unul dintre cele mai vechi orașe din România. Pe vremuri, aici era cetatea grecească Callatis, construită acum mai bine de 2500 de ani.',
+      },
+      then: [
+        {
+          type: 'throw',
+          config: {
+            id: 'ball-mangalia',
+            title: 'Mingea la apus',
+            text: 'Copiii de pe plajă se joacă cu mingea până la apus. Trage înapoi cu degetul și dă drumul ca mingea să ajungă la fiecare copil.',
+            thing: 'ball',
+            sunset: true,
+            targets: [
+              { x: 0.45, depth: 0.6, wind: 0 },
+              { x: 0.65, depth: 0.3, wind: 0.4 },
+              { x: 0.85, depth: 0.7, wind: -0.6 },
+              { x: 0.6, depth: 0.9, wind: 0.8 },
+            ],
+            doneText: 'Ce zi minunată la mare! Vacanța abia a început.',
+            fact: 'Marea Neagră se numește așa pentru că, pe vreme de furtună, apa ei pare foarte întunecată. Vara însă e albastră și caldă.',
+          },
+        },
+      ],
+    },
     costinesti: {
       ambience: 'beach',
       type: 'differences',
