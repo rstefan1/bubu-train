@@ -29,6 +29,10 @@ import { GameState } from '../../shared/js/game/state.js';
 import { Journey } from '../../shared/js/journey/journey.js';
 import { Route } from '../../shared/js/journey/route.js';
 import { MissionDirector } from '../../shared/js/missions/director.js';
+import { ArchesMission } from '../../shared/js/missions/arches-mission.js';
+import { PhotoMission } from '../../shared/js/missions/photo-mission.js';
+import { SandMission } from '../../shared/js/missions/sand-mission.js';
+import { WhistleMission } from '../../shared/js/missions/whistle-mission.js';
 import { BeePathsMission } from '../../shared/js/missions/bee-paths-mission.js';
 import { EasterLightMission } from '../../shared/js/missions/easter-light-mission.js';
 import { EggPaintingMission } from '../../shared/js/missions/egg-painting-mission.js';
@@ -61,6 +65,10 @@ iconizeTree();
 
 /** Mission types used by the Easter journey. */
 const MISSION_TYPES = {
+  arches: ArchesMission,
+  photo: PhotoMission,
+  sand: SandMission,
+  whistle: WhistleMission,
   'bee-paths': BeePathsMission,
   'easter-light': EasterLightMission,
   'egg-painting': EggPaintingMission,
