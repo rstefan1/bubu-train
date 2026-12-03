@@ -39,6 +39,7 @@ import { LeavesMission } from '../../shared/js/missions/leaves-mission.js';
 import { PackingMission } from '../../shared/js/missions/packing-mission.js';
 import { RaftMission } from '../../shared/js/missions/raft-mission.js';
 import { SignalsMission } from '../../shared/js/missions/signals-mission.js';
+import { ToacaMission } from '../../shared/js/missions/toaca-mission.js';
 import { loadBubu } from '../../shared/js/train/bubu.js';
 import { ChapterScreens } from '../../shared/js/ui/chapter-screens.js';
 import { Hud } from '../../shared/js/ui/hud.js';
@@ -68,6 +69,7 @@ const MISSION_TYPES = {
   packing: PackingMission,
   raft: RaftMission,
   signals: SignalsMission,
+  toaca: ToacaMission,
 };
 
 /**
