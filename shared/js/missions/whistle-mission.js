@@ -13,6 +13,8 @@
  *   groups   how many groups of children wait along the line
  *   pace     {far, slow} speeds (see TrainPace)
  *   greeting what the children shout back (default "Crăciun fericit!")
+ *   clothes  'summer' for T-shirts and shorts (spring, summer, early autumn);
+ *            winter coats and caps otherwise
  */
 
 import { Particles } from '../gfx/particles.js';
@@ -40,7 +42,7 @@ const COATS = ['#e53935', '#1e88e5', '#43a047', '#8e44ad', '#fb8c00', '#ec407a']
 
 /**
  * @typedef {{worldX: number, kids: number, state: 'waiting' | 'cheered' | 'missed', t: number, seed: number}} Group
- * @typedef {import('./mission.js').MissionConfig & {groups: number, pace: import('./pace.js').PaceOptions, greeting?: string}} WhistleConfig
+ * @typedef {import('./mission.js').MissionConfig & {groups: number, pace: import('./pace.js').PaceOptions, greeting?: string, clothes?: 'winter' | 'summer'}} WhistleConfig
  */
 
 export class WhistleMission extends Mission {
@@ -173,7 +175,7 @@ export class WhistleMission extends Mission {
         const kx = x + (k - (g.kids - 1) / 2) * 52;
         const happy = g.state === 'cheered';
         const jump = happy ? Math.abs(Math.sin(g.t * 7 + k)) * 26 : 0;
-        drawKid(c, kx, GROUND - cam - jump, COATS[(g.seed + k) % COATS.length], this.time + k, happy);
+        drawKid(c, kx, GROUND - cam - jump, COATS[(g.seed + k) % COATS.length], this.time + k, happy, this.config.clothes === 'summer');
       }
       if (g.state === 'cheered' && g.t < 2.5) {
         c.save();
@@ -229,40 +231,60 @@ export class WhistleMission extends Mission {
   }
 }
 
+/** The colours of the children's hair, in light clothes. */
+const HAIR = ['#3e2723', '#d9a441', '#1d1d24', '#8d4a24'];
+
 /**
- * A child in a winter coat and a cap with a pompom, waving.
+ * A child waving: in a winter coat and a cap with a pompom or, in the warm
+ * seasons, in a T-shirt and shorts, bareheaded.
  * @param {CanvasRenderingContext2D} c
  * @param {number} x
  * @param {number} feet
- * @param {string} coat
+ * @param {string} coat    the colour of the coat (or of the T-shirt)
  * @param {number} t
  * @param {boolean} happy  waves with both arms
+ * @param {boolean} [light]  summer clothes
  */
-function drawKid(c, x, feet, coat, t, happy) {
+function drawKid(c, x, feet, coat, t, happy, light = false) {
   const s = 70;
-  c.fillStyle = '#37474f';
+  const skin = '#f6d1b3';
+  // legs (bare under the shorts, in summer)
+  c.fillStyle = light ? skin : '#37474f';
   c.fillRect(x - s * 0.14, feet - s * 0.2, s * 0.1, s * 0.2);
   c.fillRect(x + s * 0.04, feet - s * 0.2, s * 0.1, s * 0.2);
+  if (light) {
+    c.fillStyle = '#1565c0';
+    c.fillRect(x - s * 0.17, feet - s * 0.32, s * 0.34, s * 0.16);
+  }
   c.fillStyle = coat;
   c.beginPath();
-  c.moveTo(x - s * 0.22, feet - s * 0.18);
+  c.moveTo(x - s * (light ? 0.17 : 0.22), feet - s * (light ? 0.3 : 0.18));
   c.lineTo(x - s * 0.16, feet - s * 0.62);
   c.lineTo(x + s * 0.16, feet - s * 0.62);
-  c.lineTo(x + s * 0.22, feet - s * 0.18);
+  c.lineTo(x + s * (light ? 0.17 : 0.22), feet - s * (light ? 0.3 : 0.18));
   c.closePath();
   c.fill();
-  // arms: one waves, both when happy
-  c.strokeStyle = coat;
+  // arms: one waves, both when happy (bare arms with short sleeves in summer)
   c.lineWidth = s * 0.09;
   c.lineCap = 'round';
   for (const side of happy ? [-1, 1] : [1]) {
     const a = -Math.PI / 2 + side * (0.5 + Math.sin(t * 8) * 0.35);
+    const sx = x + side * s * 0.14;
+    const sy = feet - s * 0.55;
+    c.strokeStyle = light ? skin : coat;
     c.beginPath();
-    c.moveTo(x + side * s * 0.14, feet - s * 0.55);
-    c.lineTo(x + side * s * 0.14 + Math.cos(a) * s * 0.3, feet - s * 0.55 + Math.sin(a) * s * 0.3);
+    c.moveTo(sx, sy);
+    c.lineTo(sx + Math.cos(a) * s * 0.3, sy + Math.sin(a) * s * 0.3);
     c.stroke();
+    if (light) {
+      c.strokeStyle = coat;
+      c.beginPath();
+      c.moveTo(sx, sy);
+      c.lineTo(sx + Math.cos(a) * s * 0.1, sy + Math.sin(a) * s * 0.1);
+      c.stroke();
+    }
   }
-  c.fillStyle = '#f6d1b3';
+  c.fillStyle = skin;
   fillCircle(c, x, feet - s * 0.76, s * 0.15);
   c.fillStyle = '#3b4250';
   fillCircle(c, x - s * 0.05, feet - s * 0.77, s * 0.022);
@@ -272,6 +294,14 @@ function drawKid(c, x, feet, coat, t, happy) {
   c.beginPath();
   c.arc(x, feet - s * 0.72, s * (happy ? 0.06 : 0.04), 0.2, Math.PI - 0.2);
   c.stroke();
+  if (light) {
+    // hair
+    c.fillStyle = HAIR[coat.charCodeAt(2) % HAIR.length];
+    c.beginPath();
+    c.ellipse(x, feet - s * 0.83, s * 0.16, s * 0.1, 0, Math.PI, 0);
+    c.fill();
+    return;
+  }
   // cap with a pompom
   c.fillStyle = coat === '#e53935' ? '#1e88e5' : '#e53935';
   c.beginPath();
