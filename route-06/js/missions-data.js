@@ -43,6 +43,18 @@ export const HARVEST_MISSIONS = {
     },
   ],
   stations: {
+    lotru: {
+      ambience: 'fields',
+      type: 'leaves',
+      config: {
+        id: 'leaves-lotru',
+        title: 'Frunze pe linie',
+        text: 'Vântul a adus un covor de frunze pe linie, iar pe frunzele ude roțile trenului alunecă! Mătură-le cu degetul, în mișcări lungi.',
+        leaves: 80,
+        doneText: 'Linia e curată, roțile nu mai alunecă!',
+        fact: 'Toamna, frunzele căzute pe șine fac un strat lunecos, ca săpunul. Trenurile speciale curăță atunci liniile cu jeturi de apă.',
+      },
+    },
     'podu-olt': {
       ambience: 'fields',
       type: 'basket',
