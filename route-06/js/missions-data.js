@@ -43,6 +43,18 @@ export const HARVEST_MISSIONS = {
     },
   ],
   stations: {
+    cozia: {
+      ambience: 'fields',
+      type: 'toaca',
+      config: {
+        id: 'toaca-cozia',
+        title: 'Toaca de la Cozia',
+        text: 'La mănăstirea Cozia, un călugăr bate toaca. Ascultă ritmul lui, apoi bate și tu la fel, atingând ecranul.',
+        rhythms: ['ssl', 'sls', 'lssl'],
+        doneText: 'Toaca a răsunat peste valea Oltului!',
+        fact: 'Mănăstirea Cozia a fost ridicată de domnitorul Mircea cel Bătrân acum peste 600 de ani. Toaca e o scândură lungă din lemn: când e bătută, îi cheamă pe oameni la slujbă.',
+      },
+    },
     lotru: {
       ambience: 'fields',
       type: 'leaves',
