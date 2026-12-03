@@ -30,6 +30,18 @@ export const SEASIDE_MISSIONS = {
     },
   ],
   stations: {
+    constanta: {
+      ambience: 'beach',
+      type: 'lighthouse',
+      config: {
+        id: 'lighthouse-constanta',
+        title: 'Farul din Constanța',
+        text: 'Se înserează în port. Fiecare navă cere un semnal de lumină: punct = apasă scurt, linie = ține apăsat. Răspunde-i cu farul, semn cu semn!',
+        signals: ['.-', '-.', '..-', '-.-.'],
+        doneText: 'Navele au văzut lumina farului și au intrat în port!',
+        fact: 'Constanța are cel mai mare port de la Marea Neagră. Farurile le arată marinarilor drumul noaptea, iar navele își vorbesc și prin semnale de lumină.',
+      },
+    },
     medgidia: {
       ambience: 'fields',
       type: 'watermelon',
