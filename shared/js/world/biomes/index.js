@@ -33,6 +33,8 @@ import { gorge } from './gorge.js';
  * @property {LayerPainter} far
  * @property {LayerPainter} mid
  * @property {LayerPainter} near
+ * @property {boolean} [ends]  paints its tiles differently where the next tile is of
+ *                             another biome (see "Ends" in landscape.js)
  */
 
 /** @type {Readonly<Record<string, Biome>>} */
