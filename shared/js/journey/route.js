@@ -34,6 +34,8 @@ import { MotionPlan, tripLength } from './motion.js';
  * @property {number} [depth]  valley depth for viaducts and bridges
  * @property {boolean} [water] a bridge over a wide river (the Danube) or a canal: water from
  *                             one bank to the other, on piers, instead of a little river in a valley
+ * @property {boolean} [riverBeside] a bridge over water where a river already runs in front of the
+ *                             track (the gorge): its banks stop above that river, which flows on
  *
  * @typedef {object} SegmentData
  * @property {number} duration                       play seconds from station to station, not counting
@@ -161,7 +163,7 @@ export class Route {
         if (x0 < distance + STATION_CLEARANCE || x1 > distance + profile.length - STATION_CLEARANCE) {
           throw new Error(`The ${f.type} at ${f.at} between ${from.id} and ${to.id} is too close to a station`);
         }
-        this.features.push({ type: f.type, x0, x1, depth: f.depth ?? 0, water: !!f.water, seed: hashString(`${from.id}|${f.at}`) });
+        this.features.push({ type: f.type, x0, x1, depth: f.depth ?? 0, water: !!f.water, riverBeside: !!f.riverBeside, seed: hashString(`${from.id}|${f.at}`) });
       }
       distance += profile.length;
     });

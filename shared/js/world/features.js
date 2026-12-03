@@ -42,6 +42,7 @@ import { BACKDROPS } from '../gfx/scenes/backdrops.js';
  * @property {number} x1      world position of the end
  * @property {number} depth   depth of the valley (viaduct/bridge)
  * @property {boolean} [water] a bridge over a wide river or a canal (see drawWideWater)
+ * @property {boolean} [riverBeside] the landscape has a river in front of the track there (see drawWideWater)
  * @property {number} seed
  *
  * @typedef {StationFeature | SpanFeature} Feature
@@ -400,12 +401,19 @@ function drawValley(c, v, f, kind) {
   c.fill();
 }
 
+/** Where a river in front of the track begins (its far bank, see biomes/gorge.js): the banks of a bridge stop there. */
+const RIVER_BESIDE_TOP = 816;
+
 /**
  * A bridge over a wide river (the Danube, the Borcea) or a canal: low banks
  * on both sides, the water from one bank to the other with the far shore
  * and a boat on it, stone piers carrying the truss, and leafy trees (willows
  * and poplars of the riverside) on the banks by the rims. Drawn instead of
  * the valley of drawValley.
+ *
+ * Where the landscape already has a river in front of the track (the Olt in
+ * the gorge, `riverBeside`), the banks of the bridge stop just above it, so
+ * that river flows on under the bridge into its water instead of being cut.
  * @param {CanvasRenderingContext2D} c
  * @param {FeatureView} v
  * @param {SpanFeature} f
@@ -471,12 +479,13 @@ function drawWideWater(c, v, f, x0, x1) {
   ground.addColorStop(0, css(mixRgb(v.colors.groundTop[0], v.colors.groundTop[1], v.cover)));
   ground.addColorStop(1, css(mixRgb(v.colors.groundDeep[0], v.colors.groundDeep[1], v.cover)));
   c.fillStyle = ground;
+  const foot = f.riverBeside ? RIVER_BESIDE_TOP : v.bottom;
   for (const [edge, dir] of [[x0, 1], [x1, -1]]) {
     c.beginPath();
-    c.moveTo(edge - dir * 2, v.bottom);
+    c.moveTo(edge - dir * 2, foot);
     c.lineTo(edge - dir * 2, NEAR_GROUND_Y - 2);
     c.quadraticCurveTo(edge + dir * bank * 0.6, NEAR_GROUND_Y, edge + dir * bank, water + 10);
-    c.lineTo(edge + dir * bank, v.bottom);
+    c.lineTo(edge + dir * bank, foot);
     c.closePath();
     c.fill();
   }
