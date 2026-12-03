@@ -25,6 +25,7 @@ import { drawFir, fillRoundRect, glow, lightWindows } from '../gfx/shapes.js';
 import { NEAR_GROUND_Y, paletteFor } from './biomes/terrain.js';
 import { TRACK_Y, screenX } from './track.js';
 import { devaLayout, drawDevaFortress, drawDevaTorches } from '../gfx/scenes/deva-fortress.js';
+import { BACKDROPS } from '../gfx/scenes/backdrops.js';
 
 /**
  * @typedef {object} StationFeature
@@ -61,6 +62,8 @@ import { devaLayout, drawDevaFortress, drawDevaTorches } from '../gfx/scenes/dev
 
 /** How far a station reaches on both sides of its centre. */
 const STATION_HALF = 460;
+/** How much further behind a station (world units) its landmark may still be seen. */
+const BACKDROP_REACH = 2600;
 /** Top of a tunnel tube (just above the pantograph). */
 const TUBE_TOP = TRACK_Y - 268;
 
@@ -111,8 +114,10 @@ export class TrackFeatures {
   visible(v) {
     const lo = v.distance - v.anchorX + v.left - 600;
     const hi = v.distance - v.anchorX + v.right + 600;
+    // (a landmark behind a station slides by slower than the station: it is still on
+    // screen long after the station has gone past the left edge)
     return this.features.filter(f => (f.type === 'station'
-      ? f.x + v.bubuOffset + STATION_HALF > lo && f.x + v.bubuOffset - STATION_HALF < hi
+      ? f.x + v.bubuOffset + STATION_HALF + (f.backdrop ? BACKDROP_REACH : 0) > lo && f.x + v.bubuOffset - STATION_HALF < hi
       : f.x1 > lo && f.x0 < hi));
   }
 
@@ -993,10 +998,16 @@ const DEVA = devaLayout(1600);
 /** Landmarks are far away: they slide by slower than the station. */
 const BACKDROP_PARALLAX = 0.45;
 
+/** How far to the right of the station (stage units) the other landmarks stand. */
+const LANDMARK_OFFSET = 430;
+/** …and how far they reach on both sides of their middle. */
+const LANDMARK_HALF = 320;
+
 /**
- * A landmark on a hill behind a station (for now: the Deva fortress). Its
- * torches burn once the player has lit them in the station's mission.
- * Drawn twice: the hill and walls in the tinted pass, the flames in the
+ * A landmark behind a station: the Deva fortress on its hill (drawn here,
+ * see below), or one of the landmarks of gfx/scenes/backdrops.js (the mine
+ * at Anina, the Red Tower, the Cozia monastery), to the right of the
+ * station. Drawn twice: the buildings in the tinted pass, the lights in the
  * lights pass.
  * @param {CanvasRenderingContext2D} c
  * @param {FeatureView} v
@@ -1005,7 +1016,26 @@ const BACKDROP_PARALLAX = 0.45;
  */
 function drawBackdrop(c, v, f, lights) {
   const b = /** @type {{kind: string, litFlag?: string}} */ (f.backdrop);
-  if (b.kind !== 'deva-fortress') return;
+  if (b.kind === 'deva-fortress') drawDeva(c, v, f, b, lights);
+  else {
+    const paint = BACKDROPS[b.kind];
+    if (!paint) throw new Error(`Unknown landmark "${b.kind}"`);
+    const cx = (f.x - v.distance) * BACKDROP_PARALLAX + v.anchorX + v.bubuOffset + LANDMARK_OFFSET;
+    if (cx < v.left - LANDMARK_HALF || cx > v.right + LANDMARK_HALF) return;
+    paint(c, cx, NEAR_GROUND_Y + 4, lights);
+  }
+}
+
+/**
+ * The Deva fortress on its hill behind the station. Its torches burn once
+ * the player has lit them in the station's mission.
+ * @param {CanvasRenderingContext2D} c
+ * @param {FeatureView} v
+ * @param {StationFeature} f
+ * @param {{kind: string, litFlag?: string}} b
+ * @param {boolean} lights
+ */
+function drawDeva(c, v, f, b, lights) {
   // where the fortress stands when the train is stopped: to the right of the station
   const cx = (f.x - v.distance) * BACKDROP_PARALLAX + v.anchorX + v.bubuOffset + 330;
   if (cx < v.left - 500 || cx > v.right + 500) return;
