@@ -62,7 +62,7 @@ export const HARVEST_ROUTE = {
     {
       duration: 36,
       biomes: [[0, 'gorge']],
-      features: [{ type: 'bridge', at: 0.8, length: 700, depth: 260 }],
+      features: [{ type: 'bridge', at: 0.8, length: 900, depth: 260, water: true, riverBeside: true }],
       train: 'harvest',
     },
     // Lotru → Cozia: the gorge again, the Cozia mountain on the left
