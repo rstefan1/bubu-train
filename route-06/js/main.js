@@ -6,9 +6,9 @@
  * loop and hands over to the campaign (introduction, menu, chapters,
  * saving).
  *
- * The journey has no missions yet (see missions-data.js): the train stops
- * at every station for a few seconds and goes on. Its four flat wagons
- * are empty: the missions will fill them along the way.
+ * The missions are listed in missions-data.js. The four flat wagons leave
+ * Sibiu empty and are filled along the way: every load is put on its wagon
+ * by a station mission, which sets a flag (see WAGON_LOADS).
  *
  * The teacher can open every chapter with ?profesor.
  *
@@ -33,6 +33,8 @@ import { GameState } from '../../shared/js/game/state.js';
 import { Journey } from '../../shared/js/journey/journey.js';
 import { Route } from '../../shared/js/journey/route.js';
 import { MissionDirector } from '../../shared/js/missions/director.js';
+import { DriverCheckMission } from '../../shared/js/missions/driver-check-mission.js';
+import { SignalsMission } from '../../shared/js/missions/signals-mission.js';
 import { loadBubu } from '../../shared/js/train/bubu.js';
 import { ChapterScreens } from '../../shared/js/ui/chapter-screens.js';
 import { Hud } from '../../shared/js/ui/hud.js';
@@ -54,8 +56,23 @@ import { iconizeTree } from '../../shared/js/ui/icons.js';
 // the emoji written in the page (buttons, titles), drawn the same on every system
 iconizeTree();
 
-/** Mission types used by the autumn journey (none yet). */
-const MISSION_TYPES = {};
+/** Mission types used by the autumn journey. */
+const MISSION_TYPES = {
+  'driver-check': DriverCheckMission,
+  signals: SignalsMission,
+};
+
+/**
+ * What the flat wagons carry, from the front: each load is put on its
+ * wagon by a station mission, which sets the flag.
+ * @type {Array<{flag: string, load: string}>}
+ */
+const WAGON_LOADS = [
+  { flag: 'loaded-apples', load: 'apples' },
+  { flag: 'loaded-quinces', load: 'quinces' },
+  { flag: 'loaded-pumpkins', load: 'pumpkins' },
+  { flag: 'loaded-grapes', load: 'grapes' },
+];
 
 const params = new URLSearchParams(location.search);
 const timeScale = clamp(Number(params.get('speed')) || 1, 0.25, 20);
@@ -137,6 +154,14 @@ const director = new MissionDirector(
   HARVEST_MISSIONS,
   MISSION_TYPES,
 );
+
+// the wagons show what was loaded on the way
+state.on('change', (/** @type {string} */ what) => {
+  if (what === 'flags') {
+    world.flags = state.flags;
+    world.train.setCargo(WAGON_LOADS.map(w => (state.flags.has(w.flag) ? w.load : null)));
+  }
+});
 
 journey.on('arrive', (/** @type {import('../../shared/js/journey/route.js').Station} */ station) => {
   hud.showStation(station.name);
