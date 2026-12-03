@@ -6,9 +6,6 @@
  * loop and hands over to the campaign (introduction, menu, chapters,
  * saving).
  *
- * The journey has no missions yet (see missions-data.js): the train stops
- * at every station for a few seconds and goes on.
- *
  * The teacher can open every chapter with ?profesor.
  *
  * Testing helpers (URL parameters; they bypass the menu and do not save):
@@ -32,6 +29,7 @@ import { GameState } from '../../shared/js/game/state.js';
 import { Journey } from '../../shared/js/journey/journey.js';
 import { Route } from '../../shared/js/journey/route.js';
 import { MissionDirector } from '../../shared/js/missions/director.js';
+import { FlashlightMission } from '../../shared/js/missions/flashlight-mission.js';
 import { loadBubu } from '../../shared/js/train/bubu.js';
 import { ChapterScreens } from '../../shared/js/ui/chapter-screens.js';
 import { Hud } from '../../shared/js/ui/hud.js';
@@ -54,8 +52,10 @@ import { iconizeTree } from '../../shared/js/ui/icons.js';
 // the emoji written in the page (buttons, titles), drawn the same on every system
 iconizeTree();
 
-/** Mission types used by the Easter journey (none yet). */
-const MISSION_TYPES = {};
+/** Mission types used by the Easter journey. */
+const MISSION_TYPES = {
+  flashlight: FlashlightMission,
+};
 
 /** What the HUD shows as the date once it is past midnight. */
 const EASTER_DATE = '2 mai · Paștele';
