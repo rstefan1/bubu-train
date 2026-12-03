@@ -1,0 +1,441 @@
+/**
+ * @file The things of the summer journey to the sea, drawn in the style of
+ * the game: the sea and the beach, a lifebuoy, a frisbee, a beach ball, a
+ * swimmer, a child in a swimsuit, a seagull, a watermelon, a fish, a kite
+ * and a lighthouse.
+ *
+ * Every drawing stands on (x, y) as its comment says, scaled by `s`, and
+ * leaves only `fillStyle`, `strokeStyle` and `lineWidth` changed.
+ */
+
+import { TAU } from '../core/math.js';
+import { fillCircle, fillRoundRect } from './shapes.js';
+
+/**
+ * The beach seen from the side: the sky, the sea to the horizon, the waves
+ * and the sand in front. `sea` is the y of the horizon, `shore` where the
+ * sand begins.
+ * @param {CanvasRenderingContext2D} c
+ * @param {{left: number, right: number, top: number, bottom: number}} v  the visible part
+ * @param {number} sea
+ * @param {number} shore
+ * @param {number} t      seconds (the waves move)
+ * @param {{sunset?: number}} [o]  sunset: 0..1, how far the evening has come
+ */
+export function drawBeach(c, v, sea, shore, t, o = {}) {
+  const k = o.sunset ?? 0;
+  const g = c.createLinearGradient(0, v.top, 0, sea);
+  g.addColorStop(0, k ? `rgb(${Math.round(110 + 120 * k)},${Math.round(180 - 60 * k)},${Math.round(232 - 110 * k)})` : '#6ec3f0');
+  g.addColorStop(1, k ? `rgb(255,${Math.round(220 - 50 * k)},${Math.round(200 - 90 * k)})` : '#d7f0fb');
+  c.fillStyle = g;
+  c.fillRect(v.left, v.top, v.right - v.left, sea - v.top);
+  const w = c.createLinearGradient(0, sea, 0, shore);
+  w.addColorStop(0, k ? '#3d6f9e' : '#1f7fc4');
+  w.addColorStop(1, k ? '#5d9ec2' : '#3fb3d9');
+  c.fillStyle = w;
+  c.fillRect(v.left, sea, v.right - v.left, shore - sea);
+  // the waves: light lines moving slowly
+  c.strokeStyle = 'rgba(255,255,255,0.45)';
+  c.lineWidth = 3;
+  for (let i = 0; i < 6; i++) {
+    const y = sea + (shore - sea) * (0.15 + i * 0.15);
+    const shift = ((t * 20 * (1 + i * 0.3)) % 120);
+    c.beginPath();
+    for (let x = v.left - 120 + shift; x < v.right; x += 120) {
+      c.moveTo(x, y);
+      c.quadraticCurveTo(x + 15, y - 5, x + 30, y);
+    }
+    c.stroke();
+  }
+  // the foam at the edge, and the sand
+  c.fillStyle = 'rgba(255,255,255,0.8)';
+  c.beginPath();
+  c.moveTo(v.left, shore);
+  for (let x = v.left; x <= v.right + 40; x += 40) c.lineTo(x, shore - 6 - Math.sin(x / 40 + t * 2) * 4);
+  c.lineTo(v.right + 40, shore + 8);
+  c.lineTo(v.left, shore + 8);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#f3dca6';
+  c.fillRect(v.left, shore + 4, v.right - v.left, v.bottom - shore);
+  c.fillStyle = 'rgba(200,160,100,0.25)';
+  for (let i = 0; i < 40; i++) fillCircle(c, v.left + ((i * 0.618034) % 1) * (v.right - v.left), shore + 20 + ((i * 0.7548) % 1) * (v.bottom - shore - 20), 2.5);
+}
+
+/**
+ * A red and white lifebuoy, centred on (x, y).
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y
+ * @param {number} r
+ * @param {number} [spin=0]
+ */
+export function drawLifebuoy(c, x, y, r, spin = 0) {
+  c.lineWidth = r * 0.45;
+  for (let i = 0; i < 4; i++) {
+    c.strokeStyle = i % 2 ? '#ffffff' : '#e53935';
+    c.beginPath();
+    c.arc(x, y, r * 0.75, spin + (i * TAU) / 4, spin + ((i + 1) * TAU) / 4);
+    c.stroke();
+  }
+}
+
+/**
+ * A frisbee seen a little from the side.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y
+ * @param {number} r
+ */
+export function drawFrisbee(c, x, y, r) {
+  c.fillStyle = '#00897b';
+  c.beginPath();
+  c.ellipse(x, y + r * 0.08, r, r * 0.34, 0, 0, TAU);
+  c.fill();
+  c.fillStyle = '#26c6da';
+  c.beginPath();
+  c.ellipse(x, y, r, r * 0.3, 0, 0, TAU);
+  c.fill();
+  c.strokeStyle = 'rgba(255,255,255,0.7)';
+  c.lineWidth = 2;
+  c.beginPath();
+  c.ellipse(x, y, r * 0.6, r * 0.17, 0, 0, TAU);
+  c.stroke();
+}
+
+/**
+ * A beach ball with coloured segments.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y
+ * @param {number} r
+ * @param {number} [spin=0]
+ */
+export function drawBeachBall(c, x, y, r, spin = 0) {
+  const colors = ['#e53935', '#ffffff', '#1e88e5', '#ffffff', '#fdd835', '#ffffff'];
+  for (let i = 0; i < 6; i++) {
+    c.fillStyle = colors[i];
+    c.beginPath();
+    c.moveTo(x, y);
+    c.arc(x, y, r, spin + (i * TAU) / 6, spin + ((i + 1) * TAU) / 6);
+    c.closePath();
+    c.fill();
+  }
+  c.fillStyle = '#ffffff';
+  fillCircle(c, x, y, r * 0.18);
+  c.fillStyle = 'rgba(255,255,255,0.35)';
+  fillCircle(c, x - r * 0.35, y - r * 0.35, r * 0.25);
+}
+
+/**
+ * A swimmer in the water, waving with one arm (head and shoulders above the water).
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y   the level of the water
+ * @param {number} s   the size of the head
+ * @param {number} t
+ * @param {{cap?: string, saved?: boolean}} [o]  saved: holding the lifebuoy, smiling
+ */
+export function drawSwimmer(c, x, y, s, t, o = {}) {
+  const bob = Math.sin(t * 2.5) * s * 0.1;
+  c.save();
+  c.translate(x, y + bob);
+  // the waving arm
+  if (!o.saved) {
+    const wave = Math.sin(t * 7) * 0.4;
+    c.strokeStyle = '#f1c7a3';
+    c.lineWidth = s * 0.3;
+    c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(s * 0.5, -s * 0.2);
+    c.lineTo(s * 0.9 + wave * s * 0.4, -s * 1.5);
+    c.stroke();
+  }
+  c.fillStyle = '#f1c7a3';
+  c.beginPath();
+  c.ellipse(0, s * 0.1, s * 0.75, s * 0.4, 0, Math.PI, TAU);
+  c.fill();
+  fillCircle(c, 0, -s * 0.55, s * 0.5);
+  c.fillStyle = o.cap ?? '#fdd835';
+  c.beginPath();
+  c.arc(0, -s * 0.6, s * 0.52, Math.PI, TAU);
+  c.fill();
+  c.fillStyle = '#2b1d14';
+  fillCircle(c, -s * 0.17, -s * 0.5, s * 0.07);
+  fillCircle(c, s * 0.17, -s * 0.5, s * 0.07);
+  c.strokeStyle = '#8d4a24';
+  c.lineWidth = s * 0.06;
+  c.beginPath();
+  if (o.saved) c.arc(0, -s * 0.38, s * 0.18, 0.2, Math.PI - 0.2);
+  else c.arc(0, -s * 0.22, s * 0.12, Math.PI + 0.3, TAU - 0.3);
+  c.stroke();
+  // the water in front
+  c.fillStyle = 'rgba(63,179,217,0.85)';
+  c.beginPath();
+  c.ellipse(0, s * 0.15, s * 1.1, s * 0.25, 0, 0, TAU);
+  c.fill();
+  c.restore();
+}
+
+/**
+ * A child on the beach in a swimsuit, standing with its feet on (x, y),
+ * arms up (to catch) when `catching`.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y
+ * @param {number} s   the size of the head (the child is about 3.2 s tall)
+ * @param {string} suit
+ * @param {string} hair
+ * @param {number} t
+ * @param {boolean} [catching]
+ */
+export function drawBeachKid(c, x, y, s, suit, hair, t, catching = false) {
+  const skin = '#f1c7a3';
+  c.save();
+  c.translate(x, y);
+  c.strokeStyle = skin;
+  c.lineCap = 'round';
+  c.lineWidth = s * 0.28;
+  c.beginPath();
+  c.moveTo(-s * 0.2, -s * 1.1);
+  c.lineTo(-s * 0.25, 0);
+  c.moveTo(s * 0.2, -s * 1.1);
+  c.lineTo(s * 0.25, 0);
+  // the arms: up to catch, else waving a little
+  const up = catching ? 1 : 0.3 + Math.sin(t * 4) * 0.15;
+  c.moveTo(-s * 0.4, -s * 2.0);
+  c.lineTo(-s * (0.6 + 0.1 * up), -s * (1.4 + 1.2 * up));
+  c.moveTo(s * 0.4, -s * 2.0);
+  c.lineTo(s * (0.6 + 0.1 * up), -s * (1.4 + 1.2 * up));
+  c.stroke();
+  c.fillStyle = skin;
+  fillRoundRect(c, -s * 0.45, -s * 2.2, s * 0.9, s * 1.2, s * 0.3, skin);
+  fillRoundRect(c, -s * 0.47, -s * 1.5, s * 0.94, s * 0.55, s * 0.15, suit);
+  fillCircle(c, 0, -s * 2.65, s * 0.48);
+  c.fillStyle = hair;
+  c.beginPath();
+  c.arc(0, -s * 2.72, s * 0.5, Math.PI * 1.05, Math.PI * 1.95);
+  c.fill();
+  c.fillStyle = '#2b1d14';
+  fillCircle(c, -s * 0.16, -s * 2.65, s * 0.06);
+  fillCircle(c, s * 0.16, -s * 2.65, s * 0.06);
+  c.restore();
+}
+
+/**
+ * A seagull in flight, centred on (x, y).
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y
+ * @param {number} s   1 ≈ 60 units across
+ * @param {number} flap 0..1
+ */
+export function drawSeagull(c, x, y, s, flap) {
+  const lift = (flap - 0.5) * 16 * s;
+  c.strokeStyle = '#ffffff';
+  c.lineWidth = 5 * s;
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(x - 30 * s, y - lift);
+  c.quadraticCurveTo(x - 12 * s, y - 10 * s - lift, x, y);
+  c.quadraticCurveTo(x + 12 * s, y - 10 * s - lift, x + 30 * s, y - lift);
+  c.stroke();
+  c.strokeStyle = '#90a4ae';
+  c.lineWidth = 2 * s;
+  c.beginPath();
+  c.moveTo(x - 30 * s, y - lift);
+  c.lineTo(x - 22 * s, y - 4 * s - lift);
+  c.moveTo(x + 30 * s, y - lift);
+  c.lineTo(x + 22 * s, y - 4 * s - lift);
+  c.stroke();
+}
+
+/**
+ * A watermelon lying on the ground, its bottom on (x, y).
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y
+ * @param {number} r   half its length
+ * @param {number} [shade=0]  0..1, darker stripes for some
+ */
+export function drawWatermelon(c, x, y, r, shade = 0) {
+  c.fillStyle = 'rgba(0,0,0,0.15)';
+  c.beginPath();
+  c.ellipse(x, y, r * 0.9, r * 0.15, 0, 0, TAU);
+  c.fill();
+  c.fillStyle = shade > 0.5 ? '#2e7d32' : '#43a047';
+  c.beginPath();
+  c.ellipse(x, y - r * 0.7, r, r * 0.7, 0, 0, TAU);
+  c.fill();
+  c.strokeStyle = '#1b5e20';
+  c.lineWidth = r * 0.09;
+  for (let i = -2; i <= 2; i++) {
+    c.beginPath();
+    c.ellipse(x + i * r * 0.32, y - r * 0.7, r * 0.12, r * 0.66, 0, 0, TAU);
+    c.stroke();
+  }
+  c.fillStyle = 'rgba(255,255,255,0.18)';
+  c.beginPath();
+  c.ellipse(x - r * 0.4, y - r * 1.05, r * 0.3, r * 0.12, -0.2, 0, TAU);
+  c.fill();
+}
+
+/**
+ * Half a watermelon, cut, red inside, its bottom on (x, y).
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y
+ * @param {number} r
+ * @param {boolean} ripe  red (ripe) or pale pink (not yet)
+ */
+export function drawWatermelonCut(c, x, y, r, ripe) {
+  c.fillStyle = '#2e7d32';
+  c.beginPath();
+  c.ellipse(x, y - r * 0.65, r, r * 0.65, 0, 0, TAU);
+  c.fill();
+  c.fillStyle = '#e8f5e9';
+  c.beginPath();
+  c.ellipse(x, y - r * 0.68, r * 0.9, r * 0.58, 0, 0, TAU);
+  c.fill();
+  c.fillStyle = ripe ? '#e53935' : '#f8bbd0';
+  c.beginPath();
+  c.ellipse(x, y - r * 0.68, r * 0.8, r * 0.5, 0, 0, TAU);
+  c.fill();
+  c.fillStyle = ripe ? '#212121' : '#fafafa';
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * TAU;
+    c.beginPath();
+    c.ellipse(x + Math.cos(a) * r * 0.45, y - r * 0.68 + Math.sin(a) * r * 0.28, r * 0.04, r * 0.07, a, 0, TAU);
+    c.fill();
+  }
+}
+
+/**
+ * A fish, centred on (x, y), looking left (right with `flip`).
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y
+ * @param {number} s   1 ≈ 60 units long
+ * @param {string} color
+ * @param {number} t
+ * @param {boolean} [flip]
+ */
+export function drawFish(c, x, y, s, color, t, flip = false) {
+  c.save();
+  c.translate(x, y);
+  c.scale(flip ? -s : s, s);
+  const tail = Math.sin(t * 10) * 4;
+  c.fillStyle = color;
+  c.beginPath();
+  c.moveTo(18, 0);
+  c.lineTo(32, -10 + tail);
+  c.lineTo(32, 10 + tail);
+  c.closePath();
+  c.fill();
+  c.beginPath();
+  c.ellipse(0, 0, 22, 11, 0, 0, TAU);
+  c.fill();
+  c.fillStyle = 'rgba(255,255,255,0.35)';
+  c.beginPath();
+  c.ellipse(-2, -4, 14, 3, 0, 0, TAU);
+  c.fill();
+  c.fillStyle = '#fff';
+  fillCircle(c, -13, -3, 3.5);
+  c.fillStyle = '#111';
+  fillCircle(c, -14, -3, 2);
+  c.restore();
+}
+
+/**
+ * A diamond kite with its tail, centred on (x, y).
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y
+ * @param {number} s   1 ≈ 80 units tall
+ * @param {number} t
+ * @param {number} [tilt=0]
+ */
+export function drawKite(c, x, y, s, t, tilt = 0) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(tilt);
+  c.scale(s, s);
+  // the tail with its bows
+  c.strokeStyle = '#5d4037';
+  c.lineWidth = 2;
+  c.beginPath();
+  c.moveTo(0, 40);
+  for (let i = 1; i <= 4; i++) c.lineTo(Math.sin(t * 4 + i) * 10, 40 + i * 20);
+  c.stroke();
+  for (let i = 1; i <= 4; i++) {
+    c.fillStyle = i % 2 ? '#fdd835' : '#1e88e5';
+    const bx = Math.sin(t * 4 + i) * 10;
+    const by = 40 + i * 20;
+    c.beginPath();
+    c.moveTo(bx, by);
+    c.lineTo(bx - 7, by - 5);
+    c.lineTo(bx - 7, by + 5);
+    c.closePath();
+    c.moveTo(bx, by);
+    c.lineTo(bx + 7, by - 5);
+    c.lineTo(bx + 7, by + 5);
+    c.closePath();
+    c.fill();
+  }
+  const parts = [['#e53935', 0, -40, 28, 0], ['#fdd835', 0, -40, -28, 0], ['#1e88e5', 0, 40, 28, 0], ['#43a047', 0, 40, -28, 0]];
+  for (const [color, x0, y0, x1, y1] of parts) {
+    c.fillStyle = /** @type {string} */ (color);
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.lineTo(/** @type {number} */ (x0), /** @type {number} */ (y0));
+    c.lineTo(/** @type {number} */ (x1), /** @type {number} */ (y1));
+    c.closePath();
+    c.fill();
+  }
+  c.restore();
+}
+
+/**
+ * A lighthouse standing on (x, y), white with red bands, its lamp lit or not.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y
+ * @param {number} h   its height
+ * @param {number} light  0..1, how bright the lamp is
+ */
+export function drawLighthouse(c, x, y, h, light) {
+  const w0 = h * 0.18;
+  const w1 = h * 0.12;
+  c.fillStyle = '#fafafa';
+  c.beginPath();
+  c.moveTo(x - w0, y);
+  c.lineTo(x - w1, y - h * 0.78);
+  c.lineTo(x + w1, y - h * 0.78);
+  c.lineTo(x + w0, y);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#e53935';
+  for (const [a, b] of [[0.18, 0.3], [0.48, 0.6]]) {
+    const wa = w0 + (w1 - w0) * a;
+    const wb = w0 + (w1 - w0) * b;
+    c.beginPath();
+    c.moveTo(x - wa, y - h * a);
+    c.lineTo(x - wb, y - h * b);
+    c.lineTo(x + wb, y - h * b);
+    c.lineTo(x + wa, y - h * a);
+    c.closePath();
+    c.fill();
+  }
+  // the gallery and the lamp room
+  c.fillStyle = '#37474f';
+  c.fillRect(x - w1 * 1.4, y - h * 0.8, w1 * 2.8, h * 0.03);
+  c.fillStyle = light > 0.05 ? `rgba(255,236,120,${0.5 + light * 0.5})` : '#b0bec5';
+  c.fillRect(x - w1 * 0.8, y - h * 0.92, w1 * 1.6, h * 0.12);
+  c.fillStyle = '#e53935';
+  c.beginPath();
+  c.moveTo(x - w1 * 1.1, y - h * 0.92);
+  c.lineTo(x, y - h * 1.0);
+  c.lineTo(x + w1 * 1.1, y - h * 0.92);
+  c.closePath();
+  c.fill();
+}
