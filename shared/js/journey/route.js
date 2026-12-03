@@ -24,7 +24,8 @@ import { MotionPlan, tripLength } from './motion.js';
  * @property {string} [arrive]      "DD HH:MM" (missing for the first station)
  * @property {string} [depart]      "DD HH:MM" (missing for the last station)
  * @property {'large' | 'small'} size
- * @property {{kind: string, litFlag?: string}} [backdrop]  a landmark behind the station
+ * @property {{kind: string, litFlag?: string, at?: number}} [backdrop]  a landmark behind the station (`at`:
+ *                                  how far to the right of the station it stands, negative to the left)
  *
  * @typedef {object} FeatureData
  * @property {'viaduct' | 'bridge' | 'tunnel'} type
