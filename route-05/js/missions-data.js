@@ -30,6 +30,36 @@ export const SEASIDE_MISSIONS = {
     },
   ],
   stations: {
+    costinesti: {
+      ambience: 'beach',
+      type: 'differences',
+      config: {
+        id: 'differences-costinesti',
+        title: 'Ce s-a schimbat pe plajă?',
+        text: 'Bubu a făcut două poze pe plajă, una după alta. Dar câteva lucruri s-au schimbat între timp! Atinge-le, în oricare poză.',
+        count: 5,
+        doneText: 'Ce ochi ageri ai!',
+        fact: 'Lângă plaja de la Costinești se vede o navă veche, eșuată de mulți ani în apă puțin adâncă. A ajuns un loc pe care îl vizitează turiștii.',
+      },
+      then: [
+        {
+          type: 'throw',
+          config: {
+            id: 'frisbee-costinesti',
+            title: 'Frisbee cu cățelul',
+            text: 'Un cățel vrea să se joace! Trage înapoi cu degetul și dă drumul, ca frisbee-ul să zboare până la el. Atenție la vânt!',
+            thing: 'frisbee',
+            targets: [
+              { x: 0.5, depth: 0.7, wind: 0 },
+              { x: 0.7, depth: 0.4, wind: 0.6 },
+              { x: 0.85, depth: 0.8, wind: -0.5 },
+            ],
+            doneText: 'Cățelul a prins toate frisbee-urile și dă din coadă!',
+            fact: 'Câinii pot prinde din zbor lucruri aruncate pentru că văd foarte bine mișcarea, chiar și când e departe.',
+          },
+        },
+      ],
+    },
     'bucuresti-nord': {
       ambience: 'station',
       type: 'beach-bag',
