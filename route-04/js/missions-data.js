@@ -75,6 +75,36 @@ export const EASTER_MISSIONS = {
         fact: 'Câinii ciobănești păzesc turmele de sute de ani. Ei nu mușcă oile: le adună doar alergând în jurul lor.',
       },
     },
+    lisava: {
+      ambience: 'station',
+      type: 'bee-paths',
+      config: {
+        id: 'bees-lisava',
+        title: 'Albinele din livadă',
+        text: 'Cireșii au înflorit! Trage cu degetul drumul fiecărei albine până la floarea de aceeași culoare. Drumurile nu au voie să se încrucișeze.',
+        levels: [
+          {
+            size: 4,
+            pairs: [
+              { color: '#e53935', bee: [0, 0], flower: [3, 2] },
+              { color: '#1e88e5', bee: [0, 3], flower: [3, 3] },
+              { color: '#8e24aa', bee: [1, 0], flower: [3, 1] },
+            ],
+          },
+          {
+            size: 5,
+            pairs: [
+              { color: '#e53935', bee: [4, 2], flower: [1, 0] },
+              { color: '#1e88e5', bee: [0, 0], flower: [3, 3] },
+              { color: '#fb8c00', bee: [0, 4], flower: [4, 3] },
+              { color: '#8e24aa', bee: [2, 0], flower: [4, 1] },
+            ],
+          },
+        ],
+        doneText: 'Albinele au polenizat florile: la vară vor fi multe cireșe!',
+        fact: 'Albinele duc polenul din floare în floare. Fără ele, pomii ar face foarte puține fructe.',
+      },
+    },
   },
   moments: [],
 };
