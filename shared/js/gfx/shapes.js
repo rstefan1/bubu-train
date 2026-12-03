@@ -177,6 +177,58 @@ export function drawBareTree(c, x, groundY, h, color, lean = 0) {
   c.stroke();
 }
 
+/** The offsets of the round puffs of a leafy crown, in units of its radius: [dx, dy, r]. */
+const CROWN_PUFFS = [[0, -0.35, 0.62], [-0.55, 0, 0.55], [0.55, 0.05, 0.55], [-0.2, 0.25, 0.6], [0.3, 0.3, 0.5]];
+
+/**
+ * A tree in leaf (spring blossom, summer green, autumn copper): a trunk and
+ * a round crown made of a few puffs, a little darker at the bottom right.
+ * Dots on the crown are its fruit (apples) or flowers, if any.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} groundY
+ * @param {number} h
+ * @param {string} crown  the colour of the leaves (or of the blossom)
+ * @param {() => number} rng  for the dots and a little variety
+ * @param {number} [lean=0]  -1..1, small random bend
+ * @param {string[] | null} [dots]  colours of the fruit or flowers on the crown
+ */
+export function drawLeafyTree(c, x, groundY, h, crown, rng, lean = 0, dots = null) {
+  const top = x + lean * h * 0.06;
+  const cy = groundY - h * 0.64;
+  const r = h * 0.3;
+  c.strokeStyle = '#6b4a32';
+  c.lineCap = 'round';
+  c.lineWidth = h * 0.07;
+  c.beginPath();
+  c.moveTo(x, groundY);
+  c.quadraticCurveTo(x + lean * h * 0.06, groundY - h * 0.3, top, cy);
+  c.stroke();
+  c.fillStyle = crown;
+  c.beginPath();
+  for (const [dx, dy, k] of CROWN_PUFFS) {
+    c.moveTo(top + dx * r + k * r, cy + dy * r);
+    c.arc(top + dx * r, cy + dy * r, k * r, 0, TAU);
+  }
+  c.fill();
+  // the shaded side
+  c.fillStyle = 'rgba(40,30,20,0.13)';
+  c.beginPath();
+  c.arc(top + 0.3 * r, cy + 0.3 * r, 0.5 * r, 0, TAU);
+  c.moveTo(top + 0.55 * r + 0.55 * r, cy + 0.05 * r);
+  c.arc(top + 0.55 * r, cy + 0.05 * r, 0.55 * r, -0.4, Math.PI * 0.75);
+  c.fill();
+  if (dots) {
+    const n = 5 + Math.floor(rng() * 4);
+    for (let i = 0; i < n; i++) {
+      const a = rng() * TAU;
+      const d = Math.sqrt(rng()) * r * 0.85;
+      c.fillStyle = dots[i % dots.length];
+      fillCircle(c, top + Math.cos(a) * d, cy + Math.sin(a) * d * 0.8, Math.max(2.5, h * 0.032));
+    }
+  }
+}
+
 /**
  * A poplar (tall narrow tree typical of the western plain), in winter
  * colours.
