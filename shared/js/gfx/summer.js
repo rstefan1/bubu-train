@@ -267,11 +267,19 @@ export function drawWatermelon(c, x, y, r, shade = 0) {
   c.beginPath();
   c.ellipse(x, y - r * 0.7, r, r * 0.7, 0, 0, TAU);
   c.fill();
+  // the dark wavy stripes, from end to end
   c.strokeStyle = '#1b5e20';
-  c.lineWidth = r * 0.09;
-  for (let i = -2; i <= 2; i++) {
+  c.lineWidth = r * 0.1;
+  c.lineCap = 'round';
+  for (const k of [-0.42, 0, 0.42]) {
     c.beginPath();
-    c.ellipse(x + i * r * 0.32, y - r * 0.7, r * 0.12, r * 0.66, 0, 0, TAU);
+    for (let i = 0; i <= 10; i++) {
+      const u = -0.92 + (i / 10) * 1.84;
+      const px = x + u * r;
+      const py = y - r * 0.7 + k * r * Math.sqrt(Math.max(0, 1 - u * u)) * 1.4 + Math.sin(i * 1.7) * r * 0.03;
+      if (i) c.lineTo(px, py);
+      else c.moveTo(px, py);
+    }
     c.stroke();
   }
   c.fillStyle = 'rgba(255,255,255,0.18)';
