@@ -52,6 +52,9 @@ export const NEAR_TILE_BOTTOM = 1000;
  * @property {number} [snowCaps]   how much snow the distant peaks keep (1 = as in winter, 0 = none)
  * @property {string} [valley]     the far side of a valley seen under a viaduct or a bridge
  * @property {string} [rock]       the rock of the mountains the tunnels go through
+ * @property {string[]} [canopy]   the crowns of the leafy forests (beech, oak)
+ * @property {{crowns: string[], dots: string[] | null}} [orchard]  the fruit trees: their
+ *                                 crowns, and their blossom or fruit
  */
 
 /** @type {Palette} */
@@ -120,9 +123,11 @@ const SEASONS = Object.freeze({
     flowers: ['#ff6fa8', '#ffffff', '#ffd84a', '#b07cff'],
     poplar: '#86bd62',
     tuft: 'rgba(60,120,40,0.6)',
-    snowCaps: 0.55,
+    snowCaps: 0.35,
     valley: '#86b86a',
     rock: '#8d7f6e',
+    canopy: ['#a3d96e', '#8fcd5e', '#b6e284', '#9ad466', '#f3c4d6'],
+    orchard: { crowns: ['#ffffff', '#fde6ee', '#f9cddd'], dots: ['#f39bbb', '#ffffff'] },
   },
   /** high summer: the grass a little dry, golden wheat, dark green trees, no snow anywhere */
   summer: {
@@ -146,6 +151,8 @@ const SEASONS = Object.freeze({
     snowCaps: 0,
     valley: '#8fb36a',
     rock: '#9a8a74',
+    canopy: ['#4f9a3f', '#5fa94a', '#3f8a37', '#57a044'],
+    orchard: { crowns: ['#5fa94a', '#6cb851'], dots: ['#d83a2e', '#b82a3a'] },
   },
   /** copper and gold leaves, faded grass, fallen leaves by the track */
   autumn: {
@@ -169,6 +176,8 @@ const SEASONS = Object.freeze({
     snowCaps: 0,
     valley: '#a89c5c',
     rock: '#8d7f6e',
+    canopy: ['#e0892c', '#c95a22', '#e8b23a', '#b8432a', '#a6a640', '#7f8f3a'],
+    orchard: { crowns: ['#a8a843', '#c2a63e', '#8f9a3c'], dots: ['#d83a2e', '#e8b23a', '#c0392b'] },
   },
 });
 
