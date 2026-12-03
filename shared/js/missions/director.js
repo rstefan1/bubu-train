@@ -42,6 +42,9 @@ import { starDelay } from '../ui/mission-hud.js';
  * @property {string} type
  * @property {import('./mission.js').MissionConfig & Record<string, unknown>} config
  * @property {string} [ambience]  the sound of the place (a key of the journey's places)
+ * @property {Array<{type: string, config: import('./mission.js').MissionConfig & Record<string, unknown>}>} [then]
+ *           more missions at the same station, played one after the other once
+ *           this one is finished (the train waits for all of them)
  *
  * @typedef {object} Moment
  * @property {number} segment
@@ -62,6 +65,8 @@ import { starDelay } from '../ui/mission-hud.js';
 const PLAIN_STOP = 4;
 /** Seconds between the arrival and a station mission (time to see the station sign). */
 const BEFORE_STATION_MISSION = 2;
+/** Seconds between the end of a station mission and the next one at the same station. */
+const BETWEEN_STATION_MISSIONS = 0.6;
 /** Seconds between the result of a station mission and the departure. */
 const AFTER_RESULT = 2.4;
 
@@ -97,6 +102,8 @@ export class MissionDirector extends Emitter {
     this.held = false;
     /** @type {{entry: StationMissionPlan, wait: number} | null} station mission about to start */
     this.pending = null;
+    /** @type {Array<{type: string, config: any}>} the missions still to play at this station, after the current one */
+    this.stationQueue = [];
     /** @type {(station: import('../journey/route.js').Station) => boolean} */
     this.holdAt = () => false;
     /** Seconds until the whistle, once the doors have closed (game time, like the departure). */
@@ -120,6 +127,7 @@ export class MissionDirector extends Emitter {
       return;
     }
     this.holding = true;
+    this.stationQueue = [...(entry.then ?? [])];
     // the first station's mission starts at once (the train is already there)
     this.pending = { entry, wait: options.wait ?? (station.index === 0 ? 0 : BEFORE_STATION_MISSION) };
   }
@@ -167,6 +175,7 @@ export class MissionDirector extends Emitter {
     this.holding = false;
     this.held = false;
     this.pending = null;
+    this.stationQueue = [];
     this.ctx.hud.hideCounter();
     this.ctx.hud.clearMessages();
     this.ctx.world.zoomOn(null);
@@ -313,7 +322,10 @@ export class MissionDirector extends Emitter {
     // a travel mission finished early: if nothing else is left on this trip,
     // the train hurries to the next station instead of making the child wait
     if (m.window && this.ctx.journey.state === 'running' && !this.missionsLeftOnSegment()) this.ctx.journey.hurry();
-    if (!m.window && this.holding) {
+    if (!m.window && this.holding && this.stationQueue.length) {
+      // the next mission of this station, once the end of this one has been read
+      this.pending = { entry: /** @type {StationMissionPlan} */ (this.stationQueue.shift()), wait: BETWEEN_STATION_MISSIONS };
+    } else if (!m.window && this.holding) {
       this.holding = false;
       this.readyIn = AFTER_RESULT;
     }
