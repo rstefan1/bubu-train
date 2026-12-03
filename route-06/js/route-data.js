@@ -58,10 +58,10 @@ export const HARVEST_ROUTE = {
       train: 'harvest',
     },
     // Turnu Roșu → Lotru: the long ride through the gorge of the Olt, between the
-    // mountains, and over the Lotru at the end
+    // mountains, the river beside the track all the way, and over the Lotru at the end
     {
       duration: 36,
-      biomes: [[0, 'gorge'], [0.45, 'woods'], [0.6, 'gorge']],
+      biomes: [[0, 'gorge']],
       features: [{ type: 'bridge', at: 0.8, length: 700, depth: 260 }],
       train: 'harvest',
     },
