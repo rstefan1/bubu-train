@@ -13,7 +13,22 @@
 
 /** @type {import('../../shared/js/missions/director.js').MissionPlan} */
 export const SEASIDE_MISSIONS = {
-  travel: [],
+  travel: [
+    // București Nord → Fetești: across the Bărăgan, where the wind blows freely
+    {
+      segment: 0,
+      from: 0.12,
+      to: 0.95,
+      type: 'kite',
+      config: {
+        id: 'kite-baragan',
+        title: 'Zmeul peste Bărăgan',
+        text: 'În Bărăgan bate vântul! Ține degetul apăsat ca zmeul să urce și dă drumul ca să coboare. Ține-l în dunga de vânt bun.',
+        seconds: 14,
+        fact: 'Bărăganul e o câmpie foarte întinsă, fără dealuri. Vântul bate liber aici, iar vara se coace grâul cât vezi cu ochii.',
+      },
+    },
+  ],
   stations: {
     'eforie-nord': {
       ambience: 'beach',
