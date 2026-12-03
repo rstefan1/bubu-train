@@ -42,9 +42,13 @@ import { MotionPlan, tripLength } from './motion.js';
  * @property {Array<[number, number, number]>} [slow] [from, to, speed]: stretches with a lower speed
  * @property {string} [train]                        train id (default: "night")
  *
+ * @typedef {'winter' | 'spring' | 'summer' | 'autumn'} Season
+ *
  * @typedef {object} RouteData
  * @property {number} firstDay       day of month of the first day
  * @property {import('../world/lighting.js').SkyId} [sky]  the hours the journey crosses (default: "night")
+ * @property {Season} [season]       the colours of the landscape: trees in blossom, in leaf or
+ *                                   bare (default: "winter", the journeys of the Christmas holidays)
  * @property {number} [acceleration]  how quickly the vehicle gets going and stops (default
  *                                    ACCELERATION: a heavy train; someone on foot is much quicker)
  * @property {StationData[]} stations
@@ -101,6 +105,8 @@ export class Route {
     this.firstDay = data.firstDay;
     /** @type {import('../world/lighting.js').SkyId} */
     this.sky = data.sky ?? 'night';
+    /** @type {Season} */
+    this.season = data.season ?? 'winter';
     /** Acceleration, also used for braking (world units per second²). */
     this.acceleration = data.acceleration ?? ACCELERATION;
 
