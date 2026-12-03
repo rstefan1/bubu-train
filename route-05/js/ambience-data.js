@@ -19,6 +19,8 @@ export const SEASIDE_PLACES = {
   },
   /** a small station in the fields */
   fields: { layers: [], events: [{ sound: 'birdsong', first: [2, 5], every: [5, 10], spread: 0.8 }] },
+  /** the beach: only the train and the missions' own sounds (the sea still has no recording) */
+  beach: { layers: [], events: [] },
 };
 
 /** @type {Record<string, import('../../shared/js/audio/ambience.js').AmbienceEvent[]>} what is heard in each landscape by day */

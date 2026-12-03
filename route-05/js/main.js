@@ -6,8 +6,8 @@
  * loop and hands over to the campaign (introduction, menu, chapters,
  * saving).
  *
- * The journey has no missions yet (see missions-data.js): the train stops
- * at every station for a few seconds and goes on.
+ * The missions are listed in missions-data.js; at a station without one
+ * the train stops for a few seconds and goes on.
  *
  * The teacher can open every chapter with ?profesor.
  *
@@ -32,6 +32,7 @@ import { GameState } from '../../shared/js/game/state.js';
 import { Journey } from '../../shared/js/journey/journey.js';
 import { Route } from '../../shared/js/journey/route.js';
 import { MissionDirector } from '../../shared/js/missions/director.js';
+import { ThrowMission } from '../../shared/js/missions/throw-mission.js';
 import { loadBubu } from '../../shared/js/train/bubu.js';
 import { ChapterScreens } from '../../shared/js/ui/chapter-screens.js';
 import { Hud } from '../../shared/js/ui/hud.js';
@@ -53,8 +54,10 @@ import { iconizeTree } from '../../shared/js/ui/icons.js';
 // the emoji written in the page (buttons, titles), drawn the same on every system
 iconizeTree();
 
-/** Mission types used by the summer journey (none yet). */
-const MISSION_TYPES = {};
+/** Mission types used by the summer journey. */
+const MISSION_TYPES = {
+  throw: ThrowMission,
+};
 
 const params = new URLSearchParams(location.search);
 const timeScale = clamp(Number(params.get('speed')) || 1, 0.25, 20);
