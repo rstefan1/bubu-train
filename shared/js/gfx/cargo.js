@@ -16,7 +16,7 @@ import { fillCircle, fillRoundRect } from './shapes.js';
 /** Top of the deck of a flat wagon (car coordinates). */
 export const DECK_Y = -58;
 
-/** @typedef {'potatoes' | 'flour' | 'jars' | 'blankets-red' | 'blankets-blue' | 'sled' | 'water' | 'mystery' | 'logs'} CargoItem */
+/** @typedef {'potatoes' | 'flour' | 'jars' | 'blankets-red' | 'blankets-blue' | 'sled' | 'water' | 'mystery' | 'logs' | 'apples' | 'quinces' | 'grapes' | 'pumpkin'} CargoItem */
 
 /**
  * @typedef {object} CargoSlot
@@ -75,8 +75,46 @@ export const LOGS = [
   { item: 'logs', x: 125, bottom: DECK_Y, w: 230, h: 54 },
 ];
 
+/** Height of a crate of fruit. */
+const CRATE_H = 34;
+
+/**
+ * Crates of fruit for the harvest train, for a wagon 250 units long: three
+ * crates in the bottom row, two on top of them.
+ * @param {CargoItem} item
+ * @returns {CargoSlot[]}
+ */
+const fruitCrates = item => [
+  { item, x: 45, bottom: DECK_Y, w: 74, h: CRATE_H },
+  { item, x: 125, bottom: DECK_Y, w: 74, h: CRATE_H },
+  { item, x: 205, bottom: DECK_Y, w: 74, h: CRATE_H },
+  { item, x: 85, bottom: DECK_Y - CRATE_H, w: 74, h: CRATE_H },
+  { item, x: 165, bottom: DECK_Y - CRATE_H, w: 74, h: CRATE_H },
+];
+
+/** The apples of the orchards by the Olt. */
+export const APPLES = fruitCrates('apples');
+/** Quinces, yellow and fragrant. */
+export const QUINCES = fruitCrates('quinces');
+/** Grapes from the hills, in their crates. */
+export const GRAPES = fruitCrates('grapes');
+/** Big orange pumpkins, lying on the deck. */
+export const PUMPKINS = [
+  { item: 'pumpkin', x: 40, bottom: DECK_Y, w: 66, h: 46 },
+  { item: 'pumpkin', x: 112, bottom: DECK_Y, w: 74, h: 52 },
+  { item: 'pumpkin', x: 186, bottom: DECK_Y, w: 64, h: 44 },
+  { item: 'pumpkin', x: 76, bottom: DECK_Y - 40, w: 54, h: 38 },
+  { item: 'pumpkin', x: 150, bottom: DECK_Y - 42, w: 58, h: 40 },
+];
+
 /** @type {Readonly<Record<string, CargoSlot[]>>} the loads by name */
-export const LOADS = Object.freeze({ provisions: PROVISIONS, sleds: SLEDS, water: WATER, logs: LOGS });
+export const LOADS = Object.freeze({
+  provisions: PROVISIONS, sleds: SLEDS, water: WATER, logs: LOGS,
+  apples: APPLES, quinces: QUINCES, grapes: GRAPES, pumpkins: PUMPKINS,
+});
+
+/** The fruit peeking out of the top of a crate: its colour and the size of one fruit. */
+const FRUIT = { apples: ['#d83a2e', 8], quinces: ['#e8c23a', 8], grapes: ['#6a3f8f', 5] };
 
 /**
  * Draws one item, centred on x, standing on `bottom`.
@@ -198,6 +236,21 @@ export function drawCargoItem(c, item, x, bottom, w, h) {
     c.fillRect(left + w * 0.7, top, 3, h);
     return;
   }
+  if (item === 'pumpkin') {
+    // a big pumpkin: ribbed, orange, with a short green stalk
+    c.fillStyle = '#e07a24';
+    c.beginPath();
+    c.ellipse(x, bottom - h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = 'rgba(150,60,10,0.25)';
+    for (const k of [-0.25, 0.25]) {
+      c.beginPath();
+      c.ellipse(x + k * w, bottom - h / 2, w * 0.14, h / 2 - 2, 0, 0, Math.PI * 2);
+      c.fill();
+    }
+    fillRoundRect(c, x - 3, top - 7, 6, 10, 2, '#5f8a35');
+    return;
+  }
   // a wooden crate, with what it holds peeking out at the top
   fillRoundRect(c, left, top, w, h, 4, '#b98b56');
   c.fillStyle = '#9c7040';
@@ -207,6 +260,16 @@ export function drawCargoItem(c, item, x, bottom, w, h) {
   if (item === 'potatoes') {
     c.fillStyle = '#c9a063';
     for (let k = 0; k < 5; k++) fillCircle(c, left + 12 + k * ((w - 24) / 4), top + 2, 7);
+  } else if (item === 'apples' || item === 'quinces' || item === 'grapes') {
+    const [color, r] = /** @type {[string, number]} */ (FRUIT[item]);
+    c.fillStyle = color;
+    const n = Math.floor((w - 16) / (r * 2));
+    for (let k = 0; k < n; k++) {
+      const fx = left + 8 + r + k * ((w - 16 - r * 2) / Math.max(1, n - 1));
+      fillCircle(c, fx, top + 1, r);
+      // grapes come in bunches: a second row of berries under the first
+      if (item === 'grapes') fillCircle(c, fx + r, top + 1 + r * 1.4, r);
+    }
   } else {
     for (let k = 0; k < 4; k++) {
       const jx = left + 12 + k * ((w - 24) / 3);
