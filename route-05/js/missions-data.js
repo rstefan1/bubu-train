@@ -30,6 +30,19 @@ export const SEASIDE_MISSIONS = {
     },
   ],
   stations: {
+    'bucuresti-nord': {
+      ambience: 'station',
+      type: 'beach-bag',
+      config: {
+        id: 'beach-bag',
+        title: 'Geanta de plajă',
+        text: 'A început vacanța de vară și plecăm la mare! Trage în geantă doar lucrurile de care Bubu are nevoie pe plajă.',
+        pack: ['🩱', '👒', '🩴', '🕶', '🧴', '🛟'],
+        decoys: ['🧣', '🧤', '🛷'],
+        doneText: 'Geanta e gata. Hai la mare!',
+        fact: 'Vara, soarele e cel mai puternic între ora 12 și ora 4 după-amiaza. Atunci stăm la umbră, cu pălărie și cu cremă de soare.',
+      },
+    },
     'agigea-ecluza': {
       ambience: 'fields',
       type: 'lock',
