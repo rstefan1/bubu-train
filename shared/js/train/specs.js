@@ -108,5 +108,45 @@ export const FOREST_TRAIN = Object.freeze({
   ],
 });
 
+const SEASIDE_COACH = { body: '#f4f6f8', band: '#1e88e5', roof: '#9aa4b1', accent: '#ffcf3f' };
+
+/**
+ * The summer train to the seaside, from București to Mangalia: an electric
+ * locomotive and four white coaches with a sea-blue band.
+ */
+export const SEASIDE_TRAIN = Object.freeze({
+  id: 'seaside',
+  electric: true,
+  gap: 12,
+  cars: [
+    { kind: 'electricLoco', length: 290, colors: { body: '#d8382f', band: '#fbeed2', roof: '#7d8796', accent: '#ffd23f' } },
+    { kind: 'coach', length: 340, colors: SEASIDE_COACH, bubuWindow: 0, number: 4 },
+    { kind: 'coach', length: 340, colors: SEASIDE_COACH, number: 3 },
+    { kind: 'coach', length: 340, colors: SEASIDE_COACH, number: 2 },
+    { kind: 'coach', length: 340, colors: SEASIDE_COACH, number: 1 },
+  ],
+});
+
+/**
+ * The harvest train, from Sibiu down the Olt valley to Călimănești: a diesel
+ * locomotive (the line has no overhead wire) and four flat wagons, filled
+ * along the way with apples, quinces, pumpkins and grapes.
+ */
+export const HARVEST_TRAIN = Object.freeze({
+  id: 'harvest',
+  electric: false,
+  gap: 10,
+  cars: [
+    { kind: 'dieselLoco', length: 320, colors: { body: '#2f6fd0', band: '#fbeed2', roof: '#7d8796', accent: '#ffd23f' } },
+    { kind: 'platform', length: 250, colors: PLATFORM, number: '1' },
+    { kind: 'platform', length: 250, colors: PLATFORM, number: '2' },
+    { kind: 'platform', length: 250, colors: PLATFORM, number: '3' },
+    { kind: 'platform', length: 250, colors: PLATFORM, number: '4' },
+  ],
+});
+
 /** @type {Readonly<Record<string, TrainSpec>>} */
-export const TRAINS = Object.freeze({ night: NIGHT_TRAIN, regional: REGIONAL_TRAIN, freight: FREIGHT_TRAIN, forest: FOREST_TRAIN });
+export const TRAINS = Object.freeze({
+  night: NIGHT_TRAIN, regional: REGIONAL_TRAIN, freight: FREIGHT_TRAIN, forest: FOREST_TRAIN,
+  seaside: SEASIDE_TRAIN, harvest: HARVEST_TRAIN,
+});
