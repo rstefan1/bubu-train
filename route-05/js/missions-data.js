@@ -30,6 +30,18 @@ export const SEASIDE_MISSIONS = {
     },
   ],
   stations: {
+    'agigea-ecluza': {
+      ambience: 'fields',
+      type: 'lock',
+      config: {
+        id: 'lock-agigea',
+        title: 'Ecluza de la Agigea',
+        text: 'O barcă vrea să treacă dintr-un canal în altul. Ține apăsată roata ca să umpli sau să golești ecluza și dă drumul când apa ajunge la dunga verde.',
+        boats: ['up', 'down', 'up'],
+        doneText: 'Bărcile au trecut prin ecluză, de la canal la mare!',
+        fact: 'Canalul Dunăre–Marea Neagră scurtează drumul navelor spre mare cu aproape 400 de kilometri. Ecluzele ridică și coboară navele ca un lift de apă.',
+      },
+    },
     constanta: {
       ambience: 'beach',
       type: 'lighthouse',
