@@ -29,6 +29,22 @@ export const SEASIDE_MISSIONS = {
         fact: 'Bărăganul e o câmpie foarte întinsă, fără dealuri. Vântul bate liber aici, iar vara se coace grâul cât vezi cu ochii.',
       },
     },
+    // Fetești → Cernavodă Pod: the birds on the banks between the Borcea and the Danube
+    {
+      segment: 1,
+      from: 0.03,
+      to: 0.97,
+      type: 'river-birds',
+      config: {
+        id: 'birds-danube',
+        title: 'Păsările Dunării',
+        text: 'Pe malurile Dunării stau păsări. Atinge fiecare pasăre ca să-i faci o fotografie!',
+        count: 3,
+        birds: ['heron', 'swan', 'duck'],
+        doneText: 'Ai fotografiat stârcul, lebăda și rața!',
+        fact: 'Stârcul cenușiu stă nemișcat în apa mică și prinde pești cu ciocul lui lung. Pe Dunăre trăiesc sute de feluri de păsări.',
+      },
+    },
     // Cernavodă Pod → Medgidia: children by the line in the villages of Dobrogea
     {
       segment: 2,
