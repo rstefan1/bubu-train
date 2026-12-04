@@ -20,7 +20,7 @@
  *   doneText
  */
 
-import { TAU } from '../core/math.js';
+import { TAU, clamp } from '../core/math.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { drawTouchNote } from '../gfx/hints.js';
 import { fillCircle, fillRoundRect } from '../gfx/shapes.js';
@@ -33,6 +33,8 @@ import { fillTextIcons } from '../ui/icons.js';
 
 /** The longest pull that counts (in widths of the beach). */
 const MAX_PULL = 0.2;
+/** The shortest it is made when the press starts near the left or bottom edge (widths of the beach). */
+const MIN_PULL = 0.07;
 /** The share of the flight the dotted arc shows. */
 const PREVIEW = 0.55;
 /** How far from the target a throw still counts (in widths of the beach). */
@@ -71,6 +73,8 @@ export class ThrowMission extends SceneMission {
     this.pullFrom = null;
     /** @type {{x: number, y: number}} */
     this.pullTo = { x: 0, y: 0 };
+    /** The longest pull that counts for the press now (stage units; see pointerDown). */
+    this.pullMax = 0;
     /** The thing in flight (in units of the beach's width, from Bubu's hand). */
     this.fly = { x: 0, y: 0, vx: 0, vy: 0, spin: 0 };
     this.touched = false;
@@ -146,7 +150,7 @@ export class ThrowMission extends SceneMission {
     let dx = from.x - this.pullTo.x;
     let dy = from.y - this.pullTo.y;
     const len = Math.hypot(dx, dy);
-    const max = L.W * MAX_PULL;
+    const max = this.pullMax || L.W * MAX_PULL;
     if (len > max) {
       dx *= max / len;
       dy *= max / len;
@@ -162,6 +166,12 @@ export class ThrowMission extends SceneMission {
     if (this.step !== 'aim') return;
     this.pullFrom = { x: p.x, y: p.y };
     this.pullTo = { x: p.x, y: p.y };
+    // pressed near the left or bottom edge, there is little room to pull back (a mouse
+    // stops at the edge of the screen): a shorter pull then throws just as far
+    const stage = this.ctx.stage;
+    const W = this.layout.W;
+    const room = Math.min(p.x - stage.viewLeft, (stage.viewBottom - p.y) * 1.5) - 10;
+    this.pullMax = clamp(room, W * MIN_PULL, W * MAX_PULL);
     this.touched = true;
   }
 
