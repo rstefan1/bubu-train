@@ -67,7 +67,7 @@ export const SEASIDE_ROUTE = {
     },
     // Constanța → Agigea Ecluză: south out of the city, over the Danube–Black Sea Canal
     {
-      duration: 16,
+      duration: 28,
       biomes: [[0, 'city'], [0.45, 'fields']],
       features: [{ type: 'bridge', at: 0.55, length: 1100, depth: 260, water: true }],
       train: 'seaside',
