@@ -211,6 +211,8 @@ export function drawBeachKid(c, x, y, s, suit, hair, t, catching = false) {
   c.fillStyle = skin;
   fillRoundRect(c, -s * 0.45, -s * 2.2, s * 0.9, s * 1.2, s * 0.3, skin);
   fillRoundRect(c, -s * 0.47, -s * 1.5, s * 0.94, s * 0.55, s * 0.15, suit);
+  // (fillRoundRect left the suit's colour as the fill: the head is skin again)
+  c.fillStyle = skin;
   fillCircle(c, 0, -s * 2.65, s * 0.48);
   c.fillStyle = hair;
   c.beginPath();
