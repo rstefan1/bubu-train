@@ -37,6 +37,8 @@ const FIRST = 1700;
 const SPACING = 2400;
 /** The last thing stands this far before the end of the mission's stretch of line. */
 const LAST_BEFORE_END = 400;
+/** A thing on the ground stands at least this far from the ends of a bridge. */
+const OFF_BRIDGE = 260;
 /** A waiting thing that gets this far into the screen from the left makes the train stop. */
 const STOP_SHARE = 0.3;
 /** Where things by the line stand: in front of the track. */
@@ -96,8 +98,30 @@ export class RoadsideMission extends Mission {
     const first = Math.min(j.distance + FIRST, end);
     const spacing = n > 1 ? Math.min(SPACING, (end - first) / (n - 1)) : 0;
     this.things = Array.from({ length: n }, (_, i) => this.placeAt(first + i * spacing, i));
+    if (this.onLand) this.keepOffBridges();
     this.pace = new TrainPace(j, this.config.pace ?? { far: 520, slow: 130, brake: 420 });
     this.ctx.hud.setCounter(this.icon, 0, n);
+  }
+
+  /** Whether the things stand on the ground (then never in the middle of a bridge or a viaduct). */
+  get onLand() {
+    return false;
+  }
+
+  /**
+   * Moves the things that would stand on a bridge (in the air over a river
+   * or a valley) to just past its end.
+   * @protected
+   */
+  keepOffBridges() {
+    const spans = this.ctx.journey.route.features.filter(f => f.type === 'bridge' || f.type === 'viaduct');
+    for (const th of this.things) {
+      for (const f of spans) {
+        const b = /** @type {{x0: number, x1: number}} */ (/** @type {unknown} */ (f));
+        if (th.worldX > b.x0 - OFF_BRIDGE && th.worldX < b.x1 + OFF_BRIDGE) th.worldX = b.x1 + OFF_BRIDGE;
+      }
+    }
+    this.things.sort((a, b) => a.worldX - b.worldX);
   }
 
   /**

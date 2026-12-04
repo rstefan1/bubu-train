@@ -22,8 +22,6 @@ const SHOT_W = 300;
 const SHOT_H = 210;
 const THUMB_W = 150;
 const THUMB_H = 105;
-/** A bird stands at least this far from the ends of a bridge. */
-const OFF_BRIDGE = 260;
 
 export class RiverBirdsMission extends RoadsideMission {
   /**
@@ -44,18 +42,9 @@ export class RiverBirdsMission extends RoadsideMission {
     return '📷';
   }
 
-  /** @param {{duration?: number, window?: {from: number, to: number}}} hints */
-  start(hints) {
-    super.start(hints);
-    // off the bridges: a bird on a bridge would stand in the air over the river
-    const bridges = this.ctx.journey.route.features.filter(f => f.type === 'bridge' || f.type === 'viaduct');
-    for (const th of this.things) {
-      for (const f of bridges) {
-        const b = /** @type {{x0: number, x1: number}} */ (/** @type {unknown} */ (f));
-        if (th.worldX > b.x0 - OFF_BRIDGE && th.worldX < b.x1 + OFF_BRIDGE) th.worldX = b.x1 + OFF_BRIDGE;
-      }
-    }
-    this.things.sort((a, b) => a.worldX - b.worldX);
+  /** The birds stand on the banks, never on a bridge. */
+  get onLand() {
+    return true;
   }
 
   /** @param {number} index */
