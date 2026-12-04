@@ -67,7 +67,7 @@ export const HARVEST_ROUTE = {
     },
     // Lotru → Cozia: the gorge again, the Cozia mountain on the left
     {
-      duration: 16,
+      duration: 28,
       biomes: [[0, 'gorge']],
       train: 'harvest',
     },
