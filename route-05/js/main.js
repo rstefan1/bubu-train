@@ -41,6 +41,7 @@ import { FishingMission } from '../../shared/js/missions/fishing-mission.js';
 import { KiteMission } from '../../shared/js/missions/kite-mission.js';
 import { LighthouseMission } from '../../shared/js/missions/lighthouse-mission.js';
 import { LockMission } from '../../shared/js/missions/lock-mission.js';
+import { PlanetsMission } from '../../shared/js/missions/planets-mission.js';
 import { PassingTrainMission } from '../../shared/js/missions/passing-train-mission.js';
 import { SandDrawingMission } from '../../shared/js/missions/sand-drawing-mission.js';
 import { ThrowMission } from '../../shared/js/missions/throw-mission.js';
@@ -79,6 +80,7 @@ const MISSION_TYPES = {
   lighthouse: LighthouseMission,
   lock: LockMission,
   'passing-train': PassingTrainMission,
+  planets: PlanetsMission,
   'sand-drawing': SandDrawingMission,
   throw: ThrowMission,
   whistle: WhistleMission,

@@ -92,6 +92,27 @@ export const SEASIDE_MISSIONS = {
         fact: 'Salvamarii stau în turnulețe înalte, ca să vadă toată plaja. Ei schimbă steagul de mai multe ori pe zi, după cum se schimbă marea.',
       },
     },
+    // Costinești → Mangalia: the resorts named after planets
+    {
+      segment: 7,
+      from: 0.06,
+      to: 0.97,
+      type: 'planets',
+      config: {
+        id: 'planets-resorts',
+        title: 'Stațiunile cu nume de planete',
+        text: 'Trecem pe lângă stațiuni cu nume de planete! Citește fiecare indicator și alege planeta potrivită de sus.',
+        count: 4,
+        signs: [
+          { planet: 'neptune', name: 'NEPTUN', clue: 'planeta albastră' },
+          { planet: 'jupiter', name: 'JUPITER', clue: 'cea mai mare, cu dungi' },
+          { planet: 'venus', name: 'VENUS', clue: 'galbenă, cu nori' },
+          { planet: 'saturn', name: 'SATURN', clue: 'cea cu inele' },
+        ],
+        doneText: 'Ai găsit toate planetele de pe litoral!',
+        fact: 'Între Costinești și Mangalia sunt stațiunile Olimp, Neptun, Jupiter, Venus și Saturn. Jupiter e cea mai mare planetă: în ea ar încăpea peste o mie de planete ca Pământul.',
+      },
+    },
   ],
   stations: {
     mangalia: {
@@ -273,13 +294,6 @@ export const SEASIDE_MISSIONS = {
       kicker: 'Știai că?',
       title: 'Lacul Techirghiol',
       text: 'Lângă Eforie e lacul Techirghiol, mai sărat decât marea. Oamenii se ung cu nămolul lui negru, care e bun pentru sănătate.',
-    },
-    {
-      segment: 7,
-      at: 0.4,
-      kicker: 'Știai că?',
-      title: 'Olimp, Neptun, Saturn',
-      text: 'Trecem pe lângă stațiuni cu nume de zei și de planete: Olimp, Neptun, Jupiter, Venus și Saturn.',
     },
   ],
 };
