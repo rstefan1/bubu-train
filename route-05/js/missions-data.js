@@ -76,6 +76,22 @@ export const SEASIDE_MISSIONS = {
         fact: 'În Marea Neagră trăiesc trei feluri de delfini. Delfinii nu sunt pești: respiră aer, așa că ies des la suprafață.',
       },
     },
+    // Eforie Nord → Costinești: the lifeguards' posts along the beaches
+    {
+      segment: 6,
+      from: 0.26,
+      to: 0.97,
+      type: 'beach-flags',
+      config: {
+        id: 'flags-beaches',
+        title: 'Steagurile salvamarilor',
+        text: 'Ajută salvamarii de pe plaje! Uită-te cum e marea lângă fiecare post și ridică steagul potrivit: verde, galben sau roșu.',
+        count: 3,
+        seas: ['waves', 'calm', 'storm'],
+        doneText: 'Toate plajele au steagul potrivit!',
+        fact: 'Salvamarii stau în turnulețe înalte, ca să vadă toată plaja. Ei schimbă steagul de mai multe ori pe zi, după cum se schimbă marea.',
+      },
+    },
   ],
   stations: {
     mangalia: {
@@ -253,7 +269,7 @@ export const SEASIDE_MISSIONS = {
     },
     {
       segment: 6,
-      at: 0.35,
+      at: 0.03,
       kicker: 'Știai că?',
       title: 'Lacul Techirghiol',
       text: 'Lângă Eforie e lacul Techirghiol, mai sărat decât marea. Oamenii se ung cu nămolul lui negru, care e bun pentru sănătate.',
