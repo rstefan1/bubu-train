@@ -2,7 +2,7 @@
  * @file The things of the summer journey to the sea, drawn in the style of
  * the game: the sea and the beach, a lifebuoy, a frisbee, a beach ball, a
  * swimmer, a child in a swimsuit, a seagull, a watermelon, a fish, a kite,
- * a lighthouse and a dolphin.
+ * a lighthouse, a dolphin and the birds of the Danube.
  *
  * Every drawing stands on (x, y) as its comment says, scaled by `s`, and
  * leaves only `fillStyle`, `strokeStyle` and `lineWidth` changed.
@@ -509,4 +509,98 @@ export function drawDolphin(c, x, y, s, angle) {
   c.fillStyle = '#1d2733';
   fillCircle(c, 30 * s, -5 * s, 2.2 * s);
   c.restore();
+}
+
+/**
+ * A bird of the Danube standing on the bank, its feet on (x, y), facing
+ * left: a grey heron (tall, on long legs), a swan (white, on the water's
+ * edge) or a mallard (a duck with a green head).
+ * @param {CanvasRenderingContext2D} c
+ * @param {'heron' | 'swan' | 'duck'} kind
+ * @param {number} x
+ * @param {number} y
+ * @param {number} s   1 ≈ the heron 110 units tall
+ * @param {number} t   seconds (it moves its head a little)
+ */
+export function drawRiverBird(c, kind, x, y, s, t) {
+  const bob = Math.sin(t * 2) * 2 * s;
+  c.lineCap = 'round';
+  if (kind === 'heron') {
+    c.strokeStyle = '#8d8d7a';
+    c.lineWidth = 3 * s;
+    c.beginPath();
+    c.moveTo(x - 4 * s, y);
+    c.lineTo(x, y - 45 * s);
+    c.moveTo(x + 6 * s, y);
+    c.lineTo(x + 2 * s, y - 45 * s);
+    c.stroke();
+    c.fillStyle = '#9eaab3';
+    c.beginPath();
+    c.ellipse(x + 4 * s, y - 58 * s, 22 * s, 13 * s, -0.25, 0, TAU);
+    c.fill();
+    // the long S-shaped neck, the head with its black stripe, the yellow beak
+    c.strokeStyle = '#c9d1d6';
+    c.lineWidth = 6 * s;
+    c.beginPath();
+    c.moveTo(x - 12 * s, y - 64 * s);
+    c.quadraticCurveTo(x - 4 * s, y - 84 * s, x - 14 * s, y - 96 * s + bob);
+    c.stroke();
+    c.fillStyle = '#e9eef1';
+    fillCircle(c, x - 15 * s, y - 100 * s + bob, 6 * s);
+    c.strokeStyle = '#263238';
+    c.lineWidth = 2 * s;
+    c.beginPath();
+    c.moveTo(x - 14 * s, y - 104 * s + bob);
+    c.lineTo(x - 2 * s, y - 108 * s + bob);
+    c.stroke();
+    c.fillStyle = '#f9a825';
+    c.beginPath();
+    c.moveTo(x - 19 * s, y - 102 * s + bob);
+    c.lineTo(x - 38 * s, y - 99 * s + bob);
+    c.lineTo(x - 19 * s, y - 98 * s + bob);
+    c.fill();
+  } else if (kind === 'swan') {
+    c.fillStyle = '#ffffff';
+    c.beginPath();
+    c.ellipse(x, y - 14 * s, 30 * s, 14 * s, 0, 0, TAU);
+    c.fill();
+    c.strokeStyle = '#ffffff';
+    c.lineWidth = 7 * s;
+    c.beginPath();
+    c.moveTo(x - 20 * s, y - 20 * s);
+    c.quadraticCurveTo(x - 32 * s, y - 40 * s, x - 22 * s, y - 56 * s + bob);
+    c.stroke();
+    fillCircle(c, x - 24 * s, y - 58 * s + bob, 6 * s);
+    c.fillStyle = '#ef6c00';
+    c.beginPath();
+    c.moveTo(x - 28 * s, y - 60 * s + bob);
+    c.lineTo(x - 40 * s, y - 55 * s + bob);
+    c.lineTo(x - 28 * s, y - 55 * s + bob);
+    c.fill();
+    c.fillStyle = '#263238';
+    fillCircle(c, x - 25 * s, y - 60 * s + bob, 1.6 * s);
+    // a little water around it
+    c.fillStyle = 'rgba(63,143,196,0.7)';
+    c.beginPath();
+    c.ellipse(x, y - 2 * s, 42 * s, 6 * s, 0, 0, TAU);
+    c.fill();
+  } else {
+    c.fillStyle = '#a1887f';
+    c.beginPath();
+    c.ellipse(x, y - 12 * s, 20 * s, 10 * s, 0, 0, TAU);
+    c.fill();
+    c.fillStyle = '#ffffff';
+    c.fillRect(x - 15 * s, y - 22 * s + bob * 0.3, 9 * s, 3 * s);
+    c.fillStyle = '#2e7d32';
+    fillCircle(c, x - 17 * s, y - 26 * s + bob, 8 * s);
+    c.fillStyle = '#fbc02d';
+    c.beginPath();
+    c.moveTo(x - 23 * s, y - 27 * s + bob);
+    c.lineTo(x - 33 * s, y - 25 * s + bob);
+    c.lineTo(x - 23 * s, y - 23 * s + bob);
+    c.fill();
+    c.fillStyle = '#ef6c00';
+    c.fillRect(x - 3 * s, y - 3 * s, 3 * s, 3 * s);
+    c.fillRect(x + 3 * s, y - 3 * s, 3 * s, 3 * s);
+  }
 }

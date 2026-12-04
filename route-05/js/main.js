@@ -43,6 +43,7 @@ import { LighthouseMission } from '../../shared/js/missions/lighthouse-mission.j
 import { LockMission } from '../../shared/js/missions/lock-mission.js';
 import { PlanetsMission } from '../../shared/js/missions/planets-mission.js';
 import { PassingTrainMission } from '../../shared/js/missions/passing-train-mission.js';
+import { RiverBirdsMission } from '../../shared/js/missions/river-birds-mission.js';
 import { SandDrawingMission } from '../../shared/js/missions/sand-drawing-mission.js';
 import { SeagullsMission } from '../../shared/js/missions/seagulls-mission.js';
 import { ThrowMission } from '../../shared/js/missions/throw-mission.js';
@@ -81,6 +82,7 @@ const MISSION_TYPES = {
   lighthouse: LighthouseMission,
   lock: LockMission,
   'passing-train': PassingTrainMission,
+  'river-birds': RiverBirdsMission,
   planets: PlanetsMission,
   'sand-drawing': SandDrawingMission,
   seagulls: SeagullsMission,
