@@ -86,7 +86,7 @@ export const SEASIDE_ROUTE = {
     },
     // Costinești → Mangalia: past Olimp, Neptun and Saturn, by the sea, to the last station
     {
-      duration: 18,
+      duration: 30,
       biomes: [[0, 'coast'], [0.85, 'city']],
       train: 'seaside',
     },
