@@ -231,9 +231,21 @@ export function drawBeachKid(c, x, y, s, suit, hair, t, catching = false) {
  * @param {number} y
  * @param {number} s   1 ≈ 60 units across
  * @param {number} flap 0..1
+ * @param {boolean} [outline]  with a grey edge (against a pale sky)
  */
-export function drawSeagull(c, x, y, s, flap) {
+export function drawSeagull(c, x, y, s, flap, outline = false) {
   const lift = (flap - 0.5) * 16 * s;
+  if (outline) {
+    // a grey edge, so it shows against a pale sky
+    c.strokeStyle = '#607d8b';
+    c.lineWidth = 8 * s;
+    c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(x - 30 * s, y - lift);
+    c.quadraticCurveTo(x - 12 * s, y - 10 * s - lift, x, y);
+    c.quadraticCurveTo(x + 12 * s, y - 10 * s - lift, x + 30 * s, y - lift);
+    c.stroke();
+  }
   c.strokeStyle = '#ffffff';
   c.lineWidth = 5 * s;
   c.lineCap = 'round';

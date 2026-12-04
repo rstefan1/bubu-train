@@ -61,6 +61,21 @@ export const SEASIDE_MISSIONS = {
         fact: 'La portul Constanța ajung trenuri cu cereale, cărbune, lemn și petrol. De acolo, mărfurile pleacă cu vapoarele în toată lumea.',
       },
     },
+    // Constanța → Agigea Ecluză: out of the port city, over the canal; the seagulls want Bubu's sandwich
+    {
+      segment: 4,
+      from: 0.05,
+      to: 0.97,
+      type: 'seagulls',
+      config: {
+        id: 'seagulls-port',
+        title: 'Pescărușii lacomi',
+        text: 'Bubu mănâncă un sandviș, iar pescărușii din port îl vor! Atinge fiecare pescăruș înainte să ajungă la geamul lui Bubu.',
+        count: 4,
+        doneText: 'Sandvișul lui Bubu a scăpat întreg!',
+        fact: 'Pescărușii trăiesc lângă mare și în porturi. Nu le dăm mâncare de-a noastră: pâinea și chipsurile le fac rău.',
+      },
+    },
     // Agigea Ecluză → Eforie Nord: the first sight of the sea, and dolphins far out
     {
       segment: 5,
@@ -280,13 +295,6 @@ export const SEASIDE_MISSIONS = {
       kicker: 'Uite!',
       title: 'Podul peste Dunăre',
       text: 'Trecem Dunărea! Alături se vede podul vechi, construit de inginerul Anghel Saligny acum mai bine de 125 de ani.',
-    },
-    {
-      segment: 4,
-      at: 0.5,
-      kicker: 'Uite!',
-      title: 'Canalul spre mare',
-      text: 'Sub noi e Canalul Dunăre–Marea Neagră. Pe el navele merg direct de la Dunăre până la mare.',
     },
     {
       segment: 6,
