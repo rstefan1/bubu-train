@@ -21,10 +21,11 @@
 import { TAU, clamp, lerp, smoothstep } from '../core/math.js';
 import { createRng, between } from '../core/random.js';
 import { hexToRgb, css, mixRgb } from '../gfx/color.js';
-import { drawFir, fillRoundRect, glow, lightWindows } from '../gfx/shapes.js';
+import { drawFir, drawLeafyTree, fillRoundRect, glow, lightWindows } from '../gfx/shapes.js';
 import { NEAR_GROUND_Y, paletteFor } from './biomes/terrain.js';
 import { TRACK_Y, screenX } from './track.js';
 import { devaLayout, drawDevaFortress, drawDevaTorches } from '../gfx/scenes/deva-fortress.js';
+import { BACKDROPS } from '../gfx/scenes/backdrops.js';
 
 /**
  * @typedef {object} StationFeature
@@ -33,13 +34,15 @@ import { devaLayout, drawDevaFortress, drawDevaTorches } from '../gfx/scenes/dev
  * @property {string} name
  * @property {'large' | 'small'} size
  * @property {number} seed
- * @property {{kind: string, litFlag?: string}} [backdrop]
+ * @property {{kind: string, litFlag?: string, at?: number}} [backdrop]
  *
  * @typedef {object} SpanFeature
  * @property {'viaduct' | 'bridge' | 'tunnel'} type
  * @property {number} x0      world position of the start
  * @property {number} x1      world position of the end
  * @property {number} depth   depth of the valley (viaduct/bridge)
+ * @property {boolean} [water] a bridge over a wide river or a canal (see drawWideWater)
+ * @property {boolean} [riverBeside] the landscape has a river in front of the track there (see drawWideWater)
  * @property {number} seed
  *
  * @typedef {StationFeature | SpanFeature} Feature
@@ -56,24 +59,55 @@ import { devaLayout, drawDevaFortress, drawDevaTorches } from '../gfx/scenes/dev
  * @property {number} bubuOffset  train x of Bubu's window (negative)
  * @property {number} time
  * @property {ReadonlySet<string>} flags   what the player changed in the world
+ * @property {FeatureColors} colors  the colours of the season's ground (TrackFeatures#colors)
  */
 
 /** How far a station reaches on both sides of its centre. */
 const STATION_HALF = 460;
+/** How much further behind a station (world units) its landmark may still be seen. */
+const BACKDROP_REACH = 2600;
 /** Top of a tunnel tube (just above the pantograph). */
 const TUBE_TOP = TRACK_Y - 268;
 
-const GROUND_TOP = [hexToRgb(paletteFor(false).ground), hexToRgb(paletteFor(true).ground)];
-const GROUND_DEEP = [hexToRgb(paletteFor(false).groundDeep), hexToRgb(paletteFor(true).groundDeep)];
-const VALLEY_BARE = hexToRgb('#7f9d68');
-const VALLEY_SNOWY = hexToRgb('#c8d6ea');
-const ROCK_BARE = hexToRgb('#8d7f6e');
-const ROCK_SNOWY = hexToRgb('#a7a6b0');
+/**
+ * The colours of the ground the features stand on, bare and snowy (the
+ * snowy ones are mixed in with the snow cover), taken from the palette of
+ * the journey's season.
+ * @typedef {object} FeatureColors
+ * @property {[Rgb, Rgb]} groundTop   the near ground, top
+ * @property {[Rgb, Rgb]} groundDeep  the near ground, bottom
+ * @property {[Rgb, Rgb]} valley      the far side of a valley
+ * @property {[Rgb, Rgb]} rock        the rock of a tunnel's mountain
+ * @property {string[] | undefined} crowns  the season's trees in leaf (none in winter)
+ */
+
+/** @typedef {import('../gfx/color.js').Rgb} Rgb */
+
+/**
+ * @param {(snowy: boolean) => import('./biomes/terrain.js').Palette} palette
+ * @returns {FeatureColors}
+ */
+function featureColors(palette) {
+  const [bare, snowy] = [palette(false), palette(true)];
+  const pair = (/** @type {string} */ a, /** @type {string} */ b) => /** @type {[Rgb, Rgb]} */ ([hexToRgb(a), hexToRgb(b)]);
+  return {
+    groundTop: pair(bare.ground, snowy.ground),
+    groundDeep: pair(bare.groundDeep, snowy.groundDeep),
+    valley: pair(bare.valley ?? '#7f9d68', snowy.valley ?? '#c8d6ea'),
+    rock: pair(bare.rock ?? '#8d7f6e', snowy.rock ?? '#a7a6b0'),
+    crowns: bare.canopy ?? bare.crowns,
+  };
+}
 
 export class TrackFeatures {
-  /** @param {Feature[]} features */
-  constructor(features) {
+  /**
+   * @param {Feature[]} features
+   * @param {(snowy: boolean) => import('./biomes/terrain.js').Palette} [palette]  the season's colours (winter by default)
+   */
+  constructor(features, palette = paletteFor) {
     this.features = features;
+    /** The colours of the ground, for the view (see FeatureView.colors). */
+    this.colors = featureColors(palette);
   }
 
   /**
@@ -84,8 +118,10 @@ export class TrackFeatures {
   visible(v) {
     const lo = v.distance - v.anchorX + v.left - 600;
     const hi = v.distance - v.anchorX + v.right + 600;
+    // (a landmark behind a station slides by slower than the station: it is still on
+    // screen long after the station has gone past the left edge)
     return this.features.filter(f => (f.type === 'station'
-      ? f.x + v.bubuOffset + STATION_HALF > lo && f.x + v.bubuOffset - STATION_HALF < hi
+      ? f.x + v.bubuOffset + STATION_HALF + (f.backdrop ? BACKDROP_REACH : 0) > lo && f.x + v.bubuOffset - STATION_HALF < hi
       : f.x1 > lo && f.x0 < hi));
   }
 
@@ -263,16 +299,21 @@ function drawValley(c, v, f, kind) {
   const depth = f.depth;
   // the same gradient as the near tiles, so the slopes join the ground seamlessly
   const ground = c.createLinearGradient(0, NEAR_GROUND_Y, 0, 860);
-  ground.addColorStop(0, css(mixRgb(GROUND_TOP[0], GROUND_TOP[1], v.cover)));
-  ground.addColorStop(1, css(mixRgb(GROUND_DEEP[0], GROUND_DEEP[1], v.cover)));
+  ground.addColorStop(0, css(mixRgb(v.colors.groundTop[0], v.colors.groundTop[1], v.cover)));
+  ground.addColorStop(1, css(mixRgb(v.colors.groundDeep[0], v.colors.groundDeep[1], v.cover)));
   const rng = createRng(f.seed);
 
   // 1. the far side of the valley, seen through the opening
   const far = c.createLinearGradient(0, NEAR_GROUND_Y, 0, NEAR_GROUND_Y + depth + 60);
-  far.addColorStop(0, css(mixRgb(VALLEY_BARE, VALLEY_SNOWY, v.cover)));
-  far.addColorStop(1, css(mixRgb(mixRgb(VALLEY_BARE, [40, 70, 60], 0.4), mixRgb(VALLEY_SNOWY, [120, 140, 175], 0.4), v.cover)));
+  const [valleyBare, valleySnowy] = v.colors.valley;
+  far.addColorStop(0, css(mixRgb(valleyBare, valleySnowy, v.cover)));
+  far.addColorStop(1, css(mixRgb(mixRgb(valleyBare, [40, 70, 60], 0.4), mixRgb(valleySnowy, [120, 140, 175], 0.4), v.cover)));
   c.fillStyle = far;
   c.fillRect(x0, NEAR_GROUND_Y - 2, w, v.bottom - NEAR_GROUND_Y + 2);
+  if (f.water) {
+    drawWideWater(c, v, f, x0, x1);
+    return;
+  }
   // distant firs on the far slope
   // (how many comes from the length of the viaduct in the world, rounded: from its width
   // on screen, which wavers by a hair from frame to frame, a length of exactly 26 times a
@@ -348,10 +389,121 @@ function drawValley(c, v, f, kind) {
   }
   // 7. low drifts at their feet: below their boughs, the cut would still show
   //    what the landscape has there (a cabin, a rock) sliced straight down
-  c.fillStyle = css(mixRgb(GROUND_TOP[0], GROUND_TOP[1], v.cover));
+  c.fillStyle = css(mixRgb(v.colors.groundTop[0], v.colors.groundTop[1], v.cover));
   c.beginPath();
   for (const [edge, dir] of [[x0, -1], [x1, 1]]) {
     for (const [dx, rx, ry] of [[-14, 46, 30], [34, 52, 38], [84, 44, 28]]) {
+      const cx = edge + dir * dx;
+      c.moveTo(cx - rx, NEAR_GROUND_Y + 10);
+      c.ellipse(cx, NEAR_GROUND_Y + 10, rx, ry, 0, Math.PI, 0);
+    }
+  }
+  c.fill();
+}
+
+/** Where a river in front of the track begins (its far bank, see biomes/gorge.js): the banks of a bridge stop there. */
+const RIVER_BESIDE_TOP = 816;
+
+/**
+ * A bridge over a wide river (the Danube, the Borcea) or a canal: low banks
+ * on both sides, the water from one bank to the other with the far shore
+ * and a boat on it, stone piers carrying the truss, and leafy trees (willows
+ * and poplars of the riverside) on the banks by the rims. Drawn instead of
+ * the valley of drawValley.
+ *
+ * Where the landscape already has a river in front of the track (the Olt in
+ * the gorge, `riverBeside`), the banks of the bridge stop just above it, so
+ * that river flows on under the bridge into its water instead of being cut.
+ * @param {CanvasRenderingContext2D} c
+ * @param {FeatureView} v
+ * @param {SpanFeature} f
+ * @param {number} x0  start on screen
+ * @param {number} x1  end on screen
+ */
+function drawWideWater(c, v, f, x0, x1) {
+  const w = x1 - x0;
+  const depth = f.depth;
+  const bank = Math.min(260, w * 0.12);           // the sloping banks at both ends
+  const water = NEAR_GROUND_Y + 26;                // the surface of the water, just below the banks
+  const rng = createRng(f.seed);
+  // the far shore, a thin green line with willows on it
+  c.fillStyle = css(v.colors.valley[0]);
+  c.fillRect(x0, NEAR_GROUND_Y - 2, w, water - NEAR_GROUND_Y + 4);
+  c.fillStyle = 'rgba(40,80,40,0.35)';
+  for (let i = 0, n = Math.ceil(Math.round(f.x1 - f.x0) / 22); i < n; i++) {
+    const x = x0 + 10 + i * 22;
+    if (x > x1 - 10) break;
+    c.beginPath();
+    c.arc(x, NEAR_GROUND_Y + 6 + (i % 3) * 2, 12, 0, Math.PI * 2);
+    c.fill();
+  }
+  // the water, darker further down, with a few glints
+  const g = c.createLinearGradient(0, water, 0, v.bottom);
+  g.addColorStop(0, '#5f9fd0');
+  g.addColorStop(1, '#2f6a9e');
+  c.fillStyle = g;
+  c.fillRect(x0, water, w, v.bottom - water);
+  c.fillStyle = 'rgba(255,255,255,0.45)';
+  // (how many from the length in the world, rounded: see the firs of drawValley)
+  const glints = Math.ceil(Math.round(f.x1 - f.x0) / 120);
+  for (let i = 0; i < glints; i++) {
+    c.fillRect(x0 + between(rng, 0.1, 0.9) * w, water + between(rng, 14, 220), between(rng, 18, 46), 3);
+  }
+  // a boat far out on the water
+  const bx = x0 + between(rng, 0.3, 0.7) * w;
+  c.fillStyle = '#7a4a32';
+  c.beginPath();
+  c.moveTo(bx - 40, water + 26);
+  c.lineTo(bx + 40, water + 26);
+  c.lineTo(bx + 30, water + 38);
+  c.lineTo(bx - 30, water + 38);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#f2efe6';
+  c.fillRect(bx - 14, water + 12, 22, 14);
+
+  // the stone piers, standing in the water
+  const piers = Math.max(2, Math.round((f.x1 - f.x0) / 520));
+  for (let i = 1; i < piers; i++) {
+    const px = x0 + (i / piers) * w;
+    c.fillStyle = '#b8a48a';
+    c.fillRect(px - 20, TRACK_Y + 28, 40, v.bottom - TRACK_Y);
+    c.fillStyle = 'rgba(0,0,0,0.12)';
+    c.fillRect(px + 8, TRACK_Y + 28, 12, v.bottom - TRACK_Y);
+  }
+  drawAbutments(c, x0, x1, depth);
+
+  // the banks at both ends, down to the water (the same gradient as the near tiles, so
+  // they join the ground beside them seamlessly)
+  const ground = c.createLinearGradient(0, NEAR_GROUND_Y, 0, 860);
+  ground.addColorStop(0, css(mixRgb(v.colors.groundTop[0], v.colors.groundTop[1], v.cover)));
+  ground.addColorStop(1, css(mixRgb(v.colors.groundDeep[0], v.colors.groundDeep[1], v.cover)));
+  c.fillStyle = ground;
+  const foot = f.riverBeside ? RIVER_BESIDE_TOP : v.bottom;
+  for (const [edge, dir] of [[x0, 1], [x1, -1]]) {
+    c.beginPath();
+    c.moveTo(edge - dir * 2, foot);
+    c.lineTo(edge - dir * 2, NEAR_GROUND_Y - 2);
+    c.quadraticCurveTo(edge + dir * bank * 0.6, NEAR_GROUND_Y, edge + dir * bank, water + 10);
+    c.lineTo(edge + dir * bank, foot);
+    c.closePath();
+    c.fill();
+  }
+  drawGirder(c, x0, x1);
+  drawTruss(c, x0, x1, false);
+  // trees on the rims hide where the ground beside the track is cut (see drawValley)
+  for (const edge of [x0, x1]) {
+    for (const dx of [-34, 26]) {
+      const x = edge + dx + between(rng, -6, 6);
+      if (v.colors.crowns) drawLeafyTree(c, x, NEAR_GROUND_Y + 8, between(rng, 250, 290), v.colors.crowns[(dx > 0 ? 1 : 0) % v.colors.crowns.length], rng);
+      else drawFir(c, x, NEAR_GROUND_Y + 8, between(rng, 262, 290), { snowy: v.cover > 0.5 });
+    }
+  }
+  // bushes at their feet: under the crowns the cut would still show
+  c.fillStyle = v.colors.crowns ? v.colors.crowns[0] : css(mixRgb(v.colors.groundTop[0], v.colors.groundTop[1], v.cover));
+  c.beginPath();
+  for (const [edge, dir] of [[x0, -1], [x1, 1]]) {
+    for (const [dx, rx, ry] of [[-14, 50, 46], [34, 56, 58], [84, 46, 40]]) {
       const cx = edge + dir * dx;
       c.moveTo(cx - rx, NEAR_GROUND_Y + 10);
       c.ellipse(cx, NEAR_GROUND_Y + 10, rx, ry, 0, Math.PI, 0);
@@ -596,7 +748,7 @@ function drawTunnelHill(c, v, f) {
  * @param {number} shade  1 = full brightness
  */
 function rockColor(v, shade) {
-  const rgb = mixRgb(ROCK_BARE, ROCK_SNOWY, v.cover * 0.5);
+  const rgb = mixRgb(v.colors.rock[0], v.colors.rock[1], v.cover * 0.5);
   return css(/** @type {[number, number, number]} */ (rgb.map(ch => ch * shade)));
 }
 
@@ -965,10 +1117,16 @@ const DEVA = devaLayout(1600);
 /** Landmarks are far away: they slide by slower than the station. */
 const BACKDROP_PARALLAX = 0.45;
 
+/** How far to the right of the station (stage units) the other landmarks stand, unless the station says otherwise. */
+const LANDMARK_OFFSET = 430;
+/** …and how far they reach on both sides of their middle. */
+const LANDMARK_HALF = 320;
+
 /**
- * A landmark on a hill behind a station (for now: the Deva fortress). Its
- * torches burn once the player has lit them in the station's mission.
- * Drawn twice: the hill and walls in the tinted pass, the flames in the
+ * A landmark behind a station: the Deva fortress on its hill (drawn here,
+ * see below), or one of the landmarks of gfx/scenes/backdrops.js (the mine
+ * at Anina, the Red Tower, the Cozia monastery), to the right of the
+ * station. Drawn twice: the buildings in the tinted pass, the lights in the
  * lights pass.
  * @param {CanvasRenderingContext2D} c
  * @param {FeatureView} v
@@ -976,8 +1134,27 @@ const BACKDROP_PARALLAX = 0.45;
  * @param {boolean} lights
  */
 function drawBackdrop(c, v, f, lights) {
-  const b = /** @type {{kind: string, litFlag?: string}} */ (f.backdrop);
-  if (b.kind !== 'deva-fortress') return;
+  const b = /** @type {{kind: string, litFlag?: string, at?: number}} */ (f.backdrop);
+  if (b.kind === 'deva-fortress') drawDeva(c, v, f, b, lights);
+  else {
+    const paint = BACKDROPS[b.kind];
+    if (!paint) throw new Error(`Unknown landmark "${b.kind}"`);
+    const cx = (f.x - v.distance) * BACKDROP_PARALLAX + v.anchorX + v.bubuOffset + (b.at ?? LANDMARK_OFFSET);
+    if (cx < v.left - LANDMARK_HALF || cx > v.right + LANDMARK_HALF) return;
+    paint(c, cx, NEAR_GROUND_Y + 4, lights);
+  }
+}
+
+/**
+ * The Deva fortress on its hill behind the station. Its torches burn once
+ * the player has lit them in the station's mission.
+ * @param {CanvasRenderingContext2D} c
+ * @param {FeatureView} v
+ * @param {StationFeature} f
+ * @param {{kind: string, litFlag?: string}} b
+ * @param {boolean} lights
+ */
+function drawDeva(c, v, f, b, lights) {
   // where the fortress stands when the train is stopped: to the right of the station
   const cx = (f.x - v.distance) * BACKDROP_PARALLAX + v.anchorX + v.bubuOffset + 330;
   if (cx < v.left - 500 || cx > v.right + 500) return;
@@ -995,7 +1172,7 @@ function drawBackdrop(c, v, f, lights) {
 
   c.save();
   if (!lights) {
-    c.fillStyle = css(mixRgb(GROUND_TOP[0], GROUND_TOP[1], v.cover));
+    c.fillStyle = css(mixRgb(v.colors.groundTop[0], v.colors.groundTop[1], v.cover));
     c.beginPath();
     c.moveTo(cx - plateau - slope - 10, NEAR_GROUND_Y + 6);
     for (let x = cx - plateau - slope; x <= cx + plateau + slope; x += 12) c.lineTo(x, hillY(x));
@@ -1003,7 +1180,7 @@ function drawBackdrop(c, v, f, lights) {
     c.closePath();
     c.fill();
     // rocks where the walls meet the hill
-    c.fillStyle = css(mixRgb(ROCK_BARE, ROCK_SNOWY, v.cover * 0.5));
+    c.fillStyle = css(mixRgb(v.colors.rock[0], v.colors.rock[1], v.cover * 0.5));
     for (const dx of [-plateau + 10, -120, 40, plateau - 30]) {
       c.beginPath();
       c.ellipse(cx + dx, base + 10, 34, 14, 0, Math.PI, 0);

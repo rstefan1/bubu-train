@@ -18,6 +18,9 @@ shared/          code and assets shared by every journey of the game
 route-01/        the first journey (winter: Timișoara → Putna)
 route-02/        the second journey (winter, by day: Putna → Vișeu de Jos, freight train)
 route-03/        the third journey (New Year's Eve: Vișeu de Sus → Paltin, on the forest railway)
+route-04/        the spring journey (Easter: Oravița → Anina, 14 tunnels and 10 viaducts)
+route-05/        the summer journey (to the seaside: București → Mangalia, over the Danube)
+route-06/        the autumn journey (the harvest train: Sibiu → Călimănești, down the Olt valley)
 depot/           Bubu's depot: the children pick a locomotive and decorate it
 ```
 
@@ -74,7 +77,7 @@ do not save anything):
 | `?debug`         | expose the game objects as `window.trenulDebug`           |
 
 They can be combined: `?from=ilva-mica&speed=3` shows the viaducts quickly.
-Station ids are listed in the `js/route-data.js` file of every journey (`route-01/`, `route-02/`, `route-03/`).
+Station ids are listed in the `js/route-data.js` file of every journey (`route-01/` … `route-06/`).
 
 The game is published inside [lumea-lui-bubu](../lumea-lui-bubu), in its
 folder `train/`: the “← Lumea lui Bubu” button of the home page

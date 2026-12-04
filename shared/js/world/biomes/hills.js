@@ -5,11 +5,11 @@
  */
 
 import { between, choose } from '../../core/random.js';
-import { drawBareTree, drawFir, drawHouse, lightWindows } from '../../gfx/shapes.js';
+import { drawFir, drawHouse, lightWindows } from '../../gfx/shapes.js';
 import { drawChurch } from './city.js';
 import {
   EDGE_MARGIN, EDGE_Y, ROOFS, TILE_WIDTH, WALLS,
-  drawForegroundTufts, drawMountainRange, drawNearGround, fillUnder, softRidge,
+  drawForegroundTufts, drawTree, drawMountainRange, drawNearGround, fillUnder, softRidge,
 } from './terrain.js';
 
 /** @type {import('./index.js').Biome} */
@@ -68,7 +68,7 @@ export const hills = {
         drawWell(c, x + 20, ground, pal.snowy);
         x += 130;
       } else if (kind < 0.8) {
-        drawBareTree(c, x + 20, ground, between(rng, 80, 120), pal.bare, between(rng, -1, 1));
+        drawTree(c, p, x + 20, ground, between(rng, 80, 120), between(rng, -1, 1));
         x += between(rng, 50, 100);
       } else {
         drawFir(c, x + 20, ground, between(rng, 90, 140), { snowy: pal.snowy });

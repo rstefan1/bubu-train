@@ -14,6 +14,11 @@ import { city } from './city.js';
 import { plain } from './plain.js';
 import { hills } from './hills.js';
 import { forest } from './forest.js';
+import { woods } from './woods.js';
+import { orchard } from './orchard.js';
+import { fields } from './fields.js';
+import { coast } from './coast.js';
+import { gorge } from './gorge.js';
 
 /**
  * @callback LayerPainter
@@ -28,10 +33,12 @@ import { forest } from './forest.js';
  * @property {LayerPainter} far
  * @property {LayerPainter} mid
  * @property {LayerPainter} near
+ * @property {boolean} [ends]  paints its tiles differently where the next tile is of
+ *                             another biome (see "Ends" in landscape.js)
  */
 
 /** @type {Readonly<Record<string, Biome>>} */
-export const BIOMES = Object.freeze({ city, plain, hills, forest });
+export const BIOMES = Object.freeze({ city, plain, hills, forest, woods, orchard, fields, coast, gorge });
 
 /**
  * @param {string} id

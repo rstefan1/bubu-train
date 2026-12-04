@@ -24,13 +24,18 @@ import { MotionPlan, tripLength } from './motion.js';
  * @property {string} [arrive]      "DD HH:MM" (missing for the first station)
  * @property {string} [depart]      "DD HH:MM" (missing for the last station)
  * @property {'large' | 'small'} size
- * @property {{kind: string, litFlag?: string}} [backdrop]  a landmark behind the station
+ * @property {{kind: string, litFlag?: string, at?: number}} [backdrop]  a landmark behind the station (`at`:
+ *                                  how far to the right of the station it stands, negative to the left)
  *
  * @typedef {object} FeatureData
  * @property {'viaduct' | 'bridge' | 'tunnel'} type
  * @property {number} at       start, as a fraction of the segment (0..1)
  * @property {number} length   in world units
  * @property {number} [depth]  valley depth for viaducts and bridges
+ * @property {boolean} [water] a bridge over a wide river (the Danube) or a canal: water from
+ *                             one bank to the other, on piers, instead of a little river in a valley
+ * @property {boolean} [riverBeside] a bridge over water where a river already runs in front of the
+ *                             track (the gorge): its banks stop above that river, which flows on
  *
  * @typedef {object} SegmentData
  * @property {number} duration                       play seconds from station to station, not counting
@@ -42,9 +47,13 @@ import { MotionPlan, tripLength } from './motion.js';
  * @property {Array<[number, number, number]>} [slow] [from, to, speed]: stretches with a lower speed
  * @property {string} [train]                        train id (default: "night")
  *
+ * @typedef {'winter' | 'spring' | 'summer' | 'autumn'} Season
+ *
  * @typedef {object} RouteData
  * @property {number} firstDay       day of month of the first day
  * @property {import('../world/lighting.js').SkyId} [sky]  the hours the journey crosses (default: "night")
+ * @property {Season} [season]       the colours of the landscape: trees in blossom, in leaf or
+ *                                   bare (default: "winter", the journeys of the Christmas holidays)
  * @property {number} [acceleration]  how quickly the vehicle gets going and stops (default
  *                                    ACCELERATION: a heavy train; someone on foot is much quicker)
  * @property {StationData[]} stations
@@ -101,6 +110,8 @@ export class Route {
     this.firstDay = data.firstDay;
     /** @type {import('../world/lighting.js').SkyId} */
     this.sky = data.sky ?? 'night';
+    /** @type {Season} */
+    this.season = data.season ?? 'winter';
     /** Acceleration, also used for braking (world units per second²). */
     this.acceleration = data.acceleration ?? ACCELERATION;
 
@@ -142,7 +153,8 @@ export class Route {
         length: profile.length,
         biomes: seg.biomes,
         snowfall: seg.snowfall || [[0, 0]],
-        cover: seg.cover || [[0, 1]],
+        // (the journeys of the other seasons have no snow on the ground)
+        cover: seg.cover || [[0, this.season === 'winter' ? 1 : 0]],
         train: seg.train || 'night',
       });
       for (const f of seg.features || []) {
@@ -151,7 +163,7 @@ export class Route {
         if (x0 < distance + STATION_CLEARANCE || x1 > distance + profile.length - STATION_CLEARANCE) {
           throw new Error(`The ${f.type} at ${f.at} between ${from.id} and ${to.id} is too close to a station`);
         }
-        this.features.push({ type: f.type, x0, x1, depth: f.depth ?? 0, seed: hashString(`${from.id}|${f.at}`) });
+        this.features.push({ type: f.type, x0, x1, depth: f.depth ?? 0, water: !!f.water, riverBeside: !!f.riverBeside, seed: hashString(`${from.id}|${f.at}`) });
       }
       distance += profile.length;
     });

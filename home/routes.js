@@ -29,8 +29,9 @@
 /**
  * The drawings of the tickets (home/home.js draws them): the Christmas night
  * train, the freight train over the mountains by day, the mocănița under the
- * fireworks of New Year's Eve.
- * @typedef {'christmas' | 'freight' | 'mocanita'} Picture
+ * fireworks of New Year's Eve, the Easter railcar on a viaduct among cherry
+ * trees in blossom, the train by the sea, the harvest train in the Olt valley.
+ * @typedef {'christmas' | 'freight' | 'mocanita' | 'easter' | 'seaside' | 'harvest'} Picture
  */
 
 /** @type {RouteInfo[]} */
@@ -76,5 +77,47 @@ export const ROUTES = [
     saveKey: 'train/route-03',
     season: 'winter',
     picture: 'mocanita',
+  },
+  {
+    number: 4,
+    path: 'route-04/',
+    title: 'Trenul de Paște',
+    from: 'Oravița',
+    to: 'Anina',
+    when: '1–2 mai',
+    blurb: 'De Paște, Bubu merge pe cea mai veche cale ferată de munte din țară, prin 14 tuneluri și peste 10 viaducte.',
+    chapters: 1,
+    stations: 7,
+    saveKey: 'train/route-04',
+    season: 'spring',
+    picture: 'easter',
+  },
+  {
+    number: 5,
+    path: 'route-05/',
+    title: 'Trenul spre mare',
+    from: 'București',
+    to: 'Mangalia',
+    when: '21 iunie',
+    blurb: 'În prima zi de vacanță, Bubu merge cu trenul la mare, prin Bărăgan și peste Dunăre.',
+    chapters: 1,
+    stations: 9,
+    saveKey: 'train/route-05',
+    season: 'summer',
+    picture: 'seaside',
+  },
+  {
+    number: 6,
+    path: 'route-06/',
+    title: 'Trenul recoltei',
+    from: 'Sibiu',
+    to: 'Călimănești',
+    when: '3 octombrie',
+    blurb: 'Bubu e mecanic pe trenul recoltei și duce fructele de pe Valea Oltului la târgul de toamnă.',
+    chapters: 1,
+    stations: 7,
+    saveKey: 'train/route-06',
+    season: 'autumn',
+    picture: 'harvest',
   },
 ];
