@@ -31,6 +31,8 @@ import { SceneMission } from './scene-mission.js';
 import { starsForMistakes } from './mission.js';
 import { fillTextIcons } from '../ui/icons.js';
 
+/** Seconds of one loop of the animation that shows how to pull (until the first throw). */
+const DEMO = 2.6;
 /** The longest pull that counts (in widths of the beach). */
 const MAX_PULL = 0.2;
 /** The shortest it is made when the press starts near the left or bottom edge (widths of the beach). */
@@ -78,6 +80,8 @@ export class ThrowMission extends SceneMission {
     /** The thing in flight (in units of the beach's width, from Bubu's hand). */
     this.fly = { x: 0, y: 0, vx: 0, vy: 0, spin: 0 };
     this.touched = false;
+    /** Whether a throw has left Bubu's hand yet (until then an animation shows how to pull). */
+    this.thrown = false;
     this.particles = new Particles();
   }
 
@@ -190,6 +194,7 @@ export class ThrowMission extends SceneMission {
     if (power < 0.08) return;   // a tap, not a throw
     const L = this.layout;
     this.fly = { x: L.hand.x, y: L.hand.y, vx, vy, spin: 0 };
+    this.thrown = true;
     this.step = 'fly';
     this.stepT = 0;
     this.sound('whoosh', L.hand.x);
@@ -298,11 +303,83 @@ export class ThrowMission extends SceneMission {
     if (this.step === 'fly' || this.step === 'missed') this.drawThing(c, this.fly.x, this.fly.y, this.fly.spin, this.step === 'missed' ? Math.max(0, 1 - this.stepT) : 1);
     if (this.index > 0 && this.step !== 'done') this.drawWind(c, L);
     this.particles.draw(c);
+    if (!this.thrown && this.step === 'aim' && !this.pullFrom) this.drawDemo(c, L);
     if (!this.touched) {
       const t = this.targetAt(this.target);
       drawTouchNote(c, stage, (L.hand.x + t.x) / 2, L.hand.y - L.s * 2, 'Trage înapoi, apoi dă drumul');
     }
     c.restore();
+  }
+
+  /**
+   * How far the animation that shows how to throw has pulled back (0..1);
+   * Bubu's thing is pulled back with it. 0 once the child has thrown.
+   * @private
+   */
+  demoPull() {
+    if (this.thrown || this.step !== 'aim') return 0;
+    const u = (this.time % DEMO) / DEMO;
+    if (u >= 0.6) return 0;
+    const pull = clamp((u - 0.15) / 0.45, 0, 1);
+    return pull * pull * (3 - 2 * pull);
+  }
+
+  /**
+   * How to throw, shown until the first throw: a finger presses in the
+   * open beach, pulls back (away from the target, down and to the left)
+   * while a line follows it, and lets go; the dotted arc of the throw
+   * then shoots towards the target.
+   * @private
+   * @param {CanvasRenderingContext2D} c
+   * @param {any} L
+   */
+  drawDemo(c, L) {
+    const u = (this.time % DEMO) / DEMO;
+    // in the open, below Bubu's hand and well to her right (away from the target, and
+    // the pull back ends before reaching her), never past the bottom of the screen
+    const r = Math.max(16, L.s * 0.5);
+    const dy = Math.min(L.W * 0.08, (L.bottom - L.hand.y) * 0.45);
+    const from = { x: L.hand.x + L.W * 0.13 + L.s * 2.5, y: Math.min(L.hand.y + (L.bottom - L.hand.y) * 0.3, L.bottom - dy - r * 1.8) };
+    const back = { x: from.x - L.W * 0.13, y: from.y + dy };
+    // 0–0.15 press, 0.15–0.6 pull, 0.6–0.85 let go and the arc, then a pause
+    const ease = this.demoPull();
+    const at = { x: from.x + (back.x - from.x) * ease, y: from.y + (back.y - from.y) * ease };
+    const alpha = c.globalAlpha;
+    if (u < 0.6) {
+      // the line of the pull, and the finger
+      c.strokeStyle = 'rgba(255,255,255,0.8)';
+      c.lineWidth = 5;
+      c.setLineDash([10, 8]);
+      c.beginPath();
+      c.moveTo(from.x, from.y);
+      c.lineTo(at.x, at.y);
+      c.stroke();
+      c.setLineDash([]);
+      const press = clamp(u / 0.15, 0, 1);
+      c.fillStyle = 'rgba(255,255,255,0.55)';
+      fillCircle(c, at.x, at.y, r * (1.6 - 0.6 * press));
+      c.fillStyle = '#ffcf3f';
+      fillCircle(c, at.x, at.y, r * 0.55);
+    } else if (u < 0.85) {
+      // let go: a ring where the finger was, and the arc towards the sea
+      const k = (u - 0.6) / 0.25;
+      c.globalAlpha = alpha * (1 - k);
+      c.strokeStyle = '#ffffff';
+      c.lineWidth = 4;
+      c.beginPath();
+      c.arc(back.x, back.y, r * (1 + k * 1.5), 0, TAU);
+      c.stroke();
+      const t = this.targetAt(this.target);
+      const n = 12;
+      c.fillStyle = 'rgba(255,255,255,0.95)';
+      for (let i = 1; i <= Math.round(n * Math.min(1, k * 1.6)); i++) {
+        const v = i / n;
+        const x = L.hand.x + (t.x - L.hand.x) * v * 0.7;
+        const y = L.hand.y + (t.y - L.hand.y) * v * 0.7 - Math.sin(v * Math.PI * 0.7) * L.h * 0.25;
+        fillCircle(c, x, y, Math.max(3, L.s * 0.12));
+      }
+      c.globalAlpha = alpha;
+    }
   }
 
   /**
@@ -332,7 +409,7 @@ export class ThrowMission extends SceneMission {
     }
     drawBubu(c, L.hand.x, L.hand.y + L.s * 0.2, L.s * 2);
     if (this.step === 'aim' || this.step === 'caught') {
-      const pull = this.pullFrom ? this.launch() : { vx: 0, vy: 0, power: 0 };
+      const pull = this.pullFrom ? this.launch() : { vx: 0, vy: 0, power: this.demoPull() };
       const back = pull.power * L.s * 0.8;
       if (this.step === 'aim') this.drawThing(c, L.hand.x + L.s * 0.9 - back, L.hand.y - L.s * 0.4 + back * 0.5, 0, 1);
     }
