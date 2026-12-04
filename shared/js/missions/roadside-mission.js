@@ -43,6 +43,8 @@ const OFF_BRIDGE = 260;
 const STOP_SHARE = 0.3;
 /** Where things by the line stand: in front of the track. */
 export const ROADSIDE_GROUND = TRACK_Y + 96;
+/** Further down: the bank across the river that runs in front of the track in the gorge. */
+export const ROADSIDE_FAR_BANK = TRACK_Y + 172;
 
 /**
  * @typedef {object} Thing
