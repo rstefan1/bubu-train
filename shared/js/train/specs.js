@@ -112,7 +112,8 @@ const SEASIDE_COACH = { body: '#f4f6f8', band: '#1e88e5', roof: '#9aa4b1', accen
 
 /**
  * The summer train to the seaside, from București to Mangalia: an electric
- * locomotive and four white coaches with a sea-blue band.
+ * locomotive and two white coaches with a sea-blue band (short, so the
+ * landscape behind the train stays in sight).
  */
 export const SEASIDE_TRAIN = Object.freeze({
   id: 'seaside',
@@ -120,9 +121,7 @@ export const SEASIDE_TRAIN = Object.freeze({
   gap: 12,
   cars: [
     { kind: 'electricLoco', length: 290, colors: { body: '#d8382f', band: '#fbeed2', roof: '#7d8796', accent: '#ffd23f' } },
-    { kind: 'coach', length: 340, colors: SEASIDE_COACH, bubuWindow: 0, number: 4 },
-    { kind: 'coach', length: 340, colors: SEASIDE_COACH, number: 3 },
-    { kind: 'coach', length: 340, colors: SEASIDE_COACH, number: 2 },
+    { kind: 'coach', length: 340, colors: SEASIDE_COACH, bubuWindow: 0, number: 2 },
     { kind: 'coach', length: 340, colors: SEASIDE_COACH, number: 1 },
   ],
 });
