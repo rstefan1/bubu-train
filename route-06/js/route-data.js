@@ -46,7 +46,7 @@ export const HARVEST_ROUTE = {
     },
     // Tălmaciu → Podu Olt: more orchards, and over the Olt, just before its station
     {
-      duration: 16,
+      duration: 28,
       biomes: [[0, 'orchard'], [0.6, 'woods']],
       features: [{ type: 'bridge', at: 0.6, length: 900, depth: 240, water: true }],
       train: 'harvest',

@@ -29,6 +29,21 @@ export const HARVEST_MISSIONS = {
         fact: 'Toamna, frunzele nu mai fac verdele din care se hrănește copacul. Atunci se văd culorile galbene și roșii, care erau acolo și vara, ascunse.',
       },
     },
+    // Tălmaciu → Podu Olt: the storks gather in the fields before flying south
+    {
+      segment: 1,
+      from: 0.04,
+      to: 0.97,
+      type: 'storks',
+      config: {
+        id: 'storks-south',
+        title: 'Berzele pleacă',
+        text: 'E toamnă și berzele se adună pentru drumul lung spre țările calde. Atinge fiecare barză ca să zboare în stol.',
+        count: 4,
+        doneText: 'Stolul de berze a pornit spre Africa!',
+        fact: 'Berzele zboară toamna până în Africa, peste zece mii de kilometri. Primăvara se întorc, de multe ori la același cuib.',
+      },
+    },
     // Turnu Roșu → Lotru: the gorge of the Olt, rafters on the river beside the line
     {
       segment: 3,
