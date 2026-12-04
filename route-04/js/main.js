@@ -41,6 +41,7 @@ import { FlashlightMission } from '../../shared/js/missions/flashlight-mission.j
 import { HerdingMission } from '../../shared/js/missions/herding-mission.js';
 import { NestMission } from '../../shared/js/missions/nest-mission.js';
 import { RainbowMission } from '../../shared/js/missions/rainbow-mission.js';
+import { SaplingsMission } from '../../shared/js/missions/saplings-mission.js';
 import { loadBubu } from '../../shared/js/train/bubu.js';
 import { ChapterScreens } from '../../shared/js/ui/chapter-screens.js';
 import { Hud } from '../../shared/js/ui/hud.js';
@@ -77,6 +78,7 @@ const MISSION_TYPES = {
   herding: HerdingMission,
   nest: NestMission,
   rainbow: RainbowMission,
+  saplings: SaplingsMission,
 };
 
 /** What the HUD shows as the date once it is past midnight. */
