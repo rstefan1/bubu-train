@@ -44,6 +44,22 @@ export const HARVEST_MISSIONS = {
         fact: 'Berzele zboară toamna până în Africa, peste zece mii de kilometri. Primăvara se întorc, de multe ori la același cuib.',
       },
     },
+    // Podu Olt → Turnu Roșu: mushrooms in the moss of the woods
+    {
+      segment: 2,
+      from: 0.04,
+      to: 0.97,
+      type: 'mushrooms',
+      config: {
+        id: 'mushrooms-woods',
+        title: 'Ciupercile din pădure',
+        text: 'În mușchiul de lângă linie au răsărit ciuperci. Atinge hribii maronii ca să-i pui în coș, dar ferește-te de muscărițe: cele roșii cu buline albe sunt otrăvitoare!',
+        count: 6,
+        bad: [1, 4],
+        doneText: 'Coșul e plin de hribi pentru târg!',
+        fact: 'Muscărița e frumoasă, dar otrăvitoare. Ciupercile se culeg doar împreună cu un adult care le cunoaște foarte bine.',
+      },
+    },
     // Turnu Roșu → Lotru: the gorge of the Olt, rafters on the river beside the line
     {
       segment: 3,
@@ -209,7 +225,7 @@ export const HARVEST_MISSIONS = {
     },
     {
       segment: 2,
-      at: 0.55,
+      at: 0.78,
       kicker: 'Uite!',
       title: 'Defileul Oltului',
       text: 'Intrăm printre munți! Oltul și-a săpat drumul prin Carpați, iar linia ferată merge chiar pe malul lui.',
