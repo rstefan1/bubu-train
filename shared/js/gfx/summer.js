@@ -1,8 +1,8 @@
 /**
  * @file The things of the summer journey to the sea, drawn in the style of
  * the game: the sea and the beach, a lifebuoy, a frisbee, a beach ball, a
- * swimmer, a child in a swimsuit, a seagull, a watermelon, a fish, a kite
- * and a lighthouse.
+ * swimmer, a child in a swimsuit, a seagull, a watermelon, a fish, a kite,
+ * a lighthouse and a dolphin.
  *
  * Every drawing stands on (x, y) as its comment says, scaled by `s`, and
  * leaves only `fillStyle`, `strokeStyle` and `lineWidth` changed.
@@ -448,4 +448,53 @@ export function drawLighthouse(c, x, y, h, light) {
   c.lineTo(x + w1 * 1.1, y - h * 0.92);
   c.closePath();
   c.fill();
+}
+
+/**
+ * A dolphin leaping, centred on (x, y), its nose up along `angle` (0 =
+ * pointing right, positive turns it down, as on the way back into the water).
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y
+ * @param {number} s      1 ≈ 90 units long
+ * @param {number} angle
+ */
+export function drawDolphin(c, x, y, s, angle) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(angle);
+  // the body: a long curved drop, grey above, pale below
+  c.fillStyle = '#5f7d95';
+  c.beginPath();
+  c.moveTo(45 * s, 0);
+  c.quadraticCurveTo(20 * s, -18 * s, -25 * s, -10 * s);
+  c.quadraticCurveTo(-40 * s, -6 * s, -45 * s, 0);
+  c.quadraticCurveTo(-20 * s, 10 * s, 45 * s, 3 * s);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#d8e3ea';
+  c.beginPath();
+  c.moveTo(42 * s, 3 * s);
+  c.quadraticCurveTo(0, 12 * s, -30 * s, 3 * s);
+  c.quadraticCurveTo(0, 4 * s, 42 * s, 1 * s);
+  c.fill();
+  // the fin on its back, the tail, the snout and the eye
+  c.fillStyle = '#4e6a80';
+  c.beginPath();
+  c.moveTo(4 * s, -14 * s);
+  c.quadraticCurveTo(-6 * s, -30 * s, -12 * s, -28 * s);
+  c.quadraticCurveTo(-8 * s, -18 * s, -12 * s, -12 * s);
+  c.fill();
+  c.beginPath();
+  c.moveTo(-42 * s, 0);
+  c.lineTo(-56 * s, -12 * s);
+  c.lineTo(-52 * s, 0);
+  c.lineTo(-56 * s, 12 * s);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#5f7d95';
+  fillRoundRect(c, 40 * s, -2 * s, 12 * s, 5 * s, 2.5 * s, '#5f7d95');
+  c.fillStyle = '#1d2733';
+  fillCircle(c, 30 * s, -5 * s, 2.2 * s);
+  c.restore();
 }

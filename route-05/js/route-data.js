@@ -74,8 +74,8 @@ export const SEASIDE_ROUTE = {
     },
     // Agigea Ecluză → Eforie Nord: the first sight of the sea
     {
-      duration: 14,
-      biomes: [[0, 'fields'], [0.4, 'coast']],
+      duration: 26,
+      biomes: [[0, 'fields'], [0.2, 'coast']],
       train: 'seaside',
     },
     // Eforie Nord → Costinești: along the beaches

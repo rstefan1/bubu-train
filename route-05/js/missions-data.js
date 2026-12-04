@@ -61,6 +61,21 @@ export const SEASIDE_MISSIONS = {
         fact: 'La portul Constanța ajung trenuri cu cereale, cărbune, lemn și petrol. De acolo, mărfurile pleacă cu vapoarele în toată lumea.',
       },
     },
+    // Agigea Ecluză → Eforie Nord: the first sight of the sea, and dolphins far out
+    {
+      segment: 5,
+      from: 0.36,
+      to: 0.97,
+      type: 'dolphins',
+      config: {
+        id: 'dolphins-sea',
+        title: 'Marea! Și delfinii!',
+        text: 'Uite marea, prima oară în vara asta! Departe, delfinii sar din apă. Atinge fiecare delfin ca să-l saluți.',
+        count: 4,
+        doneText: 'Ai salutat toți delfinii din larg!',
+        fact: 'În Marea Neagră trăiesc trei feluri de delfini. Delfinii nu sunt pești: respiră aer, așa că ies des la suprafață.',
+      },
+    },
   ],
   stations: {
     mangalia: {
@@ -235,13 +250,6 @@ export const SEASIDE_MISSIONS = {
       kicker: 'Uite!',
       title: 'Canalul spre mare',
       text: 'Sub noi e Canalul Dunăre–Marea Neagră. Pe el navele merg direct de la Dunăre până la mare.',
-    },
-    {
-      segment: 5,
-      at: 0.45,
-      kicker: 'Surpriză',
-      title: 'Marea!',
-      text: 'Uite marea! Bubu o vede prima oară în vara asta.',
     },
     {
       segment: 6,

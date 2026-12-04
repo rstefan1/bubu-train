@@ -34,6 +34,7 @@ import { Route } from '../../shared/js/journey/route.js';
 import { MissionDirector } from '../../shared/js/missions/director.js';
 import { BeachBagMission } from '../../shared/js/missions/beach-bag-mission.js';
 import { BridgeModelMission } from '../../shared/js/missions/bridge-model-mission.js';
+import { DolphinsMission } from '../../shared/js/missions/dolphins-mission.js';
 import { DifferencesMission } from '../../shared/js/missions/differences-mission.js';
 import { FishingMission } from '../../shared/js/missions/fishing-mission.js';
 import { KiteMission } from '../../shared/js/missions/kite-mission.js';
@@ -70,6 +71,7 @@ const MISSION_TYPES = {
   'beach-bag': BeachBagMission,
   'bridge-model': BridgeModelMission,
   differences: DifferencesMission,
+  dolphins: DolphinsMission,
   fishing: FishingMission,
   kite: KiteMission,
   lighthouse: LighthouseMission,
