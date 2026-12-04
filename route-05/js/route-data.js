@@ -80,7 +80,7 @@ export const SEASIDE_ROUTE = {
     },
     // Eforie Nord → Costinești: along the beaches
     {
-      duration: 16,
+      duration: 28,
       biomes: [[0, 'coast'], [0.45, 'fields'], [0.7, 'coast']],
       train: 'seaside',
     },

@@ -32,6 +32,7 @@ import { GameState } from '../../shared/js/game/state.js';
 import { Journey } from '../../shared/js/journey/journey.js';
 import { Route } from '../../shared/js/journey/route.js';
 import { MissionDirector } from '../../shared/js/missions/director.js';
+import { BeachFlagsMission } from '../../shared/js/missions/beach-flags-mission.js';
 import { BeachBagMission } from '../../shared/js/missions/beach-bag-mission.js';
 import { BridgeModelMission } from '../../shared/js/missions/bridge-model-mission.js';
 import { DolphinsMission } from '../../shared/js/missions/dolphins-mission.js';
@@ -69,6 +70,7 @@ iconizeTree();
 /** Mission types used by the summer journey. */
 const MISSION_TYPES = {
   'beach-bag': BeachBagMission,
+  'beach-flags': BeachFlagsMission,
   'bridge-model': BridgeModelMission,
   differences: DifferencesMission,
   dolphins: DolphinsMission,
