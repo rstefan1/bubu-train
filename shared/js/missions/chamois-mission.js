@@ -16,9 +16,8 @@
  */
 
 import { clamp } from '../core/math.js';
-import { TRACK_Y } from '../world/track.js';
 import { fillCircle } from '../gfx/shapes.js';
-import { RoadsideMission } from './roadside-mission.js';
+import { ROADSIDE_FAR_BANK, RoadsideMission } from './roadside-mission.js';
 
 /** Seconds of the leap from behind the rock to its top. */
 const LEAP = 0.7;
@@ -170,7 +169,7 @@ export class ChamoisMission extends RoadsideMission {
    * @param {import('./roadside-mission.js').Thing} th
    */
   yOf(th) {
-    return TRACK_Y + 172 - this.ctx.world.cameraY;
+    return ROADSIDE_FAR_BANK - this.ctx.world.cameraY;
   }
 
   /** How big the rocks are drawn (bigger on phones). */
