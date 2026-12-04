@@ -151,11 +151,11 @@ export const HARVEST_MISSIONS = {
     },
     sibiu: {
       ambience: 'station',
-      type: 'driver-check',
+      type: 'station-clock',
       config: {
-        id: 'driver-harvest',
+        id: 'clock-sibiu',
         title: 'Trenul recoltei',
-        text: 'O scrisoare pentru Bubu!',
+        text: 'Mecanicul trebuie să știe orele trenului. Rotește cu degetul acul cel mare până ceasul arată ora de pe foaia de parcurs, apoi apasă „Gata!”.',
         letter: {
           from: 'De la târgul de toamnă din Călimănești',
           lines: [
@@ -171,22 +171,13 @@ export const HARVEST_MISSIONS = {
           ],
           sign: 'Te așteptăm! Negustorii din târg',
         },
-        waybill: {
-          train: 'Marfă 70315',
-          from: 'Sibiu',
-          to: 'Călimănești',
-          date: '3 octombrie',
-          time: '08:30',
-          wagons: 'locomotivă diesel și 4 vagoane platformă, goale',
-        },
-        checkText: 'Înainte de plecare, mecanicul verifică locomotiva. Atinge pe rând fiecare lucru de pe fișă. Bubu îți arată unde este fiecare.',
-        checks: [
-          { part: 'headlights', hint: 'Verifică farurile', where: 'în fața locomotivei: un far jos și unul sus', icon: '💡', label: 'Farurile', fact: 'Toamna sunt des ceață și ploaie. Farurile aprinse fac trenul să se vadă de departe.' },
-          { part: 'wheels', hint: 'Verifică roțile', where: 'jos, sub locomotivă', icon: '⚙️', label: 'Roțile', fact: 'Roțile de oțel ale trenului sunt verificate des: pe Valea Oltului linia are multe curbe.' },
-          { part: 'fuel', hint: 'Verifică rezervorul', where: 'sub locomotivă, între roți', icon: '⛽', label: 'Rezervorul de motorină', fact: 'Pe Valea Oltului linia nu are fir electric deasupra, așa că aici merg locomotive diesel, cu motorină.' },
-          { part: 'wagon', hint: 'Verifică vagonul', where: 'primul vagon, chiar în spatele locomotivei', icon: '🚃', label: 'Primul vagon', fact: 'Vagoanele platformă sunt goale. Pe drum le vom umple cu roadele toamnei!' },
-          { part: 'horn', hint: 'Sună din claxon', where: 'pe acoperiș, deasupra cabinei din față', icon: '📯', label: 'Claxonul', fact: 'Cu claxonul, mecanicul anunță plecarea. Trenul recoltei pornește spre Valea Oltului!' },
+        start: 8 * 60,
+        times: [
+          { label: 'Plecarea din Sibiu', minutes: 8 * 60 + 30 },
+          { label: 'Plecarea din Tălmaciu', minutes: 8 * 60 + 55 },
+          { label: 'Sosirea la Călimănești', minutes: 10 * 60 + 30 },
         ],
+        doneText: 'Mecanicul Bubu știe toate orele trenului!',
         fact: 'Sibiul a fost Capitală Culturală Europeană în 2007. Centrul lui vechi are case cu ferestre mici în acoperiș, care par niște ochi.',
       },
     },
