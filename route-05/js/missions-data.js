@@ -3,8 +3,9 @@
  * sea and at every station, on the first day of the summer holidays.
  *
  * Bubu is the lifeguard of the summer: she packs the beach bag, flies a kite
- * over the Bărăgan, fishes on the Borcea, knocks on watermelons at Medgidia,
- * talks with the ships from the lighthouse of Constanța, fills the lock at
+ * over the Bărăgan, fishes on the Borcea, builds a model of Saligny's bridge
+ * at Cernavodă, knocks on watermelons at Medgidia, talks with the ships from
+ * the lighthouse of Constanța, fills the lock at
  * Agigea, and on the beaches throws lifebuoys, frisbees and balls.
  *
  * Every mission's `fact` teaches something true about the places on the way.
@@ -135,6 +136,18 @@ export const SEASIDE_MISSIONS = {
         decoys: ['🧣', '🧤', '🛷'],
         doneText: 'Geanta e gata. Hai la mare!',
         fact: 'Vara, soarele e cel mai puternic între ora 12 și ora 4 după-amiaza. Atunci stăm la umbră, cu pălărie și cu cremă de soare.',
+      },
+    },
+    'cernavoda-pod': {
+      ambience: 'fields',
+      type: 'bridge-model',
+      config: {
+        id: 'bridge-cernavoda',
+        title: 'Podul lui Saligny',
+        text: 'Lângă noi e podul vechi peste Dunăre. Construiește macheta lui: trage fiecare bucată de pod în golul de aceeași lungime.',
+        spans: [140, 140, 190, 140, 140],
+        doneText: 'Podul e gata și primul tren trece peste Dunăre!',
+        fact: 'Podul vechi de la Cernavodă a fost terminat în 1895, după planurile inginerului Anghel Saligny. Deschiderea din mijloc are 190 de metri, ca vapoarele să treacă pe sub el.',
       },
     },
     'agigea-ecluza': {
