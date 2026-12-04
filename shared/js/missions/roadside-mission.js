@@ -100,7 +100,27 @@ export class RoadsideMission extends Mission {
     this.things = Array.from({ length: n }, (_, i) => this.placeAt(first + i * spacing, i));
     if (this.onLand) this.keepOffBridges();
     this.pace = new TrainPace(j, this.config.pace ?? { far: 520, slow: 130, brake: 420 });
-    this.ctx.hud.setCounter(this.icon, 0, n);
+    this.ctx.hud.setCounter(this.icon, 0, this.targets);
+  }
+
+  /**
+   * Whether a thing is one to do (the others are there to be left alone,
+   * e.g. a poisonous mushroom: the train does not wait for them).
+   * @protected
+   * @param {Thing} th
+   */
+  isTarget(th) {
+    return true;
+  }
+
+  /** Whether things waiting glow softly (not where choosing is the point: it would give the answer). */
+  get glows() {
+    return true;
+  }
+
+  /** How many things are to be done. */
+  get targets() {
+    return this.things.filter(th => this.isTarget(th)).length;
   }
 
   /** Whether the things stand on the ground (then never in the middle of a bridge or a viaduct). */
@@ -262,7 +282,7 @@ export class RoadsideMission extends Mission {
     const q = this.centerOf(th);
     this.particles.burst(q.x, q.y, SPARKS, 16, 220);
     this.sound('collect', q.x);
-    this.ctx.hud.setCounter(this.icon, this.found, this.things.length);
+    this.ctx.hud.setCounter(this.icon, this.found, this.targets);
   }
 
   /** @param {number} dt */
@@ -275,7 +295,7 @@ export class RoadsideMission extends Mission {
       th.wrong += dt;
     }
     const stage = this.ctx.stage;
-    const waiting = this.things.filter(th => th.state === 'waiting');
+    const waiting = this.things.filter(th => th.state === 'waiting' && this.isTarget(th));
     const stopX = stage.viewLeft + (stage.viewRight - stage.viewLeft) * STOP_SHARE;
     if (waiting.some(th => this.xOf(th) < stopX && this.xOf(th) > stage.viewLeft - 300)) this.pace?.stopAt(0);
     else this.pace?.slowNear(waiting.map(th => this.xOf(th)), { left: stopX, right: stage.viewRight });
@@ -289,7 +309,7 @@ export class RoadsideMission extends Mission {
     this.pace?.release();
     this.ctx.hud.hideCounter();
     const n = this.found;
-    const total = this.things.length;
+    const total = this.targets;
     const stars = n < total ? (n >= total - 1 ? 2 : 1) : starsForMistakes(this.mistakes, 2, 0);
     this.complete(stars, n >= total ? this.config.doneText : `${n} din ${total}. Data viitoare le prinzi pe toate!`);
   }
@@ -301,7 +321,7 @@ export class RoadsideMission extends Mission {
     for (const th of this.things) {
       const x = this.xOf(th);
       if (x < stage.viewLeft - 300 || x > stage.viewRight + 300) continue;
-      if (th.state === 'waiting' && (cur ? th === cur : x < stage.viewRight - 60)) {
+      if (this.glows && th.state === 'waiting' && (cur ? th === cur : x < stage.viewRight - 60)) {
         const q = this.centerOf(th);
         glow(c, q.x, q.y, 110 * stage.ui, `rgba(255,236,150,${0.28 + 0.14 * Math.sin(this.time * 5)})`, 'rgba(255,236,150,0)');
       }
