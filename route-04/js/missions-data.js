@@ -122,6 +122,19 @@ export const EASTER_MISSIONS = {
         fact: 'În Banat și în Bucovina, modelele se desenează pe ou cu ceară fierbinte. Unde e ceară, vopseaua nu prinde, iar modelul rămâne alb.',
       },
     },
+    'bradisoru-de-jos': {
+      ambience: 'forest',
+      type: 'saplings',
+      config: {
+        id: 'saplings-bradisoru',
+        title: 'Cireșii cei tineri',
+        text: 'Livezile sunt în floare și grădinarul plantează pomi noi. Trage cireșii tineri în gropi, apoi udă-i cu stropitoarea. Crengile uscate nu se plantează!',
+        trees: 4,
+        sticks: 2,
+        doneText: 'Patru cireși tineri au înflorit în livadă!',
+        fact: 'Un cireș plantat acum face primele cireșe după trei-patru ani. Florile lui albe sunt vizitate de albine, fără de care n-ar fi cireșe.',
+      },
+    },
     dobrei: {
       ambience: 'forest',
       type: 'herding',
