@@ -73,7 +73,7 @@ export const HARVEST_ROUTE = {
     },
     // Cozia → Călimănești: past the monastery, into the spa town
     {
-      duration: 14,
+      duration: 30,
       biomes: [[0, 'gorge'], [0.6, 'city']],
       train: 'harvest',
     },

@@ -90,6 +90,22 @@ export const HARVEST_MISSIONS = {
         fact: 'Muntele Cozia e parc național. Caprele negre au copite care se prind de stâncă, așa că sar ușor pe pereți de piatră pe care omul nu poate urca.',
       },
     },
+    // Cozia → Călimănești: the fair is being got ready, garlands of little flags by the line
+    {
+      segment: 5,
+      from: 0.06,
+      to: 0.97,
+      type: 'garland',
+      config: {
+        id: 'garland-fair',
+        title: 'Ghirlandele târgului',
+        text: 'Oamenii din târg au atârnat ghirlande cu stegulețe. Culorile se repetă, dar ultimul steguleț lipsește. Alege culoarea care vine la rând!',
+        count: 4,
+        patterns: [['red', 'yellow'], ['blue', 'green', 'green'], ['yellow', 'red', 'blue'], ['green', 'green', 'red']],
+        doneText: 'Ghirlandele sunt gata. Târgul ne așteaptă!',
+        fact: 'Călimăneștiul e o stațiune cu ape minerale calde. Oamenii vin aici din toată țara să se odihnească și să se plimbe pe malul Oltului.',
+      },
+    },
   ],
   stations: {
     calimanesti: {
@@ -245,13 +261,6 @@ export const HARVEST_MISSIONS = {
       kicker: 'Uite!',
       title: 'Defileul Oltului',
       text: 'Intrăm printre munți! Oltul și-a săpat drumul prin Carpați, iar linia ferată merge chiar pe malul lui.',
-    },
-    {
-      segment: 5,
-      at: 0.4,
-      kicker: 'Aproape am ajuns!',
-      title: 'Târgul ne așteaptă',
-      text: 'Încă puțin și ajungem la Călimănești. Negustorii din târg au ieșit deja să vadă trenul recoltei!',
     },
   ],
 };
