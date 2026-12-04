@@ -40,6 +40,7 @@ import { LeavesMission } from '../../shared/js/missions/leaves-mission.js';
 import { PackingMission } from '../../shared/js/missions/packing-mission.js';
 import { RaftMission } from '../../shared/js/missions/raft-mission.js';
 import { AutumnTreesMission } from '../../shared/js/missions/autumn-trees-mission.js';
+import { ChamoisMission } from '../../shared/js/missions/chamois-mission.js';
 import { MushroomsMission } from '../../shared/js/missions/mushrooms-mission.js';
 import { StorksMission } from '../../shared/js/missions/storks-mission.js';
 import { StationClockMission } from '../../shared/js/missions/station-clock-mission.js';
@@ -77,6 +78,7 @@ const MISSION_TYPES = {
   'station-clock': StationClockMission,
   storks: StorksMission,
   mushrooms: MushroomsMission,
+  chamois: ChamoisMission,
   toaca: ToacaMission,
 };
 

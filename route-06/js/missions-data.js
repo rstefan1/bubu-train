@@ -74,6 +74,22 @@ export const HARVEST_MISSIONS = {
         fact: 'Defileul Oltului desparte munții Carpați. Pe vremuri, plutașii coborau pe Olt bușteni legați între ei, ca pe niște plute uriașe.',
       },
     },
+    // Lotru → Cozia: chamois hide behind the rocks under the Cozia mountain
+    {
+      segment: 4,
+      from: 0.04,
+      to: 0.97,
+      type: 'chamois',
+      config: {
+        id: 'chamois-cozia',
+        title: 'Caprele negre',
+        text: 'Sub muntele Cozia, după pietre, s-au ascuns capre negre. Uită-te după cornițele lor și atinge piatra ca să sară capra pe ea.',
+        count: 6,
+        empty: [1, 4],
+        doneText: 'Ai găsit toate caprele negre!',
+        fact: 'Muntele Cozia e parc național. Caprele negre au copite care se prind de stâncă, așa că sar ușor pe pereți de piatră pe care omul nu poate urca.',
+      },
+    },
   ],
   stations: {
     calimanesti: {
@@ -229,13 +245,6 @@ export const HARVEST_MISSIONS = {
       kicker: 'Uite!',
       title: 'Defileul Oltului',
       text: 'Intrăm printre munți! Oltul și-a săpat drumul prin Carpați, iar linia ferată merge chiar pe malul lui.',
-    },
-    {
-      segment: 4,
-      at: 0.45,
-      kicker: 'Știai că?',
-      title: 'Muntele Cozia',
-      text: 'În stânga se înalță muntele Cozia. Pe stâncile lui trăiesc capre negre, care sar ușor din piatră în piatră.',
     },
     {
       segment: 5,
