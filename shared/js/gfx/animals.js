@@ -116,6 +116,9 @@ export function drawAnimal(c, kind, x, y, size, t, running = false) {
   c.restore();
 }
 
+/** How far a leg goes up into the body, past the point where it joins it. */
+const LEG_INTO_BODY = 14;
+
 /**
  * Four legs, the far ones darker, swinging in pairs while it runs.
  * @param {CanvasRenderingContext2D} c
@@ -136,7 +139,9 @@ function legs(c, xs, top, width, near, far, gait, hoof) {
     c.rotate(swing);
     c.fillStyle = back ? far : near;
     c.beginPath();
-    c.roundRect(-width / 2, 0, width, -top, width / 2);
+    // (each leg reaches well up into the body, which is drawn over it: the
+    // body is round, so under its ends its edge is higher than at the middle)
+    c.roundRect(-width / 2, -LEG_INTO_BODY, width, -top + LEG_INTO_BODY, width / 2);
     c.fill();
     if (hoof) {
       c.fillStyle = hoof;
