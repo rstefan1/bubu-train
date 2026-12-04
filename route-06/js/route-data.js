@@ -51,10 +51,10 @@ export const HARVEST_ROUTE = {
       features: [{ type: 'bridge', at: 0.6, length: 900, depth: 240, water: true }],
       train: 'harvest',
     },
-    // Podu Olt → Turnu Roșu: a short ride to the mouth of the gorge
+    // Podu Olt → Turnu Roșu: through the woods to the mouth of the gorge
     {
-      duration: 14,
-      biomes: [[0, 'woods'], [0.5, 'gorge']],
+      duration: 28,
+      biomes: [[0, 'woods'], [0.72, 'gorge']],
       train: 'harvest',
     },
     // Turnu Roșu → Lotru: the long ride through the gorge of the Olt, between the
