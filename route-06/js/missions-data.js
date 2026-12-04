@@ -13,18 +13,20 @@
 /** @type {import('../../shared/js/missions/director.js').MissionPlan} */
 export const HARVEST_MISSIONS = {
   travel: [
-    // Sibiu → Tălmaciu: through the orchards, Bubu drives
+    // Sibiu → Tălmaciu: through the orchards of the foothills, the young trees by the line
     {
       segment: 0,
-      from: 0.12,
+      from: 0.1,
       to: 0.96,
-      type: 'signals',
+      type: 'autumn-trees',
       config: {
-        id: 'signals-orchards',
-        title: 'Semnalele din livezi',
-        text: 'Trenul recoltei pornește prin livezi. Tu conduci trenul! La roșu, apasă „Oprește trenul”. La verde, apasă „Pornește trenul”.',
-        signals: ['green', 'red', 'green', 'red'],
-        fact: 'Semnalul de cale ferată e ca semaforul de pe stradă: roșu înseamnă stai, verde înseamnă poți merge.',
+        id: 'trees-autumn',
+        title: 'Culorile toamnei',
+        text: 'Pomii de lângă linie sunt încă verzi. Alege culoarea în care se schimbă fiecare toamna: mesteacănul se face galben, arțarul roșu, iar stejarul arămiu.',
+        count: 3,
+        trees: ['maple', 'birch', 'oak'],
+        doneText: 'Toamna a ajuns la toți pomii de lângă linie!',
+        fact: 'Toamna, frunzele nu mai fac verdele din care se hrănește copacul. Atunci se văd culorile galbene și roșii, care erau acolo și vara, ascunse.',
       },
     },
     // Turnu Roșu → Lotru: the gorge of the Olt, rafters on the river beside the line
