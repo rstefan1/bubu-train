@@ -9,7 +9,10 @@
  * from the screen), so nothing shimmers while it scrolls.
  */
 
-import { drawFir } from '../shapes.js';
+import { drawFirSprite, firScaleOf } from '../fir-sprites.js';
+
+/** The density firs are painted at in the current drawing (see gfx/fir-sprites.js). */
+let firScale = 2;
 
 /**
  * @typedef {object} ValleyView
@@ -39,6 +42,8 @@ function hash(n) {
  * @param {ValleyOptions} [o]
  */
 export function drawWinterValley(c, v, scroll, o = {}) {
+  // (the scene is drawn in every frame and holds a few hundred firs: they are copied from sprites)
+  firScale = firScaleOf(c);
   const h = v.bottom - v.top;
   const y = (/** @type {number} */ f) => v.top + f * h;
   drawMountains(c, v, scroll * 0.08, { line: y(0.66), max: h * 0.42, spacing: 300, color: '#34477e', seed: 1 });
@@ -113,7 +118,7 @@ function drawForestBand(c, v, offset, line, size, color, shade, seed) {
   for (let i = first; i <= last; i++) {
     const x = i * spacing - offset + (hash(i * 3 + seed) - 0.5) * spacing * 0.6;
     const s = size * (0.75 + 0.5 * hash(i * 5 + seed));
-    drawFir(c, x, line + 4 + hash(i * 11 + seed) * 10, s, { color, shade });
+    drawFirSprite(c, firScale, x, line + 4 + hash(i * 11 + seed) * 10, s, { color, shade });
   }
 }
 
@@ -136,7 +141,7 @@ function drawValley(c, v, offset, line, h) {
     if (hash(i * 41 + 4) < 0.3) continue;   // clearings between the groves
     const x = i * spacing - offset + (hash(i * 17 + 4) - 0.5) * spacing * 0.8;
     const yy = line + 8 + hash(i * 23 + 4) * h * 0.04;
-    drawFir(c, x, yy, size * (0.7 + 0.6 * hash(i * 7 + 4)), { color: '#24504a', shade: '#1d433e', snowy: true });
+    drawFirSprite(c, firScale, x, yy, size * (0.7 + 0.6 * hash(i * 7 + 4)), { color: '#24504a', shade: '#1d433e', snowy: true });
   }
 }
 
@@ -167,6 +172,6 @@ function drawHill(c, v, offset, m) {
     const x = i * m.spacing - offset + (hash(i * 9 + m.seed) - 0.5) * m.spacing * 0.7;
     if (hash(i * 29 + m.seed) < 0.15) continue;   // a few gaps
     const s = m.firSize * (0.75 + 0.5 * hash(i * 31 + m.seed));
-    drawFir(c, x, top(x) + s * 0.08, s, { snowy: true });
+    drawFirSprite(c, firScale, x, top(x) + s * 0.08, s, { snowy: true });
   }
 }

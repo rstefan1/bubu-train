@@ -13,9 +13,10 @@
 import { between, createRng } from '../core/random.js';
 import { drawAnimalIcon } from '../gfx/animals.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
-import { drawFir, fillCircle, glow } from '../gfx/shapes.js';
+import { fillCircle, glow } from '../gfx/shapes.js';
 import { zoomed } from '../gfx/ui-style.js';
 import { SceneMission } from './scene-mission.js';
+import { drawFirSprite, firScaleOf } from '../gfx/fir-sprites.js';
 
 /**
  * Where the animals hide, as fractions of the free area (spread out, each
@@ -167,6 +168,8 @@ export class EyesMission extends SceneMission {
       c.fill();
     }
     // the rows of firs, each on its rolling snowy hill
+    // (rows of firs drawn in every frame: copied from sprites, see gfx/fir-sprites.js)
+    const firScale = firScaleOf(c);
     ROWS.forEach((row, r) => {
       const hill = (/** @type {number} */ x) => a.top + a.h * row.line - Math.sin((x - left) / width * Math.PI * 2 + r * 1.7) * a.h * 0.04;
       c.fillStyle = row.snow;
@@ -181,7 +184,7 @@ export class EyesMission extends SceneMission {
       for (let i = 0; i < count; i++) {
         const x = left + ((i + between(rng, 0.1, 0.9)) / count) * width;
         const size = row.size * between(rng, 0.8, 1.2) * Math.min(1, a.h / 600 + 0.3);
-        drawFir(c, x, hill(x) + 6, size, { color: row.fir, shade: row.shade, snowy: true });
+        drawFirSprite(c, firScale, x, hill(x) + 6, size, { color: row.fir, shade: row.shade, snowy: true });
       }
     });
     // the animals: eyes while hidden, the animal once found

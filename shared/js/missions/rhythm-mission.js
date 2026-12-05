@@ -19,11 +19,12 @@
 
 import { TAU, clamp } from '../core/math.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
-import { drawFir, fillCircle, fillRoundRect, fillStar, glow } from '../gfx/shapes.js';
+import { fillCircle, fillRoundRect, fillStar, glow } from '../gfx/shapes.js';
 import { drawBubu } from '../train/bubu.js';
 import { playNote } from '../audio/instruments.js';
 import { SceneMission } from './scene-mission.js';
 import { drawGlassBox } from '../gfx/ui-style.js';
+import { drawFirSprite, firScaleOf } from '../gfx/fir-sprites.js';
 
 /** Seconds a note needs to glide from the right edge to the drum. */
 const TRAVEL = 2.6;
@@ -270,7 +271,9 @@ export class RhythmMission extends SceneMission {
     c.lineTo(stage.viewRight + 40, g);
     c.closePath();
     c.fill();
-    for (let x = stage.viewLeft + 10; x < stage.viewRight; x += 46) drawFir(c, x, g - 100 - Math.sin(x / 210) * 30, 70 + (x % 3) * 12, { color: '#1f3b45', shade: '#1a3239', snowy: true });
+    // (a row of firs drawn in every frame: copied from sprites, see gfx/fir-sprites.js)
+    const firScale = firScaleOf(c);
+    for (let x = stage.viewLeft + 10; x < stage.viewRight; x += 46) drawFirSprite(c, firScale, x, g - 100 - Math.sin(x / 210) * 30, 70 + (x % 3) * 12, { color: '#1f3b45', shade: '#1a3239', snowy: true });
     // the building
     const w = Math.min(760, L.right - L.drumX + 120);
     const x0 = (L.drumX + L.right) / 2 - w / 2;
