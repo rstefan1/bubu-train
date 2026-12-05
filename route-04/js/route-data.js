@@ -36,12 +36,14 @@ export const EASTER_ROUTE = {
   segments: [
     // Oravița → Brădișoru de Jos: out of the little town, past cherry orchards in
     // blossom, into the valley; the first tunnel and the first viaduct
+    // (short, the tunnel in its middle: the bats' mission starts right after the departure,
+    // and the train never runs long with nothing to do before or after it)
     {
-      duration: 28,
-      biomes: [[0, 'city'], [0.18, 'orchard'], [0.55, 'woods']],
+      duration: 18,
+      biomes: [[0, 'city'], [0.12, 'orchard'], [0.4, 'woods']],
       features: [
-        { type: 'viaduct', at: 0.5, length: 560, depth: 300 },
-        { type: 'tunnel', at: 0.78, length: 650 },
+        { type: 'viaduct', at: 0.26, length: 560, depth: 300 },
+        { type: 'tunnel', at: 0.52, length: 650 },
       ],
       train: 'regional',
     },

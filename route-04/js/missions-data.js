@@ -17,7 +17,7 @@ export const EASTER_MISSIONS = {
     // Oravița → Brădișoru de Jos: the first tunnel of the line
     {
       segment: 0,
-      from: 0.3,
+      from: 0.06,
       to: 0.99,
       type: 'flashlight',
       config: {
