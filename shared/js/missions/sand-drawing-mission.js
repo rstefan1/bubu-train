@@ -16,11 +16,12 @@
  *   doneText
  */
 
+import { drawSeaside } from '../gfx/scenes/scenery.js';
 import { TAU, clamp } from '../core/math.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { drawTouchNote } from '../gfx/hints.js';
 import { fillCircle } from '../gfx/shapes.js';
-import { drawBeach } from '../gfx/summer.js';
+import { drawBeachFoam, drawBeachWaves } from '../gfx/summer.js';
 import { SceneMission } from './scene-mission.js';
 
 /** The figures: their shells in a box of 0..1, in order, and how they look when done. */
@@ -195,7 +196,9 @@ export class SandDrawingMission extends SceneMission {
     const L = this.layout;
     c.save();
     c.globalAlpha = this.fade;
-    drawBeach(c, { left: L.left, right: L.right, top: stage.viewTop, bottom: stage.viewBottom }, L.sea, L.shore, this.time, { sunset: 0.6 });
+    drawSeaside(c, stage, L.sea, L.shore, 0.6);
+    drawBeachWaves(c, L, L.sea, L.shore, this.time);
+    drawBeachFoam(c, L, L.shore, this.time);
     // the wet sand, a little darker
     c.fillStyle = 'rgba(160,120,70,0.18)';
     c.fillRect(L.left, L.shore + 4, L.W, stage.viewBottom - L.shore);

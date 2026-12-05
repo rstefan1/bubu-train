@@ -116,6 +116,22 @@ export function drawLandscape(c, stage, season, horizon, o = {}) {
 }
 
 /**
+ * The seaside seen from the beach: the sky (blue, or warm towards evening)
+ * with the sun and clouds, the sea out to the horizon with a far sail and
+ * the glitter of the sun, and the sand with ripples, shells, pebbles and a
+ * few tufts of dune grass. The waves and the foam move, so they are drawn
+ * each frame on top (drawBeachWaves, drawBeachFoam in summer.js).
+ * @param {CanvasRenderingContext2D} c
+ * @param {import('../../core/stage.js').Stage} stage
+ * @param {number} sea     the horizon
+ * @param {number} shore   where the water meets the sand
+ * @param {number} [sunset] 0..1
+ */
+export function drawSeaside(c, stage, sea, shore, sunset = 0) {
+  blit(c, stage, `sea|${Math.round(sea)}|${Math.round(shore)}|${sunset}`, (g, x, y, w, h) => paintSeaside(g, x, y, w, h, sea, shore, sunset));
+}
+
+/**
  * A ground seen from above, over the whole screen.
  * @param {CanvasRenderingContext2D} c
  * @param {import('../../core/stage.js').Stage} stage
@@ -210,6 +226,91 @@ function paintLandscape(c, x, y, w, h, P, horizon, o) {
     if (rng() < 0.62) drawTuft(c, fx, fy, s, P.tuft);
     else if (o.flowers !== false) drawBit(c, fx, fy, s, P.flowers[Math.floor(rng() * P.flowers.length)], P === PALETTES.autumn ? 'leaf' : 'flower', rng);
   }
+}
+
+/**
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y
+ * @param {number} w
+ * @param {number} h
+ * @param {number} sea
+ * @param {number} shore
+ * @param {number} k   sunset 0..1
+ */
+function paintSeaside(c, x, y, w, h, sea, shore, k) {
+  const rng = createRng(5);
+  const bottom = y + h;
+  const mix = (/** @type {number[]} */ a, /** @type {number[]} */ b) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',')})`;
+  const sky = c.createLinearGradient(0, y, 0, sea);
+  sky.addColorStop(0, mix([62, 160, 230], [120, 120, 190]));
+  sky.addColorStop(0.65, mix([150, 212, 245], [255, 170, 120]));
+  sky.addColorStop(1, mix([232, 247, 252], [255, 214, 150]));
+  c.fillStyle = sky;
+  c.fillRect(x, y, w, sea - y + 1);
+  const sunX = x + w * 0.72;
+  const sunY = k ? sea - (sea - y) * 0.16 : y + Math.max(80, (sea - y) * 0.3);
+  const halo = c.createRadialGradient(sunX, sunY, 10, sunX, sunY, 240);
+  halo.addColorStop(0, k ? 'rgba(255,200,120,0.9)' : 'rgba(255,250,220,0.9)');
+  halo.addColorStop(1, 'rgba(255,240,200,0)');
+  c.fillStyle = halo;
+  c.fillRect(sunX - 240, sunY - 240, 480, 480);
+  c.fillStyle = k ? '#ffcc80' : '#fff7d1';
+  fillCircle(c, sunX, sunY, 44);
+  for (let i = 0; i < 3; i++) {
+    const cx = x + w * (0.1 + i * 0.3 + rng() * 0.08);
+    const cy = y + (sea - y) * (0.2 + rng() * 0.3);
+    if (Math.abs(cx - sunX) > 140) drawCloud(c, cx, cy, 0.6 + rng() * 0.4);
+  }
+  // the sea: deep blue at the horizon, turquoise near the shore
+  const water = c.createLinearGradient(0, sea, 0, shore);
+  water.addColorStop(0, k ? '#3a5f95' : '#13609e');
+  water.addColorStop(0.55, k ? '#4f86b2' : '#1f8fcf');
+  water.addColorStop(1, k ? '#6fb0c8' : '#4cc9d9');
+  c.fillStyle = water;
+  c.fillRect(x, sea, w, shore - sea + 2);
+  // the glitter of the sun on the water, under the sun
+  c.fillStyle = k ? 'rgba(255,214,150,0.7)' : 'rgba(255,255,255,0.6)';
+  for (let i = 0; i < 26; i++) {
+    const u = rng();
+    const gy = sea + 4 + u * u * (shore - sea) * 0.6;
+    const spread = 30 + (gy - sea) * 0.9;
+    c.fillRect(sunX + (rng() - 0.5) * spread * 2, gy, 10 + rng() * 26, 2);
+  }
+  // a far sail on the horizon
+  const sx = x + w * 0.22;
+  c.fillStyle = '#ffffff';
+  c.beginPath();
+  c.moveTo(sx, sea - 2);
+  c.lineTo(sx + 2, sea - 30);
+  c.lineTo(sx + 20, sea - 4);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#37474f';
+  c.fillRect(sx - 8, sea - 4, 30, 4);
+  // the sand: wet and darker near the water, dry and pale further up
+  const sand = c.createLinearGradient(0, shore, 0, bottom);
+  sand.addColorStop(0, '#e2c48a');
+  sand.addColorStop(0.12, '#f3dca6');
+  sand.addColorStop(1, '#f8e7bf');
+  c.fillStyle = sand;
+  c.fillRect(x, shore, w, bottom - shore);
+  // ripples left by the wind
+  c.strokeStyle = 'rgba(190,150,90,0.22)';
+  c.lineWidth = 2;
+  for (let i = 0; i < Math.round((w * (bottom - shore)) / 9000); i++) {
+    const rx = x + rng() * w;
+    const ry = shore + 30 + rng() * (bottom - shore - 30);
+    c.beginPath();
+    c.moveTo(rx - 26, ry);
+    c.quadraticCurveTo(rx, ry - 6, rx + 26, ry);
+    c.stroke();
+  }
+  // shells and pebbles, and dune grass at the bottom
+  for (let i = 0; i < Math.round((w * (bottom - shore)) / 7000); i++) {
+    drawBit(c, x + rng() * w, shore + 24 + rng() * (bottom - shore - 24), 1 + rng() * 0.4, GROUNDS.sand.bits[Math.floor(rng() * 4)], 'shell', rng);
+  }
+  for (let px = x + rng() * 140; px < x + w; px += 120 + rng() * 220) drawTuft(c, px, bottom - 6 - rng() * 30, 1.6 + rng() * 0.8, '#9aa95a');
 }
 
 /**

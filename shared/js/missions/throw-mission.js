@@ -20,12 +20,13 @@
  *   doneText
  */
 
+import { drawSeaside } from '../gfx/scenes/scenery.js';
 import { TAU, clamp } from '../core/math.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { drawTouchNote } from '../gfx/hints.js';
 import { fillCircle, fillRoundRect } from '../gfx/shapes.js';
 import { drawDog } from '../gfx/spring.js';
-import { drawBeach, drawBeachBall, drawBeachKid, drawFrisbee, drawLifebuoy, drawSwimmer } from '../gfx/summer.js';
+import { drawBeachBall, drawBeachFoam, drawBeachKid, drawBeachWaves, drawFrisbee, drawLifebuoy, drawSwimmer } from '../gfx/summer.js';
 import { drawBubu } from '../train/bubu.js';
 import { SceneMission } from './scene-mission.js';
 import { starsForMistakes } from './mission.js';
@@ -292,11 +293,9 @@ export class ThrowMission extends SceneMission {
     const L = this.layout;
     c.save();
     c.globalAlpha = this.fade;
-    drawBeach(c, { left: L.left, right: L.right, top: stage.viewTop, bottom: stage.viewBottom }, L.sea, L.shore, this.time, { sunset: this.config.sunset ? 1 : 0 });
-    if (this.config.sunset) {
-      c.fillStyle = 'rgba(255,183,77,0.9)';
-      fillCircle(c, L.left + L.W * 0.7, L.sea - L.h * 0.02, L.h * 0.08);
-    }
+    drawSeaside(c, stage, L.sea, L.shore, this.config.sunset ? 1 : 0);
+    drawBeachWaves(c, L, L.sea, L.shore, this.time);
+    drawBeachFoam(c, L, L.shore, this.time);
     this.drawThrower(c, L);
     this.drawTarget(c, L);
     if (this.step === 'aim' && this.pullFrom) this.drawAim(c, L);

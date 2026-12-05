@@ -34,7 +34,24 @@ export function drawBeach(c, v, sea, shore, t, o = {}) {
   w.addColorStop(1, k ? '#5d9ec2' : '#3fb3d9');
   c.fillStyle = w;
   c.fillRect(v.left, sea, v.right - v.left, shore - sea);
-  // the waves: light lines moving slowly
+  drawBeachWaves(c, v, sea, shore, t);
+  c.fillStyle = '#f3dca6';
+  c.fillRect(v.left, shore + 4, v.right - v.left, v.bottom - shore);
+  c.fillStyle = 'rgba(200,160,100,0.25)';
+  for (let i = 0; i < 40; i++) fillCircle(c, v.left + ((i * 0.618034) % 1) * (v.right - v.left), shore + 20 + ((i * 0.7548) % 1) * (v.bottom - shore - 20), 2.5);
+  drawBeachFoam(c, v, shore, t);
+}
+
+/**
+ * The moving part of a beach (over a painted backdrop): light lines of
+ * waves drifting slowly on the sea.
+ * @param {CanvasRenderingContext2D} c
+ * @param {{left: number, right: number}} v
+ * @param {number} sea
+ * @param {number} shore
+ * @param {number} t
+ */
+export function drawBeachWaves(c, v, sea, shore, t) {
   c.strokeStyle = 'rgba(255,255,255,0.45)';
   c.lineWidth = 3;
   for (let i = 0; i < 6; i++) {
@@ -47,7 +64,16 @@ export function drawBeach(c, v, sea, shore, t, o = {}) {
     }
     c.stroke();
   }
-  // the foam at the edge, and the sand
+}
+
+/**
+ * The foam at the edge of the sea, coming and going.
+ * @param {CanvasRenderingContext2D} c
+ * @param {{left: number, right: number}} v
+ * @param {number} shore
+ * @param {number} t
+ */
+export function drawBeachFoam(c, v, shore, t) {
   c.fillStyle = 'rgba(255,255,255,0.8)';
   c.beginPath();
   c.moveTo(v.left, shore);
@@ -56,10 +82,6 @@ export function drawBeach(c, v, sea, shore, t, o = {}) {
   c.lineTo(v.left, shore + 8);
   c.closePath();
   c.fill();
-  c.fillStyle = '#f3dca6';
-  c.fillRect(v.left, shore + 4, v.right - v.left, v.bottom - shore);
-  c.fillStyle = 'rgba(200,160,100,0.25)';
-  for (let i = 0; i < 40; i++) fillCircle(c, v.left + ((i * 0.618034) % 1) * (v.right - v.left), shore + 20 + ((i * 0.7548) % 1) * (v.bottom - shore - 20), 2.5);
 }
 
 /**
