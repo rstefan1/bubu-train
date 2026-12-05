@@ -19,6 +19,7 @@ import { orchard } from './orchard.js';
 import { fields } from './fields.js';
 import { coast } from './coast.js';
 import { gorge } from './gorge.js';
+import { canal } from './canal.js';
 
 /**
  * @callback LayerPainter
@@ -42,7 +43,7 @@ import { gorge } from './gorge.js';
  */
 
 /** @type {Readonly<Record<string, Biome>>} */
-export const BIOMES = Object.freeze({ city, plain, hills, forest, woods, orchard, fields, coast, gorge });
+export const BIOMES = Object.freeze({ city, plain, hills, forest, woods, orchard, fields, coast, gorge, canal });
 
 /**
  * @param {string} id

@@ -59,10 +59,10 @@ export const SEASIDE_ROUTE = {
       biomes: [[0, 'fields'], [0.45, 'plain'], [0.6, 'fields']],
       train: 'seaside',
     },
-    // Medgidia → Constanța: the last fields, and into the big port city
+    // Medgidia → Constanța: along the Danube–Black Sea Canal, and into the big port city
     {
       duration: 26,
-      biomes: [[0, 'fields'], [0.7, 'city']],
+      biomes: [[0, 'canal'], [0.8, 'city']],
       train: 'seaside',
     },
     // Constanța → Agigea Ecluză: south out of the city, over the Danube–Black Sea Canal
