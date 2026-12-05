@@ -10,6 +10,7 @@
  *   - cleaning up the panel, the announcement and the counter.
  */
 
+import { releaseScenery } from '../gfx/scenes/scenery.js';
 import { approach } from '../core/math.js';
 import { Mission } from './mission.js';
 import { showPanel } from '../ui/panel.js';
@@ -75,6 +76,7 @@ export class SceneMission extends Mission {
   }
 
   dispose() {
+    releaseScenery();
     this.setPanel(null);
     this.ctx.hud.hideAnnouncement();
     this.ctx.hud.hideCounter();
