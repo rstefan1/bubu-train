@@ -79,13 +79,14 @@ export const sceneryBytes = () => canvasBytes(held?.canvas);
 
 /**
  * Copies the backdrop for `key` over the whole visible stage, painting it
- * first if needed.
+ * first if needed. Also for a mission's own backdrop (a still picture that
+ * would cost many drawing calls in every frame).
  * @param {CanvasRenderingContext2D} c
  * @param {import('../../core/stage.js').Stage} stage
  * @param {string} key   everything the painting depends on
  * @param {(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) => void} paint
  */
-function blit(c, stage, key, paint) {
+export function blit(c, stage, key, paint) {
   const x = stage.viewLeft;
   const y = stage.viewTop;
   const w = stage.viewRight - x;
