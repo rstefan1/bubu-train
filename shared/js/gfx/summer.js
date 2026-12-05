@@ -631,95 +631,332 @@ export function drawDolphin(c, x, y, s, angle) {
 }
 
 /**
+ * @typedef {'heron' | 'stork' | 'pelican' | 'swan' | 'cormorant' | 'duck'} RiverBird
+ */
+
+/**
  * A bird of the Danube standing on the bank, its feet on (x, y), facing
- * left: a grey heron (tall, on long legs), a swan (white, on the water's
- * edge) or a mallard (a duck with a green head).
+ * left, in its real size against the others (and the train): at s = 1 a
+ * metre is 95 units, so the grey heron and the white stork stand about
+ * 95 tall, the pelican is the biggest (long and heavy), the swan floats
+ * low, the cormorant dries its spread wings and the mallard is small.
  * @param {CanvasRenderingContext2D} c
- * @param {'heron' | 'swan' | 'duck'} kind
+ * @param {RiverBird} kind
  * @param {number} x
  * @param {number} y
- * @param {number} s   1 ≈ the heron 110 units tall
+ * @param {number} s
  * @param {number} t   seconds (it moves its head a little)
  */
 export function drawRiverBird(c, kind, x, y, s, t) {
-  const bob = Math.sin(t * 2) * 2 * s;
+  const bob = Math.sin(t * 2) * 1.5 * s;
+  c.save();
+  c.translate(x, y);
+  c.scale(s, s);
   c.lineCap = 'round';
-  if (kind === 'heron') {
-    c.strokeStyle = '#8d8d7a';
-    c.lineWidth = 3 * s;
-    c.beginPath();
-    c.moveTo(x - 4 * s, y);
-    c.lineTo(x, y - 45 * s);
-    c.moveTo(x + 6 * s, y);
-    c.lineTo(x + 2 * s, y - 45 * s);
-    c.stroke();
-    c.fillStyle = '#9eaab3';
-    c.beginPath();
-    c.ellipse(x + 4 * s, y - 58 * s, 22 * s, 13 * s, -0.25, 0, TAU);
-    c.fill();
-    // the long S-shaped neck, the head with its black stripe, the yellow beak
-    c.strokeStyle = '#c9d1d6';
-    c.lineWidth = 6 * s;
-    c.beginPath();
-    c.moveTo(x - 12 * s, y - 64 * s);
-    c.quadraticCurveTo(x - 4 * s, y - 84 * s, x - 14 * s, y - 96 * s + bob);
-    c.stroke();
-    c.fillStyle = '#e9eef1';
-    fillCircle(c, x - 15 * s, y - 100 * s + bob, 6 * s);
+  c.lineJoin = 'round';
+  // its shadow on the ground (or the ring of water around a swimming bird)
+  c.fillStyle = kind === 'swan' || kind === 'duck' ? 'rgba(63,143,196,0.75)' : 'rgba(0,0,0,0.14)';
+  c.beginPath();
+  c.ellipse(0, 0, kind === 'pelican' ? 46 : kind === 'swan' ? 50 : kind === 'duck' ? 26 : 26, 5, 0, 0, TAU);
+  c.fill();
+  if (kind === 'heron' || kind === 'stork') wader(c, kind, bob);
+  else if (kind === 'pelican') pelican(c, bob);
+  else if (kind === 'swan') swan(c, bob);
+  else if (kind === 'cormorant') cormorant(c, bob, t);
+  else duck(c, bob);
+  c.restore();
+}
+
+/**
+ * The tall birds on long legs: the grey heron (grey, a black stripe over the
+ * eye, its neck folded in an S, a yellow dagger of a beak) and the white
+ * stork (white with black wing feathers, red legs and a long red beak).
+ * Drawn in units of a metre = 95, feet at (0, 0).
+ * @param {CanvasRenderingContext2D} c
+ * @param {'heron' | 'stork'} kind
+ * @param {number} bob
+ */
+function wader(c, kind, bob) {
+  const heron = kind === 'heron';
+  // the legs, with their knees bent backwards
+  c.strokeStyle = heron ? '#b9a26a' : '#e0503a';
+  c.lineWidth = 2.6;
+  c.beginPath();
+  c.moveTo(-6, 0);
+  c.lineTo(-3, -22);
+  c.lineTo(-1, -44);
+  c.moveTo(5, 0);
+  c.lineTo(5, -22);
+  c.lineTo(3, -44);
+  c.stroke();
+  c.beginPath();
+  c.moveTo(-6, 0);
+  c.lineTo(-13, 0);
+  c.moveTo(5, 0);
+  c.lineTo(-2, 0);
+  c.stroke();
+  // the body: a drop, its tail down to the right
+  c.fillStyle = heron ? '#9aa6ae' : '#fafafa';
+  c.beginPath();
+  c.moveTo(-14, -62);
+  c.quadraticCurveTo(-4, -72, 14, -62);
+  c.quadraticCurveTo(26, -54, 30, -44);
+  c.quadraticCurveTo(14, -42, 0, -46);
+  c.quadraticCurveTo(-14, -50, -14, -62);
+  c.closePath();
+  c.fill();
+  // the wing: darker grey on the heron, the black flight feathers of the stork
+  c.fillStyle = heron ? '#77848d' : '#1f2328';
+  c.beginPath();
+  c.moveTo(-2, -64);
+  c.quadraticCurveTo(14, -64, 31, -45);
+  c.quadraticCurveTo(14, -48, 2, -52);
+  c.closePath();
+  c.fill();
+  // the neck
+  c.strokeStyle = heron ? '#d6dde1' : '#fafafa';
+  c.lineWidth = heron ? 6 : 7;
+  c.beginPath();
+  c.moveTo(-10, -62);
+  if (heron) c.bezierCurveTo(-2, -74, -18, -78, -10, -88 + bob);
+  else c.quadraticCurveTo(-16, -76, -12, -88 + bob);
+  c.stroke();
+  // the head
+  c.fillStyle = heron ? '#eef2f4' : '#fafafa';
+  fillCircle(c, -11, -91 + bob, 5);
+  if (heron) {
+    // the black stripe over the eye, ending in a little crest
     c.strokeStyle = '#263238';
-    c.lineWidth = 2 * s;
+    c.lineWidth = 2;
     c.beginPath();
-    c.moveTo(x - 14 * s, y - 104 * s + bob);
-    c.lineTo(x - 2 * s, y - 108 * s + bob);
+    c.moveTo(-13, -94 + bob);
+    c.lineTo(-3, -95 + bob);
+    c.lineTo(5, -92 + bob);
     c.stroke();
-    c.fillStyle = '#f9a825';
-    c.beginPath();
-    c.moveTo(x - 19 * s, y - 102 * s + bob);
-    c.lineTo(x - 38 * s, y - 99 * s + bob);
-    c.lineTo(x - 19 * s, y - 98 * s + bob);
-    c.fill();
-  } else if (kind === 'swan') {
-    c.fillStyle = '#ffffff';
-    c.beginPath();
-    c.ellipse(x, y - 14 * s, 30 * s, 14 * s, 0, 0, TAU);
-    c.fill();
-    c.strokeStyle = '#ffffff';
-    c.lineWidth = 7 * s;
-    c.beginPath();
-    c.moveTo(x - 20 * s, y - 20 * s);
-    c.quadraticCurveTo(x - 32 * s, y - 40 * s, x - 22 * s, y - 56 * s + bob);
-    c.stroke();
-    fillCircle(c, x - 24 * s, y - 58 * s + bob, 6 * s);
-    c.fillStyle = '#ef6c00';
-    c.beginPath();
-    c.moveTo(x - 28 * s, y - 60 * s + bob);
-    c.lineTo(x - 40 * s, y - 55 * s + bob);
-    c.lineTo(x - 28 * s, y - 55 * s + bob);
-    c.fill();
-    c.fillStyle = '#263238';
-    fillCircle(c, x - 25 * s, y - 60 * s + bob, 1.6 * s);
-    // a little water around it
-    c.fillStyle = 'rgba(63,143,196,0.7)';
-    c.beginPath();
-    c.ellipse(x, y - 2 * s, 42 * s, 6 * s, 0, 0, TAU);
-    c.fill();
-  } else {
-    c.fillStyle = '#a1887f';
-    c.beginPath();
-    c.ellipse(x, y - 12 * s, 20 * s, 10 * s, 0, 0, TAU);
-    c.fill();
-    c.fillStyle = '#ffffff';
-    c.fillRect(x - 15 * s, y - 22 * s + bob * 0.3, 9 * s, 3 * s);
-    c.fillStyle = '#2e7d32';
-    fillCircle(c, x - 17 * s, y - 26 * s + bob, 8 * s);
-    c.fillStyle = '#fbc02d';
-    c.beginPath();
-    c.moveTo(x - 23 * s, y - 27 * s + bob);
-    c.lineTo(x - 33 * s, y - 25 * s + bob);
-    c.lineTo(x - 23 * s, y - 23 * s + bob);
-    c.fill();
-    c.fillStyle = '#ef6c00';
-    c.fillRect(x - 3 * s, y - 3 * s, 3 * s, 3 * s);
-    c.fillRect(x + 3 * s, y - 3 * s, 3 * s, 3 * s);
+    // the speckles down the front of the neck
+    c.fillStyle = '#5d6b73';
+    for (let i = 0; i < 3; i++) fillCircle(c, -9 - i * 0.8, -82 + i * 6, 0.9);
   }
+  // the beak
+  c.fillStyle = heron ? '#f2b632' : '#e0503a';
+  c.beginPath();
+  c.moveTo(-14, -93 + bob);
+  c.lineTo(heron ? -32 : -34, (heron ? -90 : -86) + bob);
+  c.lineTo(-14, -89 + bob);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#1d2733';
+  fillCircle(c, -12, -92 + bob, 1.1);
+}
+
+/**
+ * A white pelican: the biggest bird of the Danube Delta, heavy, on short
+ * pink legs, its long bill with the yellow pouch below. Feet at (0, 0).
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} bob
+ */
+function pelican(c, bob) {
+  c.strokeStyle = '#f0a08a';
+  c.lineWidth = 4;
+  c.beginPath();
+  c.moveTo(-6, 0);
+  c.lineTo(-4, -18);
+  c.moveTo(8, 0);
+  c.lineTo(8, -18);
+  c.stroke();
+  // the body, long and round, a little pink
+  c.fillStyle = '#fbf3ef';
+  c.beginPath();
+  c.ellipse(6, -36, 34, 21, -0.12, 0, TAU);
+  c.fill();
+  // the black tips of the wings, folded on the back
+  c.fillStyle = '#2a2d31';
+  c.beginPath();
+  c.moveTo(14, -44);
+  c.quadraticCurveTo(36, -44, 46, -30);
+  c.quadraticCurveTo(30, -32, 16, -36);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#e9ddd6';
+  c.beginPath();
+  c.ellipse(12, -42, 20, 8, -0.2, 0, TAU);
+  c.fill();
+  // the short thick neck and the head
+  c.strokeStyle = '#fbf3ef';
+  c.lineWidth = 11;
+  c.beginPath();
+  c.moveTo(-20, -44);
+  c.quadraticCurveTo(-30, -58, -22, -70 + bob);
+  c.stroke();
+  fillCircle(c, -22, -72 + bob, 8);
+  // the long bill, and the yellow pouch under it
+  c.fillStyle = '#f6c343';
+  c.beginPath();
+  c.moveTo(-26, -66 + bob);
+  c.quadraticCurveTo(-46, -50 + bob, -62, -58 + bob);
+  c.lineTo(-28, -60 + bob);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#e9b8a0';
+  c.beginPath();
+  c.moveTo(-26, -73 + bob);
+  c.lineTo(-64, -62 + bob);
+  c.lineTo(-62, -59 + bob);
+  c.lineTo(-26, -68 + bob);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#e8834a';
+  fillCircle(c, -63, -60 + bob, 2.2);
+  c.fillStyle = '#1d2733';
+  fillCircle(c, -24, -74 + bob, 1.6);
+}
+
+/**
+ * A mute swan floating at the water's edge: white, its neck in a soft S,
+ * an orange beak with the black knob. Its waterline at (0, 0).
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} bob
+ */
+function swan(c, bob) {
+  c.fillStyle = '#ffffff';
+  c.beginPath();
+  c.moveTo(-26, -6);
+  c.quadraticCurveTo(-30, -22, -10, -26);
+  c.quadraticCurveTo(22, -34, 44, -22);
+  c.quadraticCurveTo(36, -16, 40, -10);
+  c.quadraticCurveTo(10, 2, -26, -6);
+  c.closePath();
+  c.fill();
+  // the wing raised a little over the back
+  c.fillStyle = '#eceff1';
+  c.beginPath();
+  c.moveTo(-6, -24);
+  c.quadraticCurveTo(20, -38, 42, -22);
+  c.quadraticCurveTo(18, -20, -6, -24);
+  c.closePath();
+  c.fill();
+  c.strokeStyle = '#ffffff';
+  c.lineWidth = 6;
+  c.beginPath();
+  c.moveTo(-20, -18);
+  c.bezierCurveTo(-34, -34, -14, -46, -22, -58 + bob);
+  c.stroke();
+  fillCircle(c, -24, -60 + bob, 5);
+  c.fillStyle = '#ef7a1a';
+  c.beginPath();
+  c.moveTo(-27, -62 + bob);
+  c.lineTo(-40, -56 + bob);
+  c.lineTo(-27, -57 + bob);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#263238';
+  fillCircle(c, -28, -61 + bob, 2);
+}
+
+/**
+ * A great cormorant on a post-like stump, drying its spread black wings in
+ * the sun. Feet at (0, 0).
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} bob
+ * @param {number} t
+ */
+function cormorant(c, bob, t) {
+  // the stump it stands on
+  c.fillStyle = '#7a5a3e';
+  fillRoundRect(c, -9, -16, 18, 16, 3, '#7a5a3e');
+  const flap = Math.sin(t * 3) * 3;
+  // the spread wings, dark with a bronze sheen
+  c.fillStyle = '#26282c';
+  for (const dir of [-1, 1]) {
+    c.beginPath();
+    c.moveTo(0, -52);
+    c.quadraticCurveTo(dir * 22, -66 - flap, dir * 38, -58 - flap);
+    c.lineTo(dir * 34, -48 - flap);
+    c.lineTo(dir * 28, -44 - flap * 0.6);
+    c.quadraticCurveTo(dir * 14, -40, 0, -36);
+    c.closePath();
+    c.fill();
+  }
+  c.strokeStyle = 'rgba(160,120,70,0.45)';
+  c.lineWidth = 1.5;
+  c.beginPath();
+  c.moveTo(-6, -50);
+  c.quadraticCurveTo(-20, -58 - flap, -32, -55 - flap);
+  c.moveTo(6, -50);
+  c.quadraticCurveTo(20, -58 - flap, 32, -55 - flap);
+  c.stroke();
+  // the upright body and the neck
+  c.fillStyle = '#1c1e22';
+  c.beginPath();
+  c.ellipse(0, -36, 9, 20, 0, 0, TAU);
+  c.fill();
+  c.strokeStyle = '#1c1e22';
+  c.lineWidth = 6;
+  c.beginPath();
+  c.moveTo(-1, -52);
+  c.quadraticCurveTo(-6, -62, -4, -70 + bob);
+  c.stroke();
+  // the white cheek, the hooked beak, the green eye
+  c.fillStyle = '#1c1e22';
+  fillCircle(c, -5, -72 + bob, 4.5);
+  c.fillStyle = '#f2f2f2';
+  fillCircle(c, -7, -70 + bob, 2.2);
+  c.strokeStyle = '#8a8a7a';
+  c.lineWidth = 2.2;
+  c.beginPath();
+  c.moveTo(-8, -73 + bob);
+  c.lineTo(-19, -72 + bob);
+  c.quadraticCurveTo(-21, -71 + bob, -19, -69 + bob);
+  c.stroke();
+  c.fillStyle = '#4caf50';
+  fillCircle(c, -6, -74 + bob, 1.1);
+}
+
+/**
+ * A mallard drake on the water's edge: a brown breast, grey sides, a green
+ * head with a white collar, a yellow bill and orange feet. Feet at (0, 0).
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} bob
+ */
+function duck(c, bob) {
+  c.fillStyle = '#ef7a1a';
+  c.fillRect(-4, -4, 3, 4);
+  c.fillRect(3, -4, 3, 4);
+  // the body: grey sides, the brown breast, the dark tail with its curl
+  c.fillStyle = '#b8b6ae';
+  c.beginPath();
+  c.ellipse(2, -14, 20, 10, 0, 0, TAU);
+  c.fill();
+  c.fillStyle = '#7b4a35';
+  c.beginPath();
+  c.ellipse(-12, -15, 9, 8, 0, 0, TAU);
+  c.fill();
+  c.fillStyle = '#2b2b2b';
+  c.beginPath();
+  c.moveTo(16, -18);
+  c.lineTo(26, -16);
+  c.lineTo(18, -10);
+  c.closePath();
+  c.fill();
+  // the wing with its blue patch
+  c.fillStyle = '#8f8a80';
+  c.beginPath();
+  c.ellipse(6, -17, 12, 5, -0.1, 0, TAU);
+  c.fill();
+  c.fillStyle = '#3949ab';
+  c.fillRect(6, -18, 6, 2.5);
+  // the white collar, the green head, the yellow bill
+  c.fillStyle = '#ffffff';
+  c.fillRect(-17, -22 + bob * 0.3, 8, 2.5);
+  c.fillStyle = '#1f7a3a';
+  fillCircle(c, -14, -28 + bob, 6.5);
+  c.fillStyle = '#f2c230';
+  c.beginPath();
+  c.moveTo(-19, -29 + bob);
+  c.quadraticCurveTo(-28, -28 + bob, -27, -25 + bob);
+  c.lineTo(-19, -25 + bob);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#1d2733';
+  fillCircle(c, -15, -30 + bob, 1.2);
 }
