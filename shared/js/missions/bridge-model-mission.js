@@ -16,6 +16,7 @@
  *   doneText
  */
 
+import { drawLandscape } from '../gfx/scenes/scenery.js';
 import { clamp } from '../core/math.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { drawTouchNote } from '../gfx/hints.js';
@@ -253,9 +254,11 @@ export class BridgeModelMission extends SceneMission {
     c.save();
     c.globalAlpha = this.fade;
     // the summer sky, and the table with the model
-    c.fillStyle = '#bfe6f7';
-    c.fillRect(stage.viewLeft, stage.viewTop, vw, L.water.bottom - stage.viewTop);
-    c.fillStyle = '#c99a62';
+    drawLandscape(c, stage, 'summer', L.water.bottom, { flowers: false });
+    const wood = c.createLinearGradient(0, L.water.bottom, 0, stage.viewBottom);
+    wood.addColorStop(0, '#d6a86c');
+    wood.addColorStop(1, '#b07c45');
+    c.fillStyle = wood;
     c.fillRect(stage.viewLeft, L.water.bottom, vw, stage.viewBottom - L.water.bottom);
     c.fillStyle = 'rgba(90,55,25,0.18)';
     for (let y = L.water.bottom + 40; y < stage.viewBottom; y += 56) c.fillRect(stage.viewLeft, y, vw, 4);
