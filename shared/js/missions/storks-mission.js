@@ -173,10 +173,11 @@ export class StorksMission extends RoadsideMission {
     const { stage } = this.ctx;
     const s = this.size;
     const top = this.vTop;
-    const tipX = stage.viewLeft + (stage.viewRight - stage.viewLeft) * 0.42;
+    // the V points the way the train goes (to the right): its tip ahead, the rows trailing behind
+    const tipX = stage.viewLeft + (stage.viewRight - stage.viewLeft) * 0.62;
     const row = Math.ceil(slot / 2);
     const side = slot === 0 ? 0 : slot % 2 ? -1 : 1;
-    return { x: tipX + row * 70 * s, y: top + side * row * 42 * s + Math.sin(this.time * 1.3) * 8 };
+    return { x: tipX - row * 70 * s, y: top + side * row * 42 * s + Math.sin(this.time * 1.3) * 8 };
   }
 
   /**
@@ -201,7 +202,12 @@ export class StorksMission extends RoadsideMission {
       const e = u * u * (3 - 2 * u);
       const x = th.data.from.x + (to.x - th.data.from.x) * e;
       const y = th.data.from.y + (to.y - th.data.from.y) * e - Math.sin(u * Math.PI) * 80;
-      drawStork(c, x, y, s * 0.85, true, (Math.sin(this.time * (u < 1 ? 10 : 4) + th.index) + 1) / 2);
+      // (drawn facing left: mirrored, so it flies with the train)
+      c.save();
+      c.translate(x, y);
+      c.scale(-1, 1);
+      drawStork(c, 0, 0, s * 0.85, true, (Math.sin(this.time * (u < 1 ? 10 : 4) + th.index) + 1) / 2);
+      c.restore();
     }
   }
 }
