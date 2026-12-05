@@ -42,6 +42,8 @@ const MIN_PULL = 0.07;
 const PREVIEW = 0.55;
 /** How far from the target a throw still counts (in widths of the beach). */
 const CATCH = 0.06;
+/** How hard the wind pushes the thing in flight (shares of gravity, at wind 1). */
+const WIND = 0.14;
 /** Seconds between a catch and the next target. */
 const NEXT = 1.6;
 const SUITS = ['#e53935', '#1e88e5', '#8e24aa', '#fb8c00'];
@@ -139,10 +141,15 @@ export class ThrowMission extends SceneMission {
     return this.layout.s * (0.65 + t.depth * 0.45);
   }
 
-  /** Gravity, and the speed of the longest pull, in stage units. */
+  /**
+   * Gravity, and the speed of the longest pull, in stage units. (The longest
+   * pull throws well past the farthest target, even against the wind: on a
+   * phone held upright the farthest ones were only just in reach, with a
+   * perfect throw.)
+   */
   get physics() {
     const W = this.layout.W;
-    return { g: W * 1.3, vmax: Math.sqrt(W * 1.3 * W * 0.95) };
+    return { g: W * 1.3, vmax: Math.sqrt(W * 1.3 * W * 1.3) };
   }
 
   /**
@@ -219,7 +226,7 @@ export class ThrowMission extends SceneMission {
   flyStep(dt) {
     const { g } = this.physics;
     const f = this.fly;
-    const wind = this.target.wind * g * 0.18;
+    const wind = this.target.wind * g * WIND;
     f.vx += wind * dt;
     f.vy += g * dt;
     f.x += f.vx * dt;
@@ -484,7 +491,7 @@ export class ThrowMission extends SceneMission {
     const { vx, vy, power } = this.launch();
     if (power < 0.08) return;
     const { g } = this.physics;
-    const wind = this.target.wind * g * 0.18;
+    const wind = this.target.wind * g * WIND;
     // the time of the whole flight down to the hand's level, then the share shown
     const total = (-2 * vy) / g + 0.3;
     const n = 14;
