@@ -23,6 +23,7 @@
  *   doneText
  */
 
+import { drawGround } from '../gfx/scenes/scenery.js';
 import { TAU } from '../core/math.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { drawTouchNote } from '../gfx/hints.js';
@@ -324,11 +325,13 @@ export class PackingMission extends SceneMission {
     c.save();
     c.globalAlpha = this.fade;
     // the station's yard: gravel, the wagon's deck with its frame
-    c.fillStyle = '#c9b48f';
-    c.fillRect(stage.viewLeft, stage.viewTop, stage.viewRight - stage.viewLeft, stage.viewBottom - stage.viewTop);
+    drawGround(c, stage, 'gravel');
     const g = L.grid;
     fillRoundRect(c, g.x - 16, g.y - 16, g.w + 32, g.h + 32, 10, '#5d4037');
-    c.fillStyle = '#a1887f';
+    const deck = c.createLinearGradient(g.x, g.y, g.x, g.y + g.h);
+    deck.addColorStop(0, '#b0947f');
+    deck.addColorStop(1, '#957a66');
+    c.fillStyle = deck;
     c.fillRect(g.x, g.y, g.w, g.h);
     c.strokeStyle = 'rgba(62,39,35,0.35)';
     c.lineWidth = 2;
