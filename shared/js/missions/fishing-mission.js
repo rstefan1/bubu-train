@@ -16,6 +16,7 @@
  *   doneText
  */
 
+import { drawLandscape } from '../gfx/scenes/scenery.js';
 import { TAU, approach, clamp } from '../core/math.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { drawTouchNote } from '../gfx/hints.js';
@@ -226,10 +227,7 @@ export class FishingMission extends SceneMission {
     c.save();
     c.globalAlpha = this.fade;
     // the summer sky, the far bank with its willows, the wide water, our bank
-    c.fillStyle = '#8fd0f2';
-    c.fillRect(L.left, stage.viewTop, L.W, L.water - stage.viewTop);
-    c.fillStyle = '#6a9f4a';
-    c.fillRect(L.left, L.water - L.h * 0.04, L.W, L.h * 0.04);
+    drawLandscape(c, stage, 'summer', L.water);
     for (let i = 0; i < 9; i++) {
       c.fillStyle = i % 2 ? '#7cb342' : '#558b2f';
       const x = L.left + ((i + 0.5) / 9) * L.W;
@@ -252,9 +250,7 @@ export class FishingMission extends SceneMission {
       c.lineTo(x + 40, y);
       c.stroke();
     }
-    c.fillStyle = '#9ccc65';
-    c.fillRect(L.left, L.bank, L.W, stage.viewBottom - L.bank);
-    c.fillStyle = '#8bc34a';
+    c.fillStyle = 'rgba(85,139,47,0.35)';
     c.beginPath();
     c.ellipse(L.bubu.x, L.bank + 6, L.s * 3, L.s * 0.6, 0, 0, TAU);
     c.fill();

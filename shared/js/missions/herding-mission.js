@@ -19,6 +19,7 @@
  *   doneText
  */
 
+import { drawGround } from '../gfx/scenes/scenery.js';
 import { TAU, approach, clamp } from '../core/math.js';
 import { createRng } from '../core/random.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
@@ -339,10 +340,7 @@ export class HerdingMission extends SceneMission {
     c.save();
     c.globalAlpha = this.fade;
     // the meadow in spring
-    c.fillStyle = '#9ccc65';
-    c.fillRect(stage.viewLeft, stage.viewTop, stage.viewRight - stage.viewLeft, stage.viewBottom - stage.viewTop);
-    c.fillStyle = '#8bc34a';
-    c.fillRect(f.x, f.y, this.W * f.k, this.H * f.k);
+    drawGround(c, stage, 'meadow');
     for (let i = 0; i < this.flowers.length; i++) {
       const q = this.toScreen(this.flowers[i][0] * this.W, this.flowers[i][1] * this.H);
       drawBlossom(c, q.x, q.y, 7 * f.k * 1.6, i % 3 ? '#ffffff' : '#fff176', '#fbc02d');
