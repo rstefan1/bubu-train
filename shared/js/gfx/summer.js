@@ -960,3 +960,161 @@ function duck(c, bob) {
   c.fillStyle = '#1d2733';
   fillCircle(c, -15, -30 + bob, 1.2);
 }
+
+/**
+ * @typedef {'sail' | 'motor' | 'row' | 'fishing'} BoatShape
+ */
+
+/**
+ * A small boat on the water, its waterline at (x, y), its hull in `color`:
+ * a sailing boat (a white sail on a mast), a motorboat (a low white cabin
+ * with a windscreen), a rowing boat (with its two oars) or a fishing boat
+ * (a wheelhouse at the back and a pole with a net). At k = 1 the sailing
+ * boat is 90 units long (a metre is 11 units, as for the train).
+ * @param {CanvasRenderingContext2D} c
+ * @param {BoatShape} shape
+ * @param {string} color
+ * @param {number} x
+ * @param {number} y
+ * @param {number} k
+ * @param {number} t     seconds (it rocks a little, the oars row)
+ * @param {boolean} [right]  facing right (default left)
+ */
+export function drawBoat(c, shape, color, x, y, k, t, right = false) {
+  c.save();
+  c.translate(x, y);
+  c.scale(right ? -k : k, k);
+  c.rotate(Math.sin(t * 2.2) * 0.03);
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  const L = { sail: 90, motor: 76, row: 50, fishing: 96 }[shape];
+  // its reflection on the water
+  c.fillStyle = 'rgba(20,50,80,0.25)';
+  c.beginPath();
+  c.ellipse(0, 4, L * 0.55, 5, 0, 0, TAU);
+  c.fill();
+  // the hull: the bow (on the left) higher and pointed
+  const hull = (/** @type {number} */ h) => {
+    c.beginPath();
+    c.moveTo(-L / 2 - 6, -h - 4);
+    c.lineTo(L / 2, -h);
+    c.lineTo(L / 2 - 4, 2);
+    c.quadraticCurveTo(-L / 2 + 6, 4, -L / 2 - 6, -h - 4);
+    c.closePath();
+  };
+  const h = shape === 'row' ? 9 : 12;
+  if (shape === 'sail') {
+    c.strokeStyle = '#6d4c33';
+    c.lineWidth = 2.5;
+    c.beginPath();
+    c.moveTo(4, -h);
+    c.lineTo(4, -h - 88);
+    c.stroke();
+    c.fillStyle = '#ffffff';
+    c.beginPath();
+    c.moveTo(6, -h - 86);
+    c.quadraticCurveTo(30, -h - 40, 38, -h - 6);
+    c.lineTo(6, -h - 6);
+    c.closePath();
+    c.fill();
+    c.fillStyle = '#f1f3f5';
+    c.beginPath();
+    c.moveTo(2, -h - 80);
+    c.lineTo(-34, -h - 6);
+    c.lineTo(2, -h - 6);
+    c.closePath();
+    c.fill();
+    // a stripe of the hull's colour on the mainsail
+    c.fillStyle = color;
+    c.fillRect(8, -h - 30, 22, 5);
+  } else if (shape === 'motor') {
+    c.fillStyle = '#ffffff';
+    c.beginPath();
+    c.moveTo(-14, -h);
+    c.lineTo(-2, -h - 18);
+    c.lineTo(24, -h - 18);
+    c.lineTo(28, -h);
+    c.closePath();
+    c.fill();
+    c.fillStyle = '#6fa8d6';
+    c.beginPath();
+    c.moveTo(-9, -h - 2);
+    c.lineTo(0, -h - 15);
+    c.lineTo(8, -h - 15);
+    c.lineTo(4, -h - 2);
+    c.closePath();
+    c.fill();
+    // the white wake at the back
+    c.fillStyle = 'rgba(255,255,255,0.8)';
+    for (let i = 0; i < 3; i++) {
+      c.beginPath();
+      c.ellipse(L / 2 + 8 + i * 9, 0, 6 - i, 2.5, 0, 0, TAU);
+      c.fill();
+    }
+  } else if (shape === 'fishing') {
+    c.fillStyle = '#f4efe4';
+    c.fillRect(18, -h - 26, 24, 26);
+    c.fillStyle = '#7a4a32';
+    c.fillRect(15, -h - 30, 30, 5);
+    c.fillStyle = '#6fa8d6';
+    c.fillRect(22, -h - 20, 7, 8);
+    c.fillRect(32, -h - 20, 7, 8);
+    // the pole with the net hanging from it
+    c.strokeStyle = '#6d4c33';
+    c.lineWidth = 2.5;
+    c.beginPath();
+    c.moveTo(-6, -h);
+    c.lineTo(-10, -h - 50);
+    c.lineTo(-38, -h - 30);
+    c.stroke();
+    c.strokeStyle = 'rgba(80,70,50,0.7)';
+    c.lineWidth = 1.2;
+    c.beginPath();
+    for (let i = 0; i < 4; i++) {
+      c.moveTo(-38 + i * 4, -h - 30 + i * 2);
+      c.lineTo(-36 + i * 4, -h - 8);
+    }
+    c.moveTo(-38, -h - 20);
+    c.lineTo(-24, -h - 22);
+    c.stroke();
+  }
+  c.fillStyle = color;
+  hull(h);
+  c.fill();
+  // a white line along the hull, and its dark keel
+  c.strokeStyle = 'rgba(255,255,255,0.85)';
+  c.lineWidth = 2;
+  c.beginPath();
+  c.moveTo(-L / 2 - 2, -h - 1);
+  c.lineTo(L / 2 - 1, -h + 3);
+  c.stroke();
+  c.fillStyle = 'rgba(0,0,0,0.2)';
+  c.beginPath();
+  c.moveTo(-L / 2 + 4, 0);
+  c.lineTo(L / 2 - 4, 0);
+  c.lineTo(L / 2 - 4, 2);
+  c.quadraticCurveTo(-L / 2 + 6, 4, -L / 2 + 4, 0);
+  c.closePath();
+  c.fill();
+  if (shape === 'row') {
+    // the two oars, rowing
+    const a = Math.sin(t * 3) * 0.35;
+    c.strokeStyle = '#a07850';
+    c.lineWidth = 2.5;
+    for (const ox of [-6, 8]) {
+      c.save();
+      c.translate(ox, -h);
+      c.rotate(0.9 + a);
+      c.beginPath();
+      c.moveTo(-6, 0);
+      c.lineTo(26, 0);
+      c.stroke();
+      c.fillStyle = '#a07850';
+      c.beginPath();
+      c.ellipse(28, 0, 6, 2.5, 0, 0, TAU);
+      c.fill();
+      c.restore();
+    }
+  }
+  c.restore();
+}

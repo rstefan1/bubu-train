@@ -62,19 +62,24 @@ export const SEASIDE_MISSIONS = {
         fact: 'În Dobrogea bat vânturi puternice, așa că pe dealurile ei s-au construit multe turbine de vânt, care fac curent electric.',
       },
     },
-    // Medgidia → Constanța: freight trains going to the port
+    // Medgidia → Constanța: the boats on the Danube–Black Sea Canal, in front of the train
     {
       segment: 3,
-      from: 0.05,
+      from: 0.04,
       to: 0.97,
-      type: 'passing-train',
+      type: 'boats',
       config: {
-        id: 'wagons-port',
-        title: 'Trenul spre port',
-        text: 'Pe linia de alături trece un tren de marfă spre portul Constanța. În colț vezi ce vagon trebuie să găsești: atinge-l când trece!',
-        wagons: ['tank', 'covered', 'coal', 'tank', 'logs', 'covered', 'coal', 'tank', 'logs', 'covered'],
-        finds: 3,
-        fact: 'La portul Constanța ajung trenuri cu cereale, cărbune, lemn și petrol. De acolo, mărfurile pleacă cu vapoarele în toată lumea.',
+        id: 'boats-canal',
+        title: 'Bărcile de pe canal',
+        text: 'Trenul merge pe lângă canalul care duce apa Dunării până la mare. Pe canal plutesc bărci! În colț vezi ce barcă trebuie să găsești: uită-te la formă și la culoare, apoi atinge-o.',
+        targets: [
+          { shape: 'sail', color: 'red' },
+          { shape: 'motor', color: 'yellow' },
+          { shape: 'fishing', color: 'blue' },
+          { shape: 'row', color: 'green' },
+        ],
+        doneText: 'Ai găsit toate bărcile! Ai ochi de marinar.',
+        fact: 'Canalul Dunăre–Marea Neagră are 64 de kilometri și leagă Dunărea de portul Constanța. Pe el merg vapoare, șlepuri și bărci, pe un drum mai scurt spre mare.',
       },
     },
     // Constanța → Agigea Ecluză: out of the port city, over the canal; the seagulls want Bubu's sandwich

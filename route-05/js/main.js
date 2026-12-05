@@ -33,6 +33,7 @@ import { Journey } from '../../shared/js/journey/journey.js';
 import { Route } from '../../shared/js/journey/route.js';
 import { MissionDirector } from '../../shared/js/missions/director.js';
 import { BeachFlagsMission } from '../../shared/js/missions/beach-flags-mission.js';
+import { BoatsMission } from '../../shared/js/missions/boats-mission.js';
 import { BeachBagMission } from '../../shared/js/missions/beach-bag-mission.js';
 import { BridgeModelMission } from '../../shared/js/missions/bridge-model-mission.js';
 import { DolphinsMission } from '../../shared/js/missions/dolphins-mission.js';
@@ -42,7 +43,6 @@ import { KiteMission } from '../../shared/js/missions/kite-mission.js';
 import { LighthouseMission } from '../../shared/js/missions/lighthouse-mission.js';
 import { LockMission } from '../../shared/js/missions/lock-mission.js';
 import { PlanetsMission } from '../../shared/js/missions/planets-mission.js';
-import { PassingTrainMission } from '../../shared/js/missions/passing-train-mission.js';
 import { RiverBirdsMission } from '../../shared/js/missions/river-birds-mission.js';
 import { SandDrawingMission } from '../../shared/js/missions/sand-drawing-mission.js';
 import { SeagullsMission } from '../../shared/js/missions/seagulls-mission.js';
@@ -74,6 +74,7 @@ iconizeTree();
 const MISSION_TYPES = {
   'beach-bag': BeachBagMission,
   'beach-flags': BeachFlagsMission,
+  boats: BoatsMission,
   'bridge-model': BridgeModelMission,
   differences: DifferencesMission,
   dolphins: DolphinsMission,
@@ -81,7 +82,6 @@ const MISSION_TYPES = {
   kite: KiteMission,
   lighthouse: LighthouseMission,
   lock: LockMission,
-  'passing-train': PassingTrainMission,
   'river-birds': RiverBirdsMission,
   planets: PlanetsMission,
   'sand-drawing': SandDrawingMission,
