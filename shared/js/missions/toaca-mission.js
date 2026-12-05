@@ -22,6 +22,7 @@
  *   doneText
  */
 
+import { drawLandscape } from '../gfx/scenes/scenery.js';
 import { clamp } from '../core/math.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { drawTouchNote } from '../gfx/hints.js';
@@ -240,10 +241,19 @@ export class ToacaMission extends SceneMission {
     c.save();
     c.globalAlpha = this.fade;
     // the monastery's courtyard: stone wall with arches, the autumn sky
-    c.fillStyle = '#cfe3ef';
-    c.fillRect(L.left, stage.viewTop, L.W, stage.viewBottom - stage.viewTop);
-    c.fillStyle = '#e8dcc6';
-    c.fillRect(L.left, L.top + L.h * 0.45, L.W, L.h * 0.55 + 20);
+    const wallTop = L.top + L.h * 0.45;
+    drawLandscape(c, stage, 'autumn', wallTop, { flowers: false, sunX: 0.15 });
+    const wall = c.createLinearGradient(0, wallTop, 0, stage.viewBottom);
+    wall.addColorStop(0, '#efe4cf');
+    wall.addColorStop(1, '#dccbaa');
+    c.fillStyle = wall;
+    c.fillRect(L.left, wallTop, L.W, stage.viewBottom - wallTop);
+    // the stones of the wall
+    c.fillStyle = 'rgba(120,95,60,0.13)';
+    for (let y = wallTop + 34, row = 0; y < stage.viewBottom; y += 34, row++) {
+      c.fillRect(L.left, y, L.W, 2);
+      for (let x = L.left + (row % 2) * 45; x < L.right; x += 90) c.fillRect(x, y - 34, 2, 34);
+    }
     c.fillStyle = '#b9a88a';
     for (let x = L.left + 40; x < L.right; x += 150) {
       c.beginPath();
