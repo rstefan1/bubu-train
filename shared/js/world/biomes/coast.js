@@ -20,7 +20,7 @@ import { between, choose } from '../../core/random.js';
 import { lightWindows } from '../../gfx/shapes.js';
 import {
   EDGE_MARGIN, EDGE_Y, NEAR_TILE_BOTTOM, TILE_WIDTH,
-  drawTree, fillUnder, softRidge,
+  drawNearGround, drawTree, fillUnder, softRidge,
 } from './terrain.js';
 
 /** The sea: near the shore, and the deep blue it reaches at the bottom of the tile (and below). */
@@ -29,8 +29,8 @@ export const SEA_DEEP = '#2366a8';
 /** Where the waves break on the beach, in front of the track (stage units). */
 const SHORE_Y = 872;
 /** How far down the shore turns away where the coast ends, and how far from the edge it starts. */
-const SHORE_TURN = 420;
-const SHORE_BEND = 560;
+const SHORE_TURN = 1800;
+const SHORE_BEND = 620;
 const SAND = '#ecd9a6';
 const SAND_SHADE = '#dcc58c';
 const SAND_WET = '#cdb57c';
@@ -57,12 +57,12 @@ function shoreDrop(ends, x) {
 }
 
 /**
- * How far from an edge where the coast ends the shore crosses the bottom of
- * the tile: from there to the edge, the land goes on below the tile.
- * (Where SHORE_Y + drop = NEAR_TILE_BOTTOM; found once, by halving.)
+ * How far from an edge where the coast ends the shore has come down by
+ * `drop` (found by halving: shoreDrop only grows towards the edge).
+ * @param {number} drop
  */
-const TURN_AWAY = (() => {
-  const want = (NEAR_TILE_BOTTOM - SHORE_Y) / SHORE_TURN;
+function whereDropIs(drop) {
+  const want = drop / SHORE_TURN;
   let lo = 0;
   let hi = SHORE_BEND;
   for (let i = 0; i < 24; i++) {
@@ -72,7 +72,13 @@ const TURN_AWAY = (() => {
     else hi = mid;
   }
   return lo;
-})();
+}
+
+/** How far the beach runs out from the shore where the coast ends (see `near`). */
+const SAND_LAG = 40;
+/** From an edge where the coast ends: up to where there is no sea, and no sand, below the tile. */
+const SEA_GONE = whereDropIs(NEAR_TILE_BOTTOM - SHORE_Y);
+const SAND_GONE = whereDropIs(NEAR_TILE_BOTTOM - EDGE_Y.near + SAND_LAG);
 
 /** The stretches under a tile (see `deep`), for each pair of ends: made once. */
 const DEEP = new Map();
@@ -90,9 +96,13 @@ export const coast = {
   deep(ends) {
     let out = DEEP.get(ends);
     if (!out) {
-      const from = ends & 1 ? TURN_AWAY : 0;
-      const to = ends & 2 ? TILE_WIDTH - TURN_AWAY : TILE_WIDTH;
-      out = [[from, to, SEA_DEEP]];
+      // (from left to right: the ground, the sand, the sea, the sand, the ground)
+      out = [];
+      const from = ends & 1 ? SEA_GONE : 0;
+      const to = ends & 2 ? TILE_WIDTH - SEA_GONE : TILE_WIDTH;
+      if (ends & 1) out.push([SAND_GONE, SEA_GONE, SAND]);
+      out.push([from, to, SEA_DEEP]);
+      if (ends & 2) out.push([TILE_WIDTH - SEA_GONE, TILE_WIDTH - SAND_GONE, SAND]);
       DEEP.set(ends, out);
     }
     return out;
@@ -128,9 +138,16 @@ export const coast = {
   near(c, p) {
     const { rng, ends } = p;
     const ground = EDGE_Y.near;
-    // the sand, from the dunes behind the track to the water
+    // the sand, from the dunes behind the track to the water; where the coast ends, it
+    // gives way to the ground of the next landscape, along the shore that turns away
+    drawNearGround(c, p.pal);
     c.fillStyle = SAND;
-    c.fillRect(0, ground, TILE_WIDTH, NEAR_TILE_BOTTOM - ground);
+    c.beginPath();
+    c.moveTo(0, NEAR_TILE_BOTTOM + 10);
+    for (let px = 0; px <= TILE_WIDTH; px += 32) c.lineTo(px, ground + Math.max(0, shoreDrop(ends, px) - SAND_LAG));
+    c.lineTo(TILE_WIDTH, NEAR_TILE_BOTTOM + 10);
+    c.closePath();
+    c.fill();
     // the dunes behind the track, with beach grass
     c.fillStyle = SAND_SHADE;
     c.beginPath();
@@ -168,8 +185,13 @@ export const coast = {
     x = EDGE_MARGIN + between(rng, 0, 60);
     while (x < TILE_WIDTH - EDGE_MARGIN - 80) {
       const y = Math.min(shore(x) - 10, between(rng, 848, 866));
-      if (rng() < 0.4) drawTowel(c, x + 12, y + 2, choose(rng, UMBRELLAS));
-      drawUmbrella(c, x, y, choose(rng, UMBRELLAS));
+      const color = choose(rng, UMBRELLAS);
+      const towel = rng() < 0.4;
+      // (only on the beach: not where the coast ends and the sand gives way)
+      if (shoreDrop(ends, x) < 30) {
+        if (towel) drawTowel(c, x + 12, y + 2, color);
+        drawUmbrella(c, x, y, color);
+      }
       x += between(rng, 80, 160);
     }
   },
