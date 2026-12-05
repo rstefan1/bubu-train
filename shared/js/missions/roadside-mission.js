@@ -206,7 +206,9 @@ export class RoadsideMission extends Mission {
   get buttons() {
     const { stage, hud } = this.ctx;
     const list = this.choices;
-    const r = 46 * stage.ui;
+    // (smaller when many would not fit across a phone held upright)
+    const n = Math.max(1, list.length);
+    const r = Math.min(46 * stage.ui, ((stage.viewRight - stage.viewLeft) * 0.94) / (n * 2 + (n - 1) * 0.6));
     const gap = r * 0.6;
     const y = Math.max(stage.viewTop + 90, stage.toStage(0, hud.hudBottom).y) + r + 20 * stage.ui;
     const w = list.length * 2 * r + (list.length - 1) * gap;
