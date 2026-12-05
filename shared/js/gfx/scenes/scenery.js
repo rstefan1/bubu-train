@@ -21,7 +21,7 @@ import { drawLeafyTree, fillCircle } from '../shapes.js';
 
 /**
  * @typedef {'spring' | 'summer' | 'autumn'} Season
- * @typedef {'meadow' | 'sand' | 'autumn'} GroundKind
+ * @typedef {'meadow' | 'sand' | 'autumn' | 'gravel'} GroundKind
  */
 
 /** At most this many device pixels in a backdrop (≈ 9 MB). */
@@ -61,6 +61,7 @@ const PALETTES = {
 const GROUNDS = {
   meadow: { base: ['#a5d66f', '#7fbf4a'], patches: ['#b6df85', '#8cc457', '#74b23f'], tuft: '#5d9a2f', bits: ['#ffffff', '#fff176', '#f8bbd0', '#ffffff'], bitKind: 'flower' },
   sand: { base: ['#f6e3b4', '#ecd096'], patches: ['#f9ebc6', '#e8c98a', '#f1d9a6'], tuft: '#c9a96a', bits: ['#ffffff', '#f8bbd0', '#d7ccc8', '#ffe0b2'], bitKind: 'shell' },
+  gravel: { base: ['#cdbf9f', '#b5a684'], patches: ['#d8ccb0', '#a99b7b', '#c2b391'], tuft: '#8a8f4a', bits: ['#9e9e9e', '#8d8070', '#d7ccc8', '#a1887f'], bitKind: 'pebble' },
   autumn: { base: ['#b9b663', '#97974a'], patches: ['#c7c372', '#a6a352', '#8f8c42'], tuft: '#6f6a2c', bits: ['#e67e22', '#d35400', '#f1c40f', '#c0392b'], bitKind: 'leaf' },
 };
 
@@ -342,7 +343,7 @@ function paintGround(c, x, y, w, h, G) {
   for (let i = 0; i < n; i++) {
     const fx = x + rng() * w;
     const fy = y + rng() * h;
-    if (rng() < 0.6) drawTuft(c, fx, fy, 0.9 + rng() * 0.5, G.tuft);
+    if (rng() < (G.bitKind === 'pebble' ? 0.12 : 0.6)) drawTuft(c, fx, fy, 0.9 + rng() * 0.5, G.tuft);
     else drawBit(c, fx, fy, 0.9 + rng() * 0.4, G.bits[Math.floor(rng() * G.bits.length)], G.bitKind, rng);
   }
 }
@@ -409,6 +410,13 @@ function drawBit(c, x, y, s, color, kind, rng) {
     }
     c.fillStyle = '#f9a825';
     fillCircle(c, x, y, 2.4 * s);
+  } else if (kind === 'pebble') {
+    c.fillStyle = color;
+    c.beginPath();
+    c.ellipse(x, y, 4 * s, 3 * s, rng() * TAU, 0, TAU);
+    c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.3)';
+    fillCircle(c, x - s, y - s, 1.2 * s);
   } else if (kind === 'shell') {
     c.fillStyle = color;
     c.beginPath();
