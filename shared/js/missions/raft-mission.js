@@ -4,15 +4,16 @@
  * In the gorge the Olt runs right beside the line, and rafters go down the
  * river. While the train rolls on, the screen shows the river from above:
  * Bubu sits on a raft, the water flows down the screen, autumn trees line
- * the banks and rocks come slowly towards the raft. The raft follows the
- * finger left and right (anywhere on the screen, or the arrow keys), and
- * the child steers it between the rocks. Golden leaves float on the water
- * too: steering through them is a little bonus. A rock bumped is a splash
- * and a gentle mistake, never a stop. After a dozen rocks (or when the
- * segment ends) the raft reaches calm water and the train is back.
+ * the banks and golden autumn leaves float down towards the raft, among
+ * rocks. The raft follows the finger left and right (anywhere on the
+ * screen, or the arrow keys): the goal is to gather as many leaves as
+ * possible without bumping into the rocks. Every rock comes with a leaf
+ * in another lane, so the child keeps steering. A rock bumped is a splash
+ * and a gentle mistake, never a stop. When every leaf has floated by (or
+ * the segment ends) the raft reaches calm water and the train is back.
  *
  * Configuration (besides id/title/text/fact):
- *   rocks      how many rocks to pass
+ *   rocks      how many rocks (and leaves) float down
  */
 
 import { TAU, approach, clamp } from '../core/math.js';
@@ -74,7 +75,7 @@ export class RaftMission extends Mission {
   /** @param {{duration?: number}} hints */
   start(hints) {
     super.start(hints);
-    this.ctx.hud.setCounter('🪨', 0, this.config.rocks);
+    this.ctx.hud.setCounter('🍂', 0, this.config.rocks);
     window.addEventListener('keydown', this.onKey);
     window.addEventListener('keyup', this.onKey);
   }
@@ -153,12 +154,13 @@ export class RaftMission extends Mission {
         } else {
           if (near) this.hitRock(t);
           this.passed += 1;
-          this.ctx.hud.setCounter('🪨', this.passed, this.config.rocks);
         }
       }
     }
     this.things = this.things.filter(t => t.y < 1.1);
-    const done = this.passed >= this.config.rocks || (wrapping && !this.things.some(t => !t.leaf && t.y < raftY));
+    // done once the last leaf (it comes after its rock) has gone by the raft
+    const left = this.things.some(t => t.y < raftY);
+    const done = (this.spawned >= this.config.rocks && !left) || (wrapping && !left);
     if (done) this.ending = true;
   }
 
@@ -173,7 +175,8 @@ export class RaftMission extends Mission {
     const big = this.spawned > 3 && this.rng() < 0.4;
     this.things.push({ u, y: 0, r: big ? 0.11 : 0.08, hit: false, leaf: false, got: false });
     this.spawned += 1;
-    if (this.rng() < 0.6) this.things.push({ u: u > 0.5 ? u - 0.42 : u + 0.42, y: -0.05, r: 0.05, hit: false, leaf: true, got: false });
+    // its leaf, in a lane away from the rock, a little later
+    this.things.push({ u: u > 0.5 ? u - 0.42 : u + 0.42, y: -0.08, r: 0.06, hit: false, leaf: true, got: false });
   }
 
   /**
@@ -196,6 +199,7 @@ export class RaftMission extends Mission {
   takeLeaf(t) {
     t.got = true;
     this.leaves += 1;
+    this.ctx.hud.setCounter('🍂', this.leaves, this.config.rocks);
     const x = this.xAt(t.u);
     this.particles.burst(x, this.layout.raftY, SPARKS, 6, 120);
     this.sound('sparkle', x);
@@ -203,10 +207,11 @@ export class RaftMission extends Mission {
 
   /** @private */
   finish() {
-    const leaves = this.leaves ? ` și ai strâns ${this.leaves} frunze aurii` : '';
-    this.complete(starsForMistakes(this.hits, 3, 1), this.hits
-      ? `Pluta a trecut de stânci${leaves}.`
-      : `Ai trecut printre toate stâncile fără să le atingi${leaves}!`);
+    const n = this.config.rocks;
+    // a missed leaf counts half as much as a bumped rock
+    const mistakes = this.hits + Math.floor((n - this.leaves) / 2);
+    const rocks = this.hits ? '' : ', fără să atingi nicio stâncă';
+    this.complete(starsForMistakes(mistakes, 4, 1), `Ai strâns ${this.leaves} din ${n} frunze aurii${rocks}!`);
   }
 
   /** @param {CanvasRenderingContext2D} c */
