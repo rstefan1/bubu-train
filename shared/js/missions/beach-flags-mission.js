@@ -20,6 +20,34 @@ import { RoadsideMission } from './roadside-mission.js';
 /** The flag for each kind of sea. */
 const FLAG_OF = { calm: 'green', waves: 'yellow', storm: 'red' };
 const COLORS = { green: '#2e9d57', yellow: '#fbc02d', red: '#e53935' };
+/** What each flag says, written under its button, and the sea it is for (drawn on the button). */
+const LABELS = { green: 'liniștită', yellow: 'valuri', red: 'furtună' };
+const SEA_OF = { green: 'calm', yellow: 'waves', red: 'storm' };
+
+/**
+ * The little waves on a button: a flat line, small waves or big ones.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x   middle
+ * @param {number} y
+ * @param {number} w   width
+ * @param {'calm' | 'waves' | 'storm'} sea
+ */
+function drawWaveSign(c, x, y, w, sea) {
+  const amp = sea === 'calm' ? 0 : sea === 'waves' ? w * 0.07 : w * 0.17;
+  const n = sea === 'storm' ? 2 : 3;
+  c.strokeStyle = sea === 'storm' ? '#37617d' : '#2b8fd0';
+  c.lineWidth = Math.max(3, w * 0.09);
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  c.beginPath();
+  c.moveTo(x - w / 2, y);
+  for (let i = 0; i < n; i++) {
+    const a = x - w / 2 + (w / n) * i;
+    c.quadraticCurveTo(a + w / n / 4, y - amp * 2, a + w / n / 2, y);
+    c.quadraticCurveTo(a + (w / n) * 0.75, y + amp, a + w / n, y);
+  }
+  c.stroke();
+}
 
 /**
  * A flag on a short pole (for the buttons and the posts).
@@ -64,7 +92,22 @@ export class BeachFlagsMission extends RoadsideMission {
   get choices() {
     return ['green', 'yellow', 'red'].map(id => ({
       id,
-      draw: (/** @type {CanvasRenderingContext2D} */ c, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ r) => drawFlag(c, x - r * 0.35, y + r * 0.75, r * 1.5, COLORS[id], this.time),
+      draw: (/** @type {CanvasRenderingContext2D} */ c, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ r) => {
+        // the flag, the sea it is for, and its name under the button
+        drawFlag(c, x - r * 0.3, y + r * 0.3, r * 1.15, COLORS[id], this.time);
+        drawWaveSign(c, x, y + r * 0.62, r * 1.3, SEA_OF[id]);
+        const ui = this.ctx.stage.ui;
+        c.font = `800 ${Math.round(17 * ui)}px "Baloo 2", system-ui, sans-serif`;
+        c.textAlign = 'center';
+        c.textBaseline = 'top';
+        c.lineWidth = 5 * ui;
+        c.strokeStyle = 'rgba(20,40,80,0.85)';
+        c.lineJoin = 'round';
+        const ty = y + r / 0.72 + 10 * ui;
+        c.strokeText(LABELS[id], x, ty);
+        c.fillStyle = '#ffffff';
+        c.fillText(LABELS[id], x, ty);
+      },
     }));
   }
 
@@ -121,11 +164,17 @@ export class BeachFlagsMission extends RoadsideMission {
       c.stroke();
     }
     // the bubble: what the sea is like here, above the roofs of the coaches (never over a window)
-    // (and always under the answer buttons, on a low screen)
+    // and under the answer buttons with their names; on a low screen, where there is no room
+    // for it there, beside the buttons
     if (th.state === 'waiting') {
-      const b = this.buttons[0];
-      const under = b ? b.y + b.r + 60 * this.ctx.stage.ui : -Infinity;
-      this.drawSea(c, x, Math.max(TRACK_Y - 330 - this.ctx.world.cameraY, under), th.data.sea);
+      const ui = this.ctx.stage.ui;
+      const first = this.buttons[0];
+      const last = this.buttons[this.buttons.length - 1];
+      const above = TRACK_Y - 330 - this.ctx.world.cameraY;
+      const under = first ? first.y + first.r + 86 * ui : -Infinity;
+      const beside = last ? last.x + last.r + 110 * ui : Infinity;
+      if (under > above && beside < this.ctx.stage.viewRight - 80 * ui) this.drawSea(c, beside, last.y, th.data.sea);
+      else this.drawSea(c, x, Math.max(above, under), th.data.sea);
     }
   }
 

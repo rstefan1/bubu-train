@@ -116,7 +116,7 @@ export const SEASIDE_MISSIONS = {
       config: {
         id: 'flags-beaches',
         title: 'Steagurile salvamarilor',
-        text: 'Ajută salvamarii de pe plaje! Uită-te cum e marea lângă fiecare post și ridică steagul potrivit: verde, galben sau roșu.',
+        text: 'Ajută salvamarii de pe plaje! Lângă fiecare post vezi cum e marea. Ridică steagul potrivit: verde dacă marea e liniștită, galben dacă are valuri, roșu dacă e furtună.',
         count: 3,
         seas: ['waves', 'calm', 'storm'],
         doneText: 'Toate plajele au steagul potrivit!',
