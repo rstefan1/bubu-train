@@ -45,6 +45,17 @@ export class SceneMission extends Mission {
    */
   updateFade(dt) {
     this.fade = approach(this.fade, 1, 3 / FADE, dt);
+    // (the approach only comes ever closer: the last hair is not seen, and at 1 the world can rest)
+    if (this.fade > 0.99) this.fade = 1;
+  }
+
+  /**
+   * Once faded in, the scene covers the whole screen (every scene does, on
+   * every shape of screen): the world behind it is not drawn, which saves
+   * old devices the work of a whole landscape in every frame.
+   */
+  get coversWorld() {
+    return this.fade >= 1;
   }
 
   /**

@@ -236,6 +236,11 @@ export class MissionDirector extends Emitter {
     for (const m of this.active.filter(x => x.finished)) this.finish(m);
   }
 
+  /** True while a mission's picture covers the whole screen: the world behind it need not be drawn. */
+  get coversWorld() {
+    return this.active.some(m => m.coversWorld);
+  }
+
   /** @param {CanvasRenderingContext2D} c */
   draw(c) {
     // the missions are seen through the camera's zoom, like the world
