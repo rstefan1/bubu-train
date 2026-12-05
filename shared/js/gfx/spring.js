@@ -75,8 +75,15 @@ export function eggPatternStrokes(pattern) {
       }, 10);
       break;
     case 'leaf':
-      line(t => [-0.6 + 1.2 * t, 0.55 - 1.1 * t], 12);
-      line(t => [Math.sin(t * Math.PI) * 0.42, 0.55 - 1.1 * t], 16);
+      // a leaf standing up: its outline (down the right side from the tip, up the left)…
+      line(t => {
+        const right = t < 0.5;
+        const s = right ? t * 2 : 2 - t * 2;
+        const w = Math.sin(s * Math.PI) * 0.46 * (1 - 0.25 * s);
+        return [right ? w : -w, -0.72 + 1.32 * s];
+      }, 36);
+      // …and its middle vein, from the stalk to the tip
+      line(t => [0, 0.82 - 1.5 * t], 14);
       break;
     default:   // 'dots': a ring round the middle
       line(t => [Math.cos(t * TAU) * 0.6, 0.08 + Math.sin(t * TAU) * 0.6], 32);
