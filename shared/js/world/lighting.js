@@ -128,12 +128,19 @@ const EASTER_KEYS = [
  * @type {LightKey[]} An autumn day, early in October: a pink sunrise, a
  * soft golden morning, a paler blue sky than in summer, a long golden
  * afternoon and the sunset before seven.
+ *
+ * From soon after eight (the whole journey) the landscape is not washed at
+ * all: the golden light is in the sky and in the autumn colours of the
+ * landscape. A wash, however faint, sends the ground and the train through
+ * the compositor in every frame (see gfx/compositor.js), and that made the
+ * whole journey stutter on phones.
  */
 const AUTUMN_DAY_KEYS = [
   { t: 7 * 60, top: '#1a2456', mid: '#7a4f8f', bottom: '#f2a07a', wash: '#503278', washAlpha: 0.33, night: 0.6 },
   { t: 7 * 60 + 45, top: '#5d7fc8', mid: '#f3b49a', bottom: '#ffd98a', wash: '#ff9a5a', washAlpha: 0.13, night: 0.04 },
-  { t: 9 * 60 + 15, top: '#5b98da', mid: '#a9cdee', bottom: '#f6ead2', wash: '#ffcf8a', washAlpha: 0.05, night: 0 },
-  { t: 15 * 60, top: '#5b98da', mid: '#a9cdee', bottom: '#f6ead2', wash: '#ffcf8a', washAlpha: 0.05, night: 0 },
+  { t: 8 * 60 + 15, top: '#5a93d6', mid: '#b4c9e6', bottom: '#fbe2b8', wash: '#ffcf8a', washAlpha: 0, night: 0 },
+  { t: 9 * 60 + 15, top: '#5b98da', mid: '#a9cdee', bottom: '#f6ead2', wash: '#ffcf8a', washAlpha: 0, night: 0 },
+  { t: 15 * 60, top: '#5b98da', mid: '#a9cdee', bottom: '#f6ead2', wash: '#ffcf8a', washAlpha: 0, night: 0 },
   { t: 17 * 60, top: '#5a8fd2', mid: '#c6b8d8', bottom: '#ffd79a', wash: '#ffa860', washAlpha: 0.12, night: 0 },
   { t: 18 * 60 + 25, top: '#4b62b0', mid: '#ea8c7a', bottom: '#ffc46b', wash: '#ff8a4a', washAlpha: 0.17, night: 0.1 },
   { t: 19 * 60 + 10, top: '#25306e', mid: '#7b5a9e', bottom: '#f08a78', wash: '#46328a', washAlpha: 0.35, night: 0.6 },
