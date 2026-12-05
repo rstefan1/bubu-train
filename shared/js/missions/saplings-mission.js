@@ -16,6 +16,7 @@
  *   doneText
  */
 
+import { drawLandscape } from '../gfx/scenes/scenery.js';
 import { TAU, clamp } from '../core/math.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { drawTouchNote } from '../gfx/hints.js';
@@ -275,15 +276,9 @@ export class SaplingsMission extends SceneMission {
     c.save();
     c.globalAlpha = this.fade;
     // the spring sky, the hills, the orchard in blossom behind, the grass
-    c.fillStyle = '#bfe3f7';
-    c.fillRect(stage.viewLeft, stage.viewTop, vw, stage.viewBottom - stage.viewTop);
     const far = L.y0 + sz * 0.15;
-    c.fillStyle = '#9ccc65';
-    c.fillRect(stage.viewLeft, far, vw, stage.viewBottom - far);
+    drawLandscape(c, stage, 'spring', far, { trees: false });
     for (let i = 0, x = stage.viewLeft + 40; x < stage.viewRight; i++, x += sz * 0.9) this.drawOrchardTree(c, x, far + sz * 0.15, sz * 0.75, i);
-    c.fillStyle = '#7cb342';
-    const near = L.holes[0].y - sz * 0.35;
-    c.fillRect(stage.viewLeft, near, vw, stage.viewBottom - near);
     // the holes
     const under = this.drag ? this.holeUnder(this.dragAt) : -1;
     L.holes.forEach((h, i) => {

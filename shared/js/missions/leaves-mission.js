@@ -16,6 +16,7 @@
  *   doneText
  */
 
+import { drawGround } from '../gfx/scenes/scenery.js';
 import { TAU, clamp } from '../core/math.js';
 import { createRng } from '../core/random.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
@@ -202,8 +203,7 @@ export class LeavesMission extends SceneMission {
     c.save();
     c.globalAlpha = this.fade;
     // the grass, the gravel bed, the sleepers and the two rails
-    c.fillStyle = '#8a9a4a';
-    c.fillRect(L.left, stage.viewTop, L.W, stage.viewBottom - stage.viewTop);
+    drawGround(c, stage, 'autumn');
     c.fillStyle = '#9e9486';
     c.fillRect(B.x, B.y, B.w, B.h);
     const sleeper = B.h * 0.16;

@@ -16,6 +16,7 @@
  *   doneText
  */
 
+import { drawLandscape } from '../gfx/scenes/scenery.js';
 import { TAU, approach, clamp } from '../core/math.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { drawTouchNote } from '../gfx/hints.js';
@@ -198,10 +199,7 @@ export class BasketMission extends SceneMission {
     c.save();
     c.globalAlpha = this.fade;
     // the autumn sky, the grass, the trees' crowns at the top
-    c.fillStyle = '#bfe3f2';
-    c.fillRect(L.left, stage.viewTop, L.W, stage.viewBottom - stage.viewTop);
-    c.fillStyle = '#9ccc65';
-    c.fillRect(L.left, L.bottom - L.h * 0.25, L.W, L.h * 0.25 + 10);
+    drawLandscape(c, stage, 'autumn', L.bottom - L.h * 0.25);
     this.drawTrees(c, L);
     // the apples
     for (const a of this.apples) this.drawApple(c, this.xAt(a.u), L.from + (L.rim - L.from) * a.y, L.s * 0.4, a.wormy, a.spin);

@@ -13,6 +13,7 @@
  *   doneText
  */
 
+import { drawLandscape } from '../gfx/scenes/scenery.js';
 import { TAU, approach, clamp } from '../core/math.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { drawTouchNote } from '../gfx/hints.js';
@@ -208,20 +209,7 @@ export class RainbowMission extends SceneMission {
     c.save();
     c.globalAlpha = this.fade;
     // the washed sky after the rain, the green mountains, the last clouds going away
-    const g = c.createLinearGradient(0, stage.viewTop, 0, stage.viewBottom);
-    g.addColorStop(0, '#7fb6e8');
-    g.addColorStop(0.7, '#cfe6f7');
-    c.fillStyle = g;
-    c.fillRect(stage.viewLeft, stage.viewTop, L.w, stage.viewBottom - stage.viewTop);
-    c.fillStyle = '#6fa35a';
-    c.beginPath();
-    c.moveTo(stage.viewLeft, stage.viewBottom);
-    for (let i = 0; i <= 10; i++) c.lineTo(stage.viewLeft + (L.w * i) / 10, L.cy - L.outer * (i % 2 ? 0.05 : 0.25));
-    c.lineTo(stage.viewRight, stage.viewBottom);
-    c.closePath();
-    c.fill();
-    c.fillStyle = '#4e8a43';
-    c.fillRect(stage.viewLeft, L.cy + L.band * 0.6, L.w, stage.viewBottom - L.cy);
+    drawLandscape(c, stage, 'spring', L.cy + L.band * 0.6, { sunX: 0.1 });
     c.fillStyle = 'rgba(255,255,255,0.85)';
     for (const [u, v, s] of [[0.12, 0.1, 1], [0.86, 0.16, 0.8]]) {
       const x = stage.viewLeft + L.w * u + Math.sin(this.time * 0.3) * 10;

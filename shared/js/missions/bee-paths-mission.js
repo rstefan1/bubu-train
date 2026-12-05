@@ -17,6 +17,7 @@
  *   doneText
  */
 
+import { drawGround } from '../gfx/scenes/scenery.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { drawTouchNote } from '../gfx/hints.js';
 import { fillRoundRect } from '../gfx/shapes.js';
@@ -268,13 +269,7 @@ export class BeePathsMission extends SceneMission {
     c.save();
     c.globalAlpha = this.fade;
     // the orchard in blossom
-    c.fillStyle = '#c5e1a5';
-    c.fillRect(stage.viewLeft, stage.viewTop, stage.viewRight - stage.viewLeft, stage.viewBottom - stage.viewTop);
-    for (let i = 0; i < 26; i++) {
-      const x = stage.viewLeft + ((i * 0.618034) % 1) * (stage.viewRight - stage.viewLeft);
-      const y = stage.viewTop + ((i * 0.381966 * 3.1) % 1) * (stage.viewBottom - stage.viewTop);
-      drawBlossom(c, x, y, 16, 'rgba(255,255,255,0.8)', '#f8bbd0');
-    }
+    drawGround(c, stage, 'meadow');
     // the squares
     for (let r = 0; r < n; r++) {
       for (let col = 0; col < n; col++) {
