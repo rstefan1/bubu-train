@@ -80,6 +80,8 @@ const MIX = {
   woodpecker: -15, jay: -17, bullfinch: -16, snowPlop: -15, fox: -16,
   // the tunnel of the bats: their squeaks and wings close by, water dripping far in the dark
   batSqueak: -9, batWings: -8, drip: -14,
+  // the dolphins by the train: their whistle, and the splash when they dive back
+  dolphin: -9, splash: -8,
 };
 /** The effects that lower the music while they play, and for how long (seconds). */
 const DUCK = { success: 1, chime: 1.6, chapterEnd: 2, finale: 3, star: 0.5 };
@@ -456,6 +458,18 @@ const SOUNDS = {
   drip(ctx, out, t) {
     const base = 1300 + Math.random() * 500;
     sweep(ctx, out, { t, from: base, to: base * 2.1, slide: 0.05, level: 0.08, length: 0.12, attack: 0.002 });
+  },
+  /** A dolphin calling: a quick whistle that rises, falls and rises again. */
+  dolphin(ctx, out, t) {
+    const base = 2600 + Math.random() * 500;
+    sweep(ctx, out, { t, from: base, to: base * 1.45, slide: 0.09, level: 0.07, length: 0.11, attack: 0.01 });
+    sweep(ctx, out, { t: t + 0.1, from: base * 1.45, to: base * 0.9, slide: 0.1, level: 0.06, length: 0.12, attack: 0.005 });
+    sweep(ctx, out, { t: t + 0.21, from: base * 0.9, to: base * 1.6, slide: 0.12, level: 0.06, length: 0.14, attack: 0.005 });
+  },
+  /** Something diving into the sea: a bright splash of water. */
+  splash(ctx, out, t) {
+    noisePuff(ctx, out, { t, length: 0.35, level: 0.14, type: 'bandpass', from: 2400, to: 900, q: 0.8, attack: 0.01 });
+    noisePuff(ctx, out, { t: t + 0.05, length: 0.25, level: 0.08, type: 'highpass', from: 3500, to: 2500, attack: 0.01 });
   },
   /** Snow dug or a gift landing in the snow: a soft crunch. */
   crunch(ctx, out, t) {

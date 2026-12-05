@@ -101,7 +101,7 @@ export const SEASIDE_MISSIONS = {
       config: {
         id: 'dolphins-sea',
         title: 'Marea! Și delfinii!',
-        text: 'Uite marea, prima oară în vara asta! Departe, delfinii sar din apă. Atinge fiecare delfin ca să-l saluți.',
+        text: 'Uite marea, chiar lângă tren! Delfinii înoată odată cu noi. Când unul sare din apă și strălucește, atinge-l ca să-l saluți. Salută 4 delfini!',
         count: 4,
         doneText: 'Ai salutat toți delfinii din larg!',
         fact: 'În Marea Neagră trăiesc trei feluri de delfini. Delfinii nu sunt pești: respiră aer, așa că ies des la suprafață.',
