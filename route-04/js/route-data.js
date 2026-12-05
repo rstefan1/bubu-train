@@ -101,13 +101,14 @@ export const EASTER_ROUTE = {
     },
     // Gârliște → Anina: the longest tunnel right after the station, a last viaduct and a
     // last tunnel, and down into the mining town
+    // (the flocks of sheep on the line stand between them, see missions-data.js)
     {
-      duration: 30,
-      biomes: [[0, 'woods'], [0.55, 'hills'], [0.8, 'city']],
+      duration: 26,
+      biomes: [[0, 'woods'], [0.55, 'hills'], [0.86, 'city']],
       features: [
-        { type: 'tunnel', at: 0.11, length: 1900 },
-        { type: 'viaduct', at: 0.45, length: 600, depth: 340 },
-        { type: 'tunnel', at: 0.66, length: 560 },
+        { type: 'tunnel', at: 0.1, length: 1900 },
+        { type: 'viaduct', at: 0.46, length: 600, depth: 340 },
+        { type: 'tunnel', at: 0.67, length: 560 },
       ],
       train: 'regional',
     },
