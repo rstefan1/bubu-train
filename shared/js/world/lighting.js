@@ -84,6 +84,8 @@ const NEW_YEAR_KEYS = [
 const SUMMER_DAY_KEYS = [
   { t: 5 * 60 + 15, top: '#1a2456', mid: '#7a4f8f', bottom: '#f2a07a', wash: '#503278', washAlpha: 0.33, night: 0.6 },
   { t: 6 * 60, top: '#5d7fc8', mid: '#f3b49a', bottom: '#ffd98a', wash: '#ff9a5a', washAlpha: 0.12, night: 0.04 },
+  // (no wash any more when the summer journey leaves, at seven: see AUTUMN_DAY_KEYS)
+  { t: 6 * 60 + 55, top: '#4a95e2', mid: '#a6d0f2', bottom: '#f3efd8', wash: '#ffffff', washAlpha: 0, night: 0 },
   { t: 7 * 60 + 30, top: '#3f93e8', mid: '#94cdf6', bottom: '#e3f4ff', wash: '#ffffff', washAlpha: 0, night: 0 },
   { t: 18 * 60, top: '#3f93e8', mid: '#94cdf6', bottom: '#e3f4ff', wash: '#ffffff', washAlpha: 0, night: 0 },
   { t: 19 * 60 + 30, top: '#5a98df', mid: '#a5c8ee', bottom: '#ffe6bf', wash: '#ffbe78', washAlpha: 0.07, night: 0 },
