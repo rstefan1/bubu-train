@@ -1,144 +1,136 @@
 /**
  * @file Biome "coast": the shore of the Black Sea between Constanța and
- * Mangalia, seen from the train. The sea reaches the horizon, with a ship
- * and sailing boats on it; in front of it the beach, with umbrellas, and now
- * and then the hotels of a resort; next to the track the dunes, with beach
- * grass, tamarisks and a lifeguard's tower.
+ * Mangalia, seen from the train. The sea is in front of the track, between
+ * the rails and the child, down to the bottom of the screen: a strip of
+ * beach with umbrellas and the lifeguards' towers, the foam of the waves,
+ * then the water, with waves and now and then a sailing boat. Behind the
+ * track are the dunes with beach grass and tamarisks, the hotels of the
+ * resorts and, far away, the low plain of Dobrogea.
  *
- * The horizon of the sea is high (just above the roofs of the coaches),
- * so the water is seen over the train and between its cars. At the edges
- * of a tile the far layer must meet the other landscapes at the edge line
- * (see terrain.js), so a low cape of land rises there out of the sea: where
- * two tiles of coast meet, their halves make one cape, and where the coast
- * meets the fields, the land goes on. The far and the middle layers paint
- * the same water, so the sea looks like one.
+ * The shore runs from tile to tile at the same height. Where the coast ends
+ * (the next tile is of another landscape), the beach widens and the water
+ * turns away from the track, out of the picture at the bottom, instead of
+ * stopping with a cut: the biome has `ends` (see landscape.js), and under
+ * its tiles the flat fill is the deep blue of the sea (`deep`), except past
+ * the place where the water has turned away.
  */
 
+import { TAU } from '../../core/math.js';
 import { between, choose } from '../../core/random.js';
 import { lightWindows } from '../../gfx/shapes.js';
 import {
-  EDGE_MARGIN, EDGE_Y, TILE_WIDTH,
-  drawForegroundTufts, drawNearGround, drawTree,
+  EDGE_MARGIN, EDGE_Y, NEAR_TILE_BOTTOM, TILE_WIDTH,
+  drawTree, fillUnder, softRidge,
 } from './terrain.js';
 
-/** The sea near the horizon and closer to the shore. */
-const SEA_FAR = '#3f8ed0';
-const SEA_NEAR = '#2b74bb';
-/** The land of the capes, green under the haze of the distance. */
-const CAPE_LAND = '#8fae62';
-const CAPE_TREES = '#6f9450';
-/** The horizon of the sea (stage units): above the roofs of the coaches. */
-const HORIZON = 470;
-/** How far into the tile a cape reaches from its edge. */
-const CAPE = 300;
-/** Where the water meets the beach, in the middle layer. */
-const SHORE_Y = 730;
+/** The sea: near the shore, and the deep blue it reaches at the bottom of the tile (and below). */
+const SEA_SHORE = '#4fa3d8';
+export const SEA_DEEP = '#2366a8';
+/** Where the waves break on the beach, in front of the track (stage units). */
+const SHORE_Y = 872;
+/** How far down the shore turns away where the coast ends, and how far from the edge it starts. */
+const SHORE_TURN = 420;
+const SHORE_BEND = 560;
 const SAND = '#ecd9a6';
 const SAND_SHADE = '#dcc58c';
+const SAND_WET = '#cdb57c';
 /** The colours of the beach umbrellas. */
 const UMBRELLAS = ['#e53935', '#ffcf3f', '#2e9d57', '#1e88e5', '#ff8a3d', '#ffffff'];
 /** The walls of the resort hotels. */
 const HOTELS = ['#f4efe4', '#e8eef4', '#f6e2cc', '#e2f0ea'];
 
 /**
- * The sea from `top` down to `bottom`, lighter near the horizon.
- * @param {CanvasRenderingContext2D} c
- * @param {number} top
- * @param {number} bottom
+ * How far down the shore is at `x`: 0 along the coast, growing smoothly to
+ * {@link SHORE_TURN} at an edge where the coast ends.
+ * @param {{left: boolean, right: boolean}} ends
+ * @param {number} x
  */
-function fillSea(c, top, bottom) {
-  const g = c.createLinearGradient(0, HORIZON, 0, SHORE_Y);
-  g.addColorStop(0, SEA_FAR);
-  g.addColorStop(1, SEA_NEAR);
-  c.fillStyle = g;
-  c.fillRect(0, top, TILE_WIDTH, bottom - top);
+function shoreDrop(ends, x) {
+  const ease = (/** @type {number} */ d) => {
+    const t = Math.max(0, 1 - d / SHORE_BEND);
+    return t * t * (3 - 2 * t);
+  };
+  let drop = 0;
+  if (ends.left) drop = Math.max(drop, ease(x));
+  if (ends.right) drop = Math.max(drop, ease(TILE_WIDTH - x));
+  return drop * SHORE_TURN;
 }
+
+/**
+ * How far from an edge where the coast ends the shore crosses the bottom of
+ * the tile: from there to the edge, the land goes on below the tile.
+ * (Where SHORE_Y + drop = NEAR_TILE_BOTTOM; found once, by halving.)
+ */
+const TURN_AWAY = (() => {
+  const want = (NEAR_TILE_BOTTOM - SHORE_Y) / SHORE_TURN;
+  let lo = 0;
+  let hi = SHORE_BEND;
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2;
+    const t = Math.max(0, 1 - mid / SHORE_BEND);
+    if (t * t * (3 - 2 * t) > want) lo = mid;
+    else hi = mid;
+  }
+  return lo;
+})();
+
+/** The stretches under a tile (see `deep`), for each pair of ends: made once. */
+const DEEP = new Map();
 
 /** @type {import('./index.js').Biome} */
 export const coast = {
   id: 'coast',
+  ends: true,
+
+  /**
+   * The flat fill under the near tiles: the deep sea, except where the water has turned away.
+   * @param {number} ends  1: the coast ends on the left, 2: on the right (see landscape.js)
+   * @returns {ReadonlyArray<[number, number, string | null]>}  [from x, to x, colour]
+   */
+  deep(ends) {
+    let out = DEEP.get(ends);
+    if (!out) {
+      const from = ends & 1 ? TURN_AWAY : 0;
+      const to = ends & 2 ? TILE_WIDTH - TURN_AWAY : TILE_WIDTH;
+      out = [[from, to, SEA_DEEP]];
+      DEEP.set(ends, out);
+    }
+    return out;
+  },
 
   far(c, p) {
-    const { rng } = p;
-    // the sea, between the tops of the two capes
-    const peak = CAPE * 0.32;
-    c.save();
-    c.beginPath();
-    c.rect(peak, HORIZON, TILE_WIDTH - 2 * peak, 720 - HORIZON);
-    c.clip();
-    fillSea(c, HORIZON, 720);
-    c.restore();
-    // a big ship far out, now and then
-    if (rng() < 0.6) {
-      const x = between(rng, CAPE + 160, TILE_WIDTH - CAPE - 280);
-      const y = HORIZON + 14;
-      c.fillStyle = '#5b6470';
-      c.fillRect(x, y - 10, 120, 10);
-      c.fillStyle = '#e9ecef';
-      c.fillRect(x + 70, y - 22, 34, 12);
-      c.fillStyle = '#c0504d';
-      c.fillRect(x + 20, y - 18, 40, 8);
-    }
-    // the capes at both edges: from the edge line up to their tops, and down into the sea
-    c.fillStyle = CAPE_LAND;
-    for (const [edge, dir] of [[0, 1], [TILE_WIDTH, -1]]) {
-      c.beginPath();
-      c.moveTo(edge, 720);
-      c.lineTo(edge, EDGE_Y.far);
-      c.quadraticCurveTo(edge + dir * peak * 0.4, HORIZON - 16, edge + dir * peak, HORIZON - 16);
-      c.quadraticCurveTo(edge + dir * CAPE * 0.7, HORIZON - 14, edge + dir * CAPE, HORIZON + 10);
-      // its foot slopes gently into the water, as a shore seen from afar
-      c.quadraticCurveTo(edge + dir * (CAPE + 30), HORIZON + 60, edge + dir * (CAPE + 120), 720);
-      c.closePath();
-      c.fill();
-    }
-    // a few trees on them
-    c.fillStyle = CAPE_TREES;
-    for (const dx of [0, 40, 80]) {
-      for (const x of [peak + dx, TILE_WIDTH - peak - dx]) {
-        c.beginPath();
-        c.arc(x, HORIZON - 12, 10, 0, Math.PI * 2);
-        c.fill();
-      }
-    }
+    // the low plain of Dobrogea, far behind the dunes
+    fillUnder(c, softRidge(p.rng, EDGE_Y.far, 26, 4), 720, p.pal.far);
   },
 
   mid(c, p) {
-    const { rng } = p;
-    fillSea(c, EDGE_Y.mid, SHORE_Y);
-    // little waves and sailing boats
-    c.fillStyle = 'rgba(255,255,255,0.5)';
-    for (let i = 0; i < 26; i++) {
-      c.fillRect(between(rng, 0, TILE_WIDTH - 30), between(rng, EDGE_Y.mid + 6, SHORE_Y - 10), between(rng, 12, 30), 2);
-    }
-    for (let i = 0; i < 3; i++) {
-      if (rng() < 0.6) drawSailboat(c, between(rng, EDGE_MARGIN, TILE_WIDTH - EDGE_MARGIN), between(rng, EDGE_Y.mid + 14, SHORE_Y - 14));
-    }
-    // the foam along the shore and the beach
-    c.fillStyle = 'rgba(255,255,255,0.75)';
-    c.fillRect(0, SHORE_Y - 3, TILE_WIDTH, 4);
-    c.fillStyle = SAND;
-    c.fillRect(0, SHORE_Y, TILE_WIDTH, 800 - SHORE_Y);
-    // the hotels of a resort, or umbrellas all along the beach
-    const resort = rng() < 0.45;
+    const { rng, pal } = p;
+    const groundY = 690;
+    fillUnder(c, softRidge(rng, EDGE_Y.mid, 14), 800, pal.midGround);
+    c.fillStyle = pal.midGround;
+    c.fillRect(0, groundY - 2, TILE_WIDTH, 800 - groundY + 2);
+    // the hotels of a resort, or trees and low houses
+    const resort = rng() < 0.55;
     let x = EDGE_MARGIN;
-    while (x < TILE_WIDTH - EDGE_MARGIN - 80) {
-      if (resort && rng() < 0.4) {
+    while (x < TILE_WIDTH - EDGE_MARGIN - 130) {
+      if (resort && rng() < 0.6) {
         const w = between(rng, 70, 120);
-        const h = between(rng, 140, 280);    // tall enough to be seen over the train
-        drawHotel(c, p, x, 790, w, h);
-        x += w + between(rng, 20, 50);
+        const h = between(rng, 150, 290);    // tall enough to be seen over the train
+        drawHotel(c, p, x, 800, w, h);
+        x += w + between(rng, 20, 60);
       } else {
-        drawUmbrella(c, x, SHORE_Y + between(rng, 16, 40), choose(rng, UMBRELLAS));
-        x += between(rng, 30, 70);
+        drawTree(c, p, x + 30, groundY + 6, between(rng, 50, 80), between(rng, -1, 1));
+        x += between(rng, 50, 110);
       }
     }
   },
 
   near(c, p) {
-    const { rng, pal } = p;
+    const { rng, ends } = p;
     const ground = EDGE_Y.near;
-    drawNearGround(c, pal);
+    // the sand, from the dunes behind the track to the water
+    c.fillStyle = SAND;
+    c.fillRect(0, ground, TILE_WIDTH, NEAR_TILE_BOTTOM - ground);
     // the dunes behind the track, with beach grass
     c.fillStyle = SAND_SHADE;
     c.beginPath();
@@ -154,14 +146,14 @@ export const coast = {
     c.closePath();
     c.fill();
     x = EDGE_MARGIN;
-    let tower = rng() < 0.5;
+    let tower = rng() < 0.6;
     while (x < TILE_WIDTH - EDGE_MARGIN - 80) {
-      const kind = rng();
-      if (tower && x > 300) {
+      if (tower && x > 400) {
+        // (behind the track: in front of it, it would stand in front of the train)
         drawLifeguardTower(c, x + 20, ground);
         tower = false;
         x += 120;
-      } else if (kind < 0.25) {
+      } else if (rng() < 0.25) {
         drawTree(c, p, x + 30, ground, between(rng, 70, 100), between(rng, -1, 1));   // a tamarisk
         x += between(rng, 70, 120);
       } else {
@@ -169,26 +161,109 @@ export const coast = {
         x += between(rng, 40, 90);
       }
     }
-    drawForegroundTufts(c, p, 10);
+    drawSea(c, p);
+    // on the beach in front of the track (low enough not to hide under the rails): umbrellas
+    // and towels
+    const shore = (/** @type {number} */ px) => SHORE_Y + shoreDrop(ends, px);
+    x = EDGE_MARGIN + between(rng, 0, 60);
+    while (x < TILE_WIDTH - EDGE_MARGIN - 80) {
+      const y = Math.min(shore(x) - 10, between(rng, 848, 866));
+      if (rng() < 0.4) drawTowel(c, x + 12, y + 2, choose(rng, UMBRELLAS));
+      drawUmbrella(c, x, y, choose(rng, UMBRELLAS));
+      x += between(rng, 80, 160);
+    }
   },
 };
+
+/**
+ * The sea in front of the beach: the wet sand and the foam where the waves
+ * break, then the water down to the bottom of the tile, deeper blue further
+ * out, with waves and a sailing boat or two.
+ * @param {CanvasRenderingContext2D} c
+ * @param {import('./terrain.js').PaintContext} p
+ */
+function drawSea(c, p) {
+  const { rng, ends } = p;
+  const phase = rng() * TAU;
+  // (whole waves across the tile: the same height at both edges)
+  const wave = (/** @type {number} */ x) => Math.sin((x / TILE_WIDTH) * TAU * 3 + phase) * Math.sin((x / TILE_WIDTH) * Math.PI) * 8;
+  const shore = (/** @type {number} */ x) => SHORE_Y + wave(x) + shoreDrop(ends, x);
+  const STEP = 32;
+  const under = NEAR_TILE_BOTTOM + 10;
+  /** @param {number} dy */
+  const shoreLine = dy => {
+    c.moveTo(0, shore(0) + dy);
+    for (let x = STEP; x <= TILE_WIDTH; x += STEP) c.lineTo(x, shore(x) + dy);
+    c.lineTo(TILE_WIDTH, under);
+    c.lineTo(0, under);
+    c.closePath();
+  };
+  // the wet sand
+  c.fillStyle = SAND_WET;
+  c.beginPath();
+  shoreLine(-10);
+  c.fill();
+  // the water, deeper blue further out
+  const g = c.createLinearGradient(0, SHORE_Y, 0, NEAR_TILE_BOTTOM);
+  g.addColorStop(0, SEA_SHORE);
+  g.addColorStop(1, SEA_DEEP);
+  c.fillStyle = g;
+  c.beginPath();
+  shoreLine(0);
+  c.fill();
+  // the foam of the breaking waves along the shore
+  c.strokeStyle = 'rgba(255,255,255,0.85)';
+  c.lineWidth = 5;
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(0, shore(0) + 2);
+  for (let x = STEP; x <= TILE_WIDTH; x += STEP) c.lineTo(x, shore(x) + 2);
+  c.stroke();
+  // the waves further out, in rows
+  c.strokeStyle = 'rgba(255,255,255,0.55)';
+  c.lineWidth = 3;
+  for (let i = 0; i < 34; i++) {
+    const x = between(rng, EDGE_MARGIN, TILE_WIDTH - EDGE_MARGIN - 60);
+    const y = between(rng, shore(x) + 18, NEAR_TILE_BOTTOM - 6);
+    if (y > NEAR_TILE_BOTTOM - 4) continue;
+    const w = between(rng, 20, 50);
+    c.beginPath();
+    c.moveTo(x, y);
+    c.quadraticCurveTo(x + w / 2, y - 6, x + w, y);
+    c.stroke();
+  }
+  // a sailing boat or two, well out
+  for (let i = 0; i < 2; i++) {
+    if (rng() < 0.5) continue;
+    const x = between(rng, EDGE_MARGIN + 200, TILE_WIDTH - EDGE_MARGIN - 200);
+    const y = between(rng, shore(x) + 60, NEAR_TILE_BOTTOM - 20);
+    if (y > shore(x) + 50) drawSailboat(c, x, y, 1.6);
+  }
+}
 
 /**
  * A small white sailing boat.
  * @param {CanvasRenderingContext2D} c
  * @param {number} x
  * @param {number} y  the waterline
+ * @param {number} [k=1]  size
  */
-function drawSailboat(c, x, y) {
+function drawSailboat(c, x, y, k = 1) {
   c.fillStyle = '#ffffff';
   c.beginPath();
-  c.moveTo(x, y - 4);
-  c.lineTo(x, y - 30);
-  c.lineTo(x + 16, y - 4);
+  c.moveTo(x, y - 4 * k);
+  c.lineTo(x, y - 30 * k);
+  c.lineTo(x + 16 * k, y - 4 * k);
   c.closePath();
   c.fill();
   c.fillStyle = '#7a4a32';
-  c.fillRect(x - 10, y - 4, 28, 4);
+  c.beginPath();
+  c.moveTo(x - 12 * k, y - 4 * k);
+  c.lineTo(x + 20 * k, y - 4 * k);
+  c.lineTo(x + 15 * k, y + 2 * k);
+  c.lineTo(x - 8 * k, y + 2 * k);
+  c.closePath();
+  c.fill();
 }
 
 /**
@@ -200,17 +275,38 @@ function drawSailboat(c, x, y) {
  */
 function drawUmbrella(c, x, groundY, color) {
   c.strokeStyle = '#8a6a50';
-  c.lineWidth = 2;
+  c.lineWidth = 3;
   c.beginPath();
   c.moveTo(x, groundY);
-  c.lineTo(x, groundY - 22);
+  c.lineTo(x, groundY - 34);
   c.stroke();
   c.fillStyle = color;
   c.beginPath();
-  c.moveTo(x - 14, groundY - 18);
-  c.quadraticCurveTo(x, groundY - 34, x + 14, groundY - 18);
+  c.moveTo(x - 26, groundY - 28);
+  c.quadraticCurveTo(x, groundY - 54, x + 26, groundY - 28);
   c.closePath();
   c.fill();
+  c.fillStyle = 'rgba(255,255,255,0.35)';
+  c.beginPath();
+  c.moveTo(x - 8, groundY - 32);
+  c.quadraticCurveTo(x, groundY - 51, x + 8, groundY - 32);
+  c.closePath();
+  c.fill();
+}
+
+/**
+ * A beach towel spread on the sand.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y
+ * @param {string} color
+ */
+function drawTowel(c, x, y, color) {
+  c.fillStyle = color;
+  c.fillRect(x, y - 5, 40, 9);
+  c.fillStyle = 'rgba(255,255,255,0.6)';
+  c.fillRect(x + 8, y - 5, 5, 9);
+  c.fillRect(x + 26, y - 5, 5, 9);
 }
 
 /**

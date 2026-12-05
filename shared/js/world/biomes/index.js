@@ -35,6 +35,10 @@ import { gorge } from './gorge.js';
  * @property {LayerPainter} near
  * @property {boolean} [ends]  paints its tiles differently where the next tile is of
  *                             another biome (see "Ends" in landscape.js)
+ * @property {(ends: number) => ReadonlyArray<[number, number, string | null]>} [deep]
+ *   what continues below its near tiles, in stretches across the tile ([from x, to x,
+ *   colour]; a null colour keeps the ground of the palette), e.g. the sea of the coast;
+ *   `ends` as in landscape.js (1: the landscape changes on the left, 2: on the right)
  */
 
 /** @type {Readonly<Record<string, Biome>>} */

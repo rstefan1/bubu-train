@@ -261,9 +261,19 @@ export class Landscape {
       for (const t of tiles) this.drawTileBody(c, layer, t, view.cover, tint);
     } else this.compositor.draw(c, extras.bandTop ?? layer.top, bottom, b => {
       if (layer.id === 'near') {
-        // flat ground below the painted tiles (portrait screens, camera lift)
+        // flat ground below the painted tiles (portrait screens, camera lift)…
         b.fillStyle = css(mixRgb(this.groundDeep[0], this.groundDeep[1], view.cover));
         b.fillRect(-1, NEAR_TILE_BOTTOM - 2, this.stage.width + 2, bottom - NEAR_TILE_BOTTOM + 2);
+        // …or what a landscape has there instead (the sea in front of the coast)
+        for (const t of tiles) {
+          const deep = this.biomes[t.biome]?.deep;
+          if (!deep) continue;
+          for (const [from, to, color] of deep(t.ends)) {
+            if (!color) continue;
+            b.fillStyle = color;
+            b.fillRect(t.x + from - 0.5, NEAR_TILE_BOTTOM - 2, to - from + 1, bottom - NEAR_TILE_BOTTOM + 2);
+          }
+        }
       }
       if (clip) {
         b.save();
