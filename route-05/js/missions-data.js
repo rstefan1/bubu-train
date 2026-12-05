@@ -263,7 +263,7 @@ export const SEASIDE_MISSIONS = {
       config: {
         id: 'melons-medgidia',
         title: 'Pepenele copt',
-        text: 'Bate cu degetul în pepeni și ascultă: cel copt răspunde „BUM!”, adânc, cel necopt doar „toc”. Găsește cei 3 pepeni copți și apasă „Îl iau!”.',
+        text: 'Bate cu degetul în pepeni și ascultă: cel copt răspunde „BUM!”, adânc, cel necopt doar „toc”. Găsește cei 3 pepeni copți și apasă butonul verde „Cumpăr” de sub fiecare.',
         melons: 6,
         ripe: 3,
         doneText: 'Trei pepeni copți și dulci pentru drumul spre mare!',

@@ -5,7 +5,7 @@
  * child knocks on a watermelon (a touch): a ripe one answers with a deep,
  * hollow "BUM", one that is not ripe yet with a short, high "toc". The sound
  * is also written above the watermelon, big or small, so the mission works
- * with the sound off too. Under the watermelon knocked last, a "Îl iau!"
+ * with the sound off too. Under the watermelon knocked last, a "Cumpăr"
  * button buys it: the farmer cuts it, red inside if it was ripe, pale if
  * not (a gentle mistake). Knocking costs nothing.
  *
@@ -83,15 +83,15 @@ export class WatermelonMission extends SceneMission {
   }
 
   /**
-   * The "Îl iau!" button under a melon.
+   * The "Cumpăr" button under a melon.
    * @param {number} i
    */
   buttonAt(i) {
     const L = this.layout;
     const q = L.spots[i];
     const ui = this.ctx.stage.ui;
-    const w = 130 * ui;
-    const h = 46 * ui;
+    const w = 160 * ui;
+    const h = 54 * ui;
     return { x: q.x - w / 2, y: q.y + L.r * 0.25, w, h };
   }
 
@@ -210,13 +210,26 @@ export class WatermelonMission extends SceneMission {
       }
     });
     if (this.chosen >= 0) {
+      // drawn like the game's big buttons (white rim, a darker edge under it, a basket on
+      // it) and breathing a little, so it reads as a button and not as something said
       const b = this.buttonAt(this.chosen);
-      fillRoundRect(c, b.x, b.y + 4, b.w, b.h, b.h / 2, 'rgba(0,0,0,0.25)');
-      fillRoundRect(c, b.x, b.y, b.w, b.h, b.h / 2, '#43a047');
-      c.font = `800 ${Math.round(22 * ui)}px "Baloo 2", system-ui, sans-serif`;
+      const k = 1 + Math.sin(this.time * 5) * 0.035;
+      const cx = b.x + b.w / 2;
+      const cy = b.y + b.h / 2;
+      c.save();
+      c.translate(cx, cy);
+      c.scale(k, k);
+      c.translate(-cx, -cy);
+      const rim = 4 * ui;
+      fillRoundRect(c, b.x - rim, b.y - rim + 5 * ui, b.w + 2 * rim, b.h + 2 * rim, b.h / 2 + rim, 'rgba(0,0,0,0.25)');
+      fillRoundRect(c, b.x - rim, b.y - rim, b.w + 2 * rim, b.h + 2 * rim, b.h / 2 + rim, '#ffffff');
+      fillRoundRect(c, b.x, b.y + 4 * ui, b.w, b.h - 4 * ui, (b.h - 4 * ui) / 2, '#1b5e20');
+      fillRoundRect(c, b.x, b.y, b.w, b.h - 5 * ui, (b.h - 5 * ui) / 2, '#43a047');
+      c.font = `800 ${Math.round(24 * ui)}px "Baloo 2", system-ui, sans-serif`;
       c.textAlign = 'center';
       c.fillStyle = '#ffffff';
-      fillTextIcons(c, 'Îl iau!', b.x + b.w / 2, b.y + b.h * 0.68);
+      fillTextIcons(c, '🧺 Cumpăr', cx, b.y + b.h * 0.64);
+      c.restore();
     }
     this.particles.draw(c);
     if (this.melons.every(m => m.knock === Infinity)) {
