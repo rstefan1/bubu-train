@@ -9,6 +9,11 @@
  * band slides back gently (a mistake for the stars); after two wrong tries
  * a band shows its colour faintly, so nobody stays stuck.
  *
+ * The bands are thin and a finger would hide them: on a touch screen the
+ * held drop floats above the finger, and the band it would land on lights
+ * up in the drop's colour while it is dragged, so the child always sees
+ * where the colour goes before letting go.
+ *
  * Configuration (besides id/title/text/fact):
  *   doneText
  */
@@ -31,6 +36,9 @@ const BANDS = Object.freeze([
   { color: '#3949ab', name: 'indigo' },
   { color: '#8e24aa', name: 'violet' },
 ]);
+
+/** How far above the finger a held drop floats on touch screens (in drop radii). */
+const TOUCH_LIFT = 2.4;
 
 /**
  * @typedef {object} Drop
@@ -61,6 +69,10 @@ export class RainbowMission extends SceneMission {
     this.drops = order.map((band, slot) => ({ band, slot, placed: false, x: NaN, y: NaN }));
     /** @type {Drop | null} */
     this.held = null;
+    /** How far above the pointer the held drop is drawn (stage units). */
+    this.lift = 0;
+    /** The band the held drop is over now (or −1): it lights up. */
+    this.aim = -1;
     this.time = 0;
     this.done = false;
     /** Seconds since the rainbow was whole (it shines). */
@@ -88,7 +100,7 @@ export class RainbowMission extends SceneMission {
     const n = this.drops.length;
     const dropR = Math.min(w / (n * 2.6), 46 * stage.ui);
     const outer = Math.min(w * 0.46, (h - dropR * 4.6) * 0.92);
-    const band = outer * 0.075;
+    const band = outer * 0.085;
     // the drops just under the rainbow, and the whole picture in the middle of the free screen
     const shift = Math.max(0, (bottom - (top + outer + band * 0.5 + dropR * 4.4)) / 2);
     const cy = top + shift + outer + band * 0.5;
@@ -137,30 +149,42 @@ export class RainbowMission extends SceneMission {
     const d = this.drops.find(x => !x.placed && Math.hypot(this.home(x).x - p.x, this.home(x).y - p.y) < L.dropR * 1.4);
     if (!d) return;
     this.held = d;
-    d.x = p.x;
-    d.y = p.y;
+    this.lift = p.type === 'touch' ? L.dropR * TOUCH_LIFT : 0;
+    this.drag(p);
     this.sound('tock', p.x);
   }
 
   /** @param {import('../core/input.js').PointerInfo} p */
   pointerMove(p) {
-    if (!this.held) return;
-    this.held.x = p.x;
-    this.held.y = p.y;
+    if (this.held) this.drag(p);
+  }
+
+  /**
+   * The held drop follows the pointer (above the finger on touch screens).
+   * @private
+   * @param {{x: number, y: number}} p
+   */
+  drag(p) {
+    const d = /** @type {Drop} */ (this.held);
+    d.x = p.x;
+    d.y = p.y - this.lift;
+    this.aim = this.bandAt(d);
   }
 
   /** @param {import('../core/input.js').PointerInfo} p */
   pointerUp(p) {
     const d = this.held;
     if (!d) return;
+    this.drag(p);
     this.held = null;
-    const i = this.bandAt(p);
+    this.aim = -1;
+    const i = this.bandAt(d);
     if (i < 0) return;   // not on the rainbow: it goes back
     if (i === d.band && !this.filled[i]) {
       d.placed = true;
       this.filled[i] = true;
-      this.particles.burst(p.x, p.y, SPARKS, 16, 220);
-      this.sound('collect', p.x);
+      this.particles.burst(d.x, d.y, SPARKS, 16, 220);
+      this.sound('collect', d.x);
       const n = this.filled.filter(Boolean).length;
       this.ctx.hud.setCounter('🌈', n, BANDS.length);
       if (n === BANDS.length) this.finish();
@@ -230,6 +254,18 @@ export class RainbowMission extends SceneMission {
       c.arc(L.cx, L.cy, r, Math.PI, TAU);
       c.stroke();
     });
+    // the band the held drop would land on lights up in the drop's colour, with a white rim
+    if (this.held && this.aim >= 0 && !this.filled[this.aim]) {
+      const r = this.bandRadius(this.aim);
+      c.strokeStyle = '#ffffff';
+      c.lineWidth = L.band * 1.25;
+      c.beginPath();
+      c.arc(L.cx, L.cy, r, Math.PI, TAU);
+      c.stroke();
+      c.strokeStyle = BANDS[this.held.band].color;
+      c.lineWidth = L.band * 0.8;
+      c.stroke();
+    }
     if (this.shine >= 0 && this.shine < 1.5) {
       c.strokeStyle = `rgba(255,255,255,${0.5 * (1 - this.shine / 1.5)})`;
       c.lineWidth = L.band * 7;
@@ -242,7 +278,8 @@ export class RainbowMission extends SceneMission {
       if (d.placed || d === this.held) continue;
       drawDrop(c, d.x, d.y, L.dropR, BANDS[d.band].color);
     }
-    if (this.held) drawDrop(c, this.held.x, this.held.y, L.dropR * 1.15, BANDS[this.held.band].color);
+    // the held drop a little smaller, so it hides less of the bands
+    if (this.held) drawDrop(c, this.held.x, this.held.y, L.dropR * 0.8, BANDS[this.held.band].color);
     this.particles.draw(c);
     if (!this.done && this.filled.filter(Boolean).length === 1 && !this.held) {
       const r = this.bandRadius(1);
