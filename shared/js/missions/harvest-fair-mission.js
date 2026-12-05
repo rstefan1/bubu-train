@@ -20,6 +20,7 @@
 import { clamp } from '../core/math.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { drawTouchNote } from '../gfx/hints.js';
+import { blit } from '../gfx/scenes/scenery.js';
 import { fillCircle, fillRoundRect } from '../gfx/shapes.js';
 import { drawIcon, fillTextIcons } from '../ui/icons.js';
 import { SceneMission } from './scene-mission.js';
@@ -199,16 +200,17 @@ export class HarvestFairMission extends SceneMission {
     const ui = stage.ui;
     c.save();
     c.globalAlpha = this.fade;
-    // the town square in autumn: sky, cobbles
-    c.fillStyle = '#d6e9f2';
-    c.fillRect(stage.viewLeft, stage.viewTop, stage.viewRight - stage.viewLeft, stage.viewBottom - stage.viewTop);
-    c.fillStyle = '#c9b79c';
+    // the town square in autumn: sky, cobbles (painted once: a few hundred cobbles)
     const ground = L.top + L.h * 0.45;
-    c.fillRect(stage.viewLeft, ground, stage.viewRight - stage.viewLeft, stage.viewBottom - ground);
-    c.fillStyle = 'rgba(120,100,80,0.18)';
-    for (let y = ground + 20; y < stage.viewBottom; y += 36) {
-      for (let x = stage.viewLeft + ((y / 36) % 2) * 30; x < stage.viewRight; x += 60) fillRoundRect(c, x, y, 50, 26, 8, 'rgba(120,100,80,0.18)');
-    }
+    blit(c, stage, `harvest-square|${Math.round(ground)}`, (g, x, y, w, h) => {
+      g.fillStyle = '#d6e9f2';
+      g.fillRect(x, y, w, h);
+      g.fillStyle = '#c9b79c';
+      g.fillRect(x, ground, w, y + h - ground);
+      for (let cy = ground + 20; cy < y + h; cy += 36) {
+        for (let cx = x + ((cy / 36) % 2) * 30; cx < x + w; cx += 60) fillRoundRect(g, cx, cy, 50, 26, 8, 'rgba(120,100,80,0.18)');
+      }
+    });
     this.stalls.forEach((s, i) => this.drawStall(c, s, i, L, ui));
     // the crates from the train
     for (const k of L.crates) {
