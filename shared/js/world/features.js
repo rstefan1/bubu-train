@@ -21,11 +21,31 @@
 import { TAU, clamp, lerp, smoothstep } from '../core/math.js';
 import { createRng, between } from '../core/random.js';
 import { hexToRgb, css, mixRgb } from '../gfx/color.js';
-import { drawFir, drawLeafyTree, fillRoundRect, glow, lightWindows } from '../gfx/shapes.js';
+import { drawFirSprite, firScaleOf } from '../gfx/fir-sprites.js';
+import { drawLeafyTree, fillRoundRect, glow, lightWindows } from '../gfx/shapes.js';
 import { NEAR_GROUND_Y, paletteFor } from './biomes/terrain.js';
 import { TRACK_Y, screenX } from './track.js';
 import { devaLayout, drawDevaFortress, drawDevaTorches } from '../gfx/scenes/deva-fortress.js';
 import { BACKDROPS } from '../gfx/scenes/backdrops.js';
+
+/**
+ * The density firs are painted at in the current drawing pass (see
+ * gfx/fir-sprites.js); set at the start of every pass that draws firs.
+ */
+let firScale = 2;
+
+/**
+ * A fir, copied from a sprite: the features are drawn in every frame and
+ * are full of firs (see gfx/fir-sprites.js).
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} groundY
+ * @param {number} h
+ * @param {{color?: string, shade?: string, snowy?: boolean}} [o]
+ */
+function drawFirFast(c, x, groundY, h, o) {
+  drawFirSprite(c, firScale, x, groundY, h, o);
+}
 
 /**
  * @typedef {object} StationFeature
@@ -214,6 +234,7 @@ export class TrackFeatures {
 
   /** @param {CanvasRenderingContext2D} c @param {FeatureView} v */
   drawBack(c, v) {
+    firScale = firScaleOf(c);
     // landmarks behind stations first (they are far away)
     for (const f of this.features) {
       if (f.type === 'station' && f.backdrop) drawBackdrop(c, v, f, false);
@@ -237,6 +258,7 @@ export class TrackFeatures {
   }
 
   drawFront(c, v) {
+    firScale = firScaleOf(c);
     for (const f of this.visible(v)) {
       if (f.type === 'tunnel') drawTunnelFront(c, v, f);
       else if (f.type === 'bridge') drawTruss(c, screenX(v, f.x0), screenX(v, f.x1), true);
@@ -323,7 +345,7 @@ function drawValley(c, v, f, kind) {
   for (let i = 0; i < firs; i++) {
     const x = x0 + between(rng, 0.12, 0.88) * w;
     const y = NEAR_GROUND_Y + between(rng, 10, depth * 0.85);
-    drawFir(c, x, y, between(rng, 28, 46), { color: '#4d7d68', shade: '#41705c', snowy: v.cover > 0.5 });
+    drawFirFast(c, x, y, between(rng, 28, 46), { color: '#4d7d68', shade: '#41705c', snowy: v.cover > 0.5 });
   }
 
   // 2. what stands in the valley (its feet are then hidden by the ground)
@@ -375,7 +397,7 @@ function drawValley(c, v, f, kind) {
     for (let i = 0; i < 4; i++) {
       const u = side ? between(rng, 0.74, 0.95) : between(rng, 0.05, 0.26);
       const x = x0 + u * w;
-      drawFir(c, x, valleyGround(u, depth) + 4, between(rng, 60, 110), { snowy: v.cover > 0.5 });
+      drawFirFast(c, x, valleyGround(u, depth) + 4, between(rng, 60, 110), { snowy: v.cover > 0.5 });
     }
   }
 
@@ -384,7 +406,7 @@ function drawValley(c, v, f, kind) {
   //    hide the cut, so no tree of the landscape is ever seen cut in half
   for (const edge of [x0, x1]) {
     for (const dx of [-34, 26]) {
-      drawFir(c, edge + dx + between(rng, -6, 6), NEAR_GROUND_Y + 8, between(rng, 262, 290), { snowy: v.cover > 0.5 });
+      drawFirFast(c, edge + dx + between(rng, -6, 6), NEAR_GROUND_Y + 8, between(rng, 262, 290), { snowy: v.cover > 0.5 });
     }
   }
   // 7. low drifts at their feet: below their boughs, the cut would still show
@@ -496,7 +518,7 @@ function drawWideWater(c, v, f, x0, x1) {
     for (const dx of [-34, 26]) {
       const x = edge + dx + between(rng, -6, 6);
       if (v.colors.crowns) drawLeafyTree(c, x, NEAR_GROUND_Y + 8, between(rng, 250, 290), v.colors.crowns[(dx > 0 ? 1 : 0) % v.colors.crowns.length], rng);
-      else drawFir(c, x, NEAR_GROUND_Y + 8, between(rng, 262, 290), { snowy: v.cover > 0.5 });
+      else drawFirFast(c, x, NEAR_GROUND_Y + 8, between(rng, 262, 290), { snowy: v.cover > 0.5 });
     }
   }
   // bushes at their feet: under the crowns the cut would still show
@@ -804,7 +826,7 @@ function drawMountainDressing(c, v, f, x0, x1, from, to, shade) {
     const size = between(rng, 60, 105);
     if (x < from - 60 || x > to + 60) continue;
     const y = lerp(top(x) + 40, NEAR_GROUND_Y + 10, along);
-    drawFir(c, x, y, size * (0.7 + 0.3 * along), { snowy: v.cover > 0.5 });
+    drawFirFast(c, x, y, size * (0.7 + 0.3 * along), { snowy: v.cover > 0.5 });
   }
 }
 
@@ -1190,7 +1212,7 @@ function drawDeva(c, v, f, b, lights) {
     for (let i = 0; i < 10; i++) {
       const side = i % 2 ? 1 : -1;
       const x = cx + side * (plateau + 30 + (i >> 1) * 85);
-      drawFir(c, x, hillY(x) + 26, 44 + (i % 3) * 10, { snowy: v.cover > 0.5 });
+      drawFirFast(c, x, hillY(x) + 26, 44 + (i % 3) * 10, { snowy: v.cover > 0.5 });
     }
   }
   c.translate(cx, base + 8);     // the foot of the walls sits a little in the ground
