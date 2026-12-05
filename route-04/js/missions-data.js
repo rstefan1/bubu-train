@@ -220,7 +220,7 @@ export const EASTER_MISSIONS = {
             title: 'Ciocnitul ouălor',
             text: 'După slujbă, toată lumea ciocnește ouă! Ține degetul apăsat ca să iei avânt, apoi dă-i drumul când acul e în zona verde.',
             rounds: [
-              { name: 'Ana', dye: '#43a047' },
+              { name: 'Bunica', dye: '#43a047' },
               { name: 'Bunicul', dye: '#8e24aa' },
               { name: 'Bubu', dye: '#d32f2f' },
             ],
