@@ -102,6 +102,8 @@ export class Campaign {
       this.store.clear();
       this.save = { ...this.store.load(), introSeen: true };
       this.store.save(this.save);
+      // behind the menu, the train waits at the first station again
+      this.placeTrain(0, null);
       await this.menu();
     } else if (choice.kind === 'chapter') {
       this.replay(choice.chapter);

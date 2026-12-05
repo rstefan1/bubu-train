@@ -62,7 +62,8 @@ export class ChapterScreens {
       /** @param {MenuChoice} choice */
       const choose = choice => {
         overlay.classList.remove('is-visible');
-        setTimeout(() => { overlay.hidden = true; }, 350);
+        // (unless the menu was opened again meanwhile, e.g. right after "start over")
+        setTimeout(() => { if (!overlay.classList.contains('is-visible')) overlay.hidden = true; }, 350);
         primary.onclick = null;
         reset.onclick = null;
         resolve(choice);
