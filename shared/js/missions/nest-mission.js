@@ -18,7 +18,7 @@
 import { TAU, approach, clamp } from '../core/math.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { drawTouchNote } from '../gfx/hints.js';
-import { fillCircle } from '../gfx/shapes.js';
+import { fillCircle, fillRoundRect } from '../gfx/shapes.js';
 import { drawSwallow } from '../gfx/spring.js';
 import { SceneMission } from './scene-mission.js';
 import { starsForMistakes } from './mission.js';
@@ -282,13 +282,24 @@ export class NestMission extends SceneMission {
   drawWall(c, stage, L) {
     const left = stage.viewLeft;
     const w = stage.viewRight - left;
-    c.fillStyle = '#f1e3c6';
+    // the warm plaster of the station house, a little uneven, a few bricks showing
+    const plaster = c.createLinearGradient(0, L.eave, 0, L.ground);
+    plaster.addColorStop(0, '#f7e2b8');
+    plaster.addColorStop(1, '#ecc98f');
+    c.fillStyle = plaster;
     c.fillRect(left, stage.viewTop, w, stage.viewBottom - stage.viewTop);
     c.fillStyle = 'rgba(160,120,80,0.12)';
     for (let y = L.eave + 40; y < L.ground; y += 46) c.fillRect(left, y, w, 3);
+    for (const [u, v] of [[0.12, 0.55], [0.84, 0.3], [0.7, 0.78]]) {
+      const bx = left + w * u;
+      const by = L.eave + (L.ground - L.eave) * v;
+      for (let i = 0; i < 3; i++) fillRoundRect(c, bx + (i % 2) * 22, by + i * 16, 40, 12, 3, 'rgba(176,84,58,0.55)');
+    }
     // the eave: the roof boards over the nest
     c.fillStyle = '#8d3a2a';
     c.fillRect(left, stage.viewTop, w, L.eave - stage.viewTop);
+    c.fillStyle = 'rgba(0,0,0,0.12)';
+    for (let x = left + 30; x < left + w; x += 60) c.fillRect(x, stage.viewTop, 3, L.eave - stage.viewTop);
     c.fillStyle = '#6d2a1e';
     c.fillRect(left, L.eave - 12, w, 12);
     // the ledge the nest stands on
@@ -298,8 +309,13 @@ export class NestMission extends SceneMission {
     c.fillStyle = '#5d4037';
     c.fillRect(L.cx - lw / 2, L.ledge + L.r * 0.45, lw, L.r * 0.15);
     // the platform at the bottom
-    c.fillStyle = '#9e9e9e';
+    const platform = c.createLinearGradient(0, L.ground, 0, stage.viewBottom);
+    platform.addColorStop(0, '#b0b0b0');
+    platform.addColorStop(1, '#8f8f8f');
+    c.fillStyle = platform;
     c.fillRect(left, L.ground, w, stage.viewBottom - L.ground);
+    c.fillStyle = '#fdd835';
+    c.fillRect(left, L.ground + 18, w, 6);
   }
 
   /**
