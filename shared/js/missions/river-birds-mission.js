@@ -2,15 +2,17 @@
  * @file Travel mission "the birds of the Danube" (Fetești → Cernavodă,
  * over the Borcea, across the island between the arms and over the Danube).
  *
- * On the banks between the bridges stand the birds of the river: a grey
- * heron on its long legs, a swan at the water's edge, a mallard. Touching
+ * On the banks between the bridges stand the birds of the river, each in
+ * its real size against the train: a grey heron and a white stork on their
+ * long legs, a pelican, a swan at the water's edge, a cormorant drying its
+ * wings, a mallard. Touching
  * one takes its photo: a white flash, and a snapshot of that moment of the
  * game lands in a little album in the corner. The birds stand on the land
  * between the bridges (never in the middle of a bridge), and the train waits
  * for each one (see RoadsideMission).
  *
  * Configuration (besides RoadsideMission's):
- *   birds      the birds in order: 'heron' | 'swan' | 'duck'
+ *   birds      the birds in order (see drawRiverBird)
  */
 
 import { fillRoundRect } from '../gfx/shapes.js';
@@ -22,11 +24,13 @@ const SHOT_W = 300;
 const SHOT_H = 210;
 const THUMB_W = 150;
 const THUMB_H = 105;
+/** How high the middle of each bird is above its feet (at size 1). */
+const MIDDLE = { heron: 58, stork: 58, pelican: 44, swan: 30, cormorant: 48, duck: 18 };
 
 export class RiverBirdsMission extends RoadsideMission {
   /**
    * @param {import('./mission.js').MissionContext} ctx
-   * @param {import('./roadside-mission.js').RoadsideConfig & {birds: Array<'heron' | 'swan' | 'duck'>}} config
+   * @param {import('./roadside-mission.js').RoadsideConfig & {birds: import('../gfx/summer.js').RiverBird[]}} config
    */
   constructor(ctx, config) {
     super(ctx, config);
@@ -52,14 +56,26 @@ export class RiverBirdsMission extends RoadsideMission {
     return { kind: this.config.birds[index % this.config.birds.length] };
   }
 
-  /** How big the birds are drawn (bigger on phones). */
+  /**
+   * How big the birds are drawn: the heron about half as tall as a coach
+   * (a little bigger on phones, still smaller than the train).
+   */
   get size() {
-    return Math.max(1.6, this.ctx.stage.ui * 1.3);
+    return Math.max(0.85, this.ctx.stage.ui * 0.62);
+  }
+
+  /**
+   * The birds stand a little out in the field, clear of the rails (but above
+   * the bottom of a low screen).
+   * @param {import('./roadside-mission.js').Thing} th
+   */
+  yOf(th) {
+    return Math.min(super.yOf(th) + 50, this.ctx.stage.viewBottom - 30);
   }
 
   /** @param {import('./roadside-mission.js').Thing} th */
   centerOf(th) {
-    return { x: this.xOf(th), y: this.yOf(th) - (th.data.kind === 'heron' ? 60 : 30) * this.size };
+    return { x: this.xOf(th), y: this.yOf(th) - (MIDDLE[th.data.kind] ?? 40) * this.size };
   }
 
   /** @param {import('./roadside-mission.js').Thing} th */
