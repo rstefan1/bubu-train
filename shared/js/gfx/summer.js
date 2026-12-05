@@ -287,6 +287,103 @@ export function drawSeagull(c, x, y, s, flap, outline = false) {
 }
 
 /**
+ * A herring gull flying, seen from the side, close by: white head and body,
+ * pale grey wings with black tips and white spots, a yellow beak with its
+ * red spot, a black eye. It faces left (mirror it to face right).
+ * About 70 units from beak to tail at s = 1.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} x
+ * @param {number} y
+ * @param {number} s
+ * @param {number} flap   0..1, how far the wings are up
+ */
+export function drawGull(c, x, y, s, flap) {
+  c.save();
+  c.translate(x, y);
+  c.scale(s, s);
+  const up = (flap - 0.5) * 2;   // −1 (down) … 1 (up)
+  // the far wing, behind the body (darker)
+  drawGullWing(c, up, '#90a4ae', 0.85);
+  // the tail
+  c.fillStyle = '#ffffff';
+  c.beginPath();
+  c.moveTo(14, -5);
+  c.lineTo(34, -6);
+  c.lineTo(34, 2);
+  c.lineTo(14, 5);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#263238';
+  c.fillRect(31, -6, 3, 8);
+  // the body and the head
+  c.fillStyle = '#ffffff';
+  c.beginPath();
+  c.ellipse(0, 0, 21, 8.5, -0.05, 0, TAU);
+  c.fill();
+  c.beginPath();
+  c.arc(-20, -5, 7.5, 0, TAU);
+  c.fill();
+  c.strokeStyle = 'rgba(96,125,139,0.55)';
+  c.lineWidth = 1.2;
+  c.beginPath();
+  c.ellipse(0, 0, 21, 8.5, -0.05, 0.2, Math.PI - 0.2);
+  c.stroke();
+  // the beak, its red spot, the eye
+  c.fillStyle = '#fbc02d';
+  c.beginPath();
+  c.moveTo(-26, -7);
+  c.lineTo(-37, -4);
+  c.lineTo(-26, -2);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#e53935';
+  c.beginPath();
+  c.arc(-32, -3.6, 1.4, 0, TAU);
+  c.fill();
+  c.fillStyle = '#212121';
+  c.beginPath();
+  c.arc(-22, -7, 1.6, 0, TAU);
+  c.fill();
+  // the near wing, over the body
+  drawGullWing(c, up, '#b0bec5', 1);
+  c.restore();
+}
+
+/**
+ * One wing of a gull (see drawGull), from the shoulder up or down to the tip.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} up      −1 … 1
+ * @param {string} color
+ * @param {number} reach   how long it looks (the far wing is foreshortened)
+ */
+function drawGullWing(c, up, color, reach) {
+  const tipX = 18 * reach;
+  const tipY = -34 * up * reach;
+  const midY = -16 * up * reach;
+  c.fillStyle = color;
+  c.beginPath();
+  c.moveTo(-10, -3);
+  c.quadraticCurveTo(-6, midY - 2, tipX - 6, tipY);
+  c.lineTo(tipX + 6, tipY + 3 * Math.sign(up || 1));
+  c.quadraticCurveTo(12, midY + 4, 10, -2);
+  c.closePath();
+  c.fill();
+  // the black tip with a white spot
+  c.fillStyle = '#263238';
+  c.beginPath();
+  c.moveTo(tipX - 6, tipY);
+  c.lineTo(tipX + 6, tipY + 3 * Math.sign(up || 1));
+  c.lineTo(tipX + 4, tipY + 12 * up * reach * 0.5 + 2);
+  c.lineTo(tipX - 4, tipY + 10 * up * reach * 0.5 + 1);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#ffffff';
+  c.beginPath();
+  c.arc(tipX, tipY + 3 * up * reach + 1, 1.6, 0, TAU);
+  c.fill();
+}
+
+/**
  * A watermelon lying on the ground, its bottom on (x, y).
  * @param {CanvasRenderingContext2D} c
  * @param {number} x

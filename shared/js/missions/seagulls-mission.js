@@ -3,8 +3,9 @@
  * the port city and over the Danube–Black Sea Canal).
  *
  * Bubu eats a sandwich at her window, and the seagulls of the port want
- * it. One at a time, a seagull glides in from the sky, slowly, towards
- * Bubu's window. A touch on it shoos it away (it flies off, squawking). One
+ * it. One at a time, a seagull glides in, slowly, towards Bubu's window,
+ * each from another part of the sky (from ahead, from high above, from
+ * behind the train), so the child has to look around. A touch on it shoos it away (it flies off, squawking). One
  * that reaches the window snatches a bite (a gentle mistake: Bubu is sad
  * for a moment) and flies away too. Nothing is a test of speed: a seagull
  * takes several seconds to come.
@@ -17,7 +18,7 @@
 import { clamp } from '../core/math.js';
 import { Particles } from '../gfx/particles.js';
 import { fillRoundRect, glow } from '../gfx/shapes.js';
-import { drawSeagull } from '../gfx/summer.js';
+import { drawGull } from '../gfx/summer.js';
 import { TRACK_Y } from '../world/track.js';
 import { fillTextIcons } from '../ui/icons.js';
 import { Mission, starsForMistakes } from './mission.js';
@@ -27,6 +28,13 @@ const COME = 6.5;
 const GO = 1.2;
 /** Seconds between a seagull leaving and the next coming. */
 const BETWEEN = 1.4;
+
+/**
+ * Where the seagulls come from, one after another: a share of the width of
+ * the screen (−: beyond the left edge, >1: beyond the right edge) and of the
+ * height of the sky above Bubu (0: just under the HUD, 1: Bubu's height).
+ */
+const ENTRIES = [[1.1, 0.15], [0.35, -0.25], [-0.1, 0.3], [1.1, 0.7], [0.7, -0.25], [-0.1, 0.05]];
 
 /**
  * @typedef {{from: {x: number, y: number}, t: number, state: 'coming' | 'shooed' | 'snatched', leftAt: {x: number, y: number}, goneT: number}} Gull
@@ -77,13 +85,16 @@ export class SeagullsMission extends Mission {
   at(g) {
     const b = this.bubu;
     if (g.state !== 'coming') {
-      // away, up and to the right
+      // away, up and back the way it came
       const u = g.goneT / GO;
-      return { x: g.leftAt.x + u * 500, y: g.leftAt.y - u * 420 };
+      const dir = g.from.x < b.x ? -1 : 1;
+      return { x: g.leftAt.x + dir * u * 500, y: g.leftAt.y - u * 420 };
     }
     const u = clamp(g.t / COME, 0, 1);
-    // along a gentle curve, with a little rise and fall of the glide
-    const x = g.from.x + (b.x + 30 - g.from.x) * u;
+    // along a gentle curve, with a little rise and fall of the glide, to the side of the
+    // window it comes from
+    const side = g.from.x < b.x ? -30 : 30;
+    const x = g.from.x + (b.x + side - g.from.x) * u;
     const y = g.from.y + (b.y - 60 - g.from.y) * (u * u) + Math.sin(g.t * 2.2) * 18;
     return { x, y };
   }
@@ -135,7 +146,11 @@ export class SeagullsMission extends Mission {
       if (this.nextIn <= 0) {
         this.came += 1;
         const top = stage.toStage(0, this.ctx.hud.hudBottom).y + 80;
-        this.gull = { from: { x: stage.viewRight + 60, y: Math.max(top, this.bubu.y - 380) }, t: 0, state: 'coming', leftAt: { x: 0, y: 0 }, goneT: 0 };
+        const [ex, ey] = ENTRIES[(this.came - 1) % ENTRIES.length];
+        const w = stage.viewRight - stage.viewLeft;
+        const low = this.bubu.y - 120;
+        const from = { x: stage.viewLeft + w * ex, y: ey < 0 ? stage.viewTop - 60 : top + (low - top) * ey };
+        this.gull = { from, t: 0, state: 'coming', leftAt: { x: 0, y: 0 }, goneT: 0 };
       }
     }
     const over = !this.gull && this.came >= this.config.count;
@@ -158,7 +173,14 @@ export class SeagullsMission extends Mission {
     if (g) {
       const q = this.at(g);
       if (g.state === 'coming') glow(c, q.x, q.y, 90 * ui, `rgba(255,236,150,${0.3 + 0.15 * Math.sin(this.time * 6)})`, 'rgba(255,236,150,0)');
-      drawSeagull(c, q.x, q.y, this.size, (Math.sin(this.time * (g.state === 'coming' ? 5 : 12)) + 1) / 2, true);
+      // it faces the way it flies (drawn facing left)
+      const b = this.bubu;
+      const toLeft = g.state === 'coming' ? g.from.x > b.x : g.from.x < b.x;
+      c.save();
+      c.translate(q.x, q.y);
+      if (!toLeft) c.scale(-1, 1);
+      drawGull(c, 0, 0, this.size * 0.9, (Math.sin(this.time * (g.state === 'coming' ? 5 : 12)) + 1) / 2);
+      c.restore();
     }
     this.particles.draw(c);
     if (this.biteT < 1.6) {
