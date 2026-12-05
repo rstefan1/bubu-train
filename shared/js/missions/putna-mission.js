@@ -21,6 +21,7 @@ import { drawFir, fillCircle, fillRoundRect, fillStar, glow } from '../gfx/shape
 import { drawBubuHat } from '../gfx/hats.js';
 import { drawBubu } from '../train/bubu.js';
 import { SceneMission } from './scene-mission.js';
+import { drawFirSprite, firScaleOf } from '../gfx/fir-sprites.js';
 
 /** Where the baubles hang on the big tree, as fractions of its height (x from the axis, y from the top). */
 /** Baubles hung with every touch (the tree is decorated in a few touches). */
@@ -195,7 +196,9 @@ export class PutnaMission extends SceneMission {
       c.closePath();
       c.fill();
     }
-    for (let x = L.left + 20; x < L.right; x += 70) drawFir(c, x, L.ground - 140 * L.k + Math.sin(x / 260) * -40 * L.k, 60 * L.k, { color: '#3d6b5a', shade: '#335a4c', snowy: true });
+    // (a row of firs drawn in every frame: copied from sprites, see gfx/fir-sprites.js)
+    const firScale = firScaleOf(c);
+    for (let x = L.left + 20; x < L.right; x += 70) drawFirSprite(c, firScale, x, L.ground - 140 * L.k + Math.sin(x / 260) * -40 * L.k, 60 * L.k, { color: '#3d6b5a', shade: '#335a4c', snowy: true });
     // the monastery's white wall
     c.fillStyle = '#f4f1ea';
     c.fillRect(L.left, L.ground - 90 * L.k, L.right - L.left, 90 * L.k);
