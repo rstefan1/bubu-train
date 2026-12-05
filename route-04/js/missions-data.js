@@ -94,7 +94,7 @@ export const EASTER_MISSIONS = {
     {
       segment: 5,
       from: 0.02,
-      to: 0.99,
+      to: 0.3,
       type: 'flashlight',
       config: {
         id: 'flashlight-lambs',
@@ -105,6 +105,26 @@ export const EASTER_MISSIONS = {
         mode: 'stop',
         doneText: 'Toți mieii sunt în tren. Ciobanul îi așteaptă la Anina!',
         fact: 'Tunelul de la Gârliște are 660 de metri: e cel mai lung de pe linie. În pereții tunelurilor sunt nișe în care muncitorii se puteau feri de tren.',
+      },
+    },
+    // after the long tunnel: the shepherds' flocks graze on the slopes, and some sheep stand
+    // on the line (between the viaduct and the last tunnel, never on them)
+    {
+      segment: 5,
+      from: 0.3,
+      to: 0.97,
+      type: 'animals',
+      config: {
+        id: 'sheep-anina',
+        title: 'Turmele de pe linie',
+        text: 'Ciobanii au scos oile la păscut, iar unele au ieșit pe linie! Când vezi o turmă, apasă „Fluieră!”, ca oile să se dea la o parte.',
+        speed: 420,
+        animals: [
+          { emoji: '🐑', name: 'O turmă de oi', kind: 'sheep', count: 3, at: 0.38 },
+          { emoji: '🐑', name: 'O turmă de oi', kind: 'sheep', count: 4, at: 0.6 },
+          { emoji: '🐑', name: 'O turmă de oi', kind: 'sheep', count: 4, at: 0.8 },
+        ],
+        fact: 'Primăvara, ciobanii urcă turmele pe pășunile din munți, unde stau toată vara. Câinii lor ciobănești le păzesc de lupi și de urși.',
       },
     },
   ],

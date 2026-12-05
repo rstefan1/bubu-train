@@ -29,6 +29,7 @@ import { GameState } from '../../shared/js/game/state.js';
 import { Journey } from '../../shared/js/journey/journey.js';
 import { Route } from '../../shared/js/journey/route.js';
 import { MissionDirector } from '../../shared/js/missions/director.js';
+import { AnimalsOnLineMission } from '../../shared/js/missions/animals-on-line-mission.js';
 import { ArchesMission } from '../../shared/js/missions/arches-mission.js';
 import { PhotoMission } from '../../shared/js/missions/photo-mission.js';
 import { SandMission } from '../../shared/js/missions/sand-mission.js';
@@ -66,6 +67,7 @@ iconizeTree();
 
 /** Mission types used by the Easter journey. */
 const MISSION_TYPES = {
+  animals: AnimalsOnLineMission,
   arches: ArchesMission,
   photo: PhotoMission,
   sand: SandMission,
