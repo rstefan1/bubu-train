@@ -68,8 +68,8 @@ export const HARVEST_MISSIONS = {
       type: 'raft',
       config: {
         id: 'raft-olt',
-        title: 'Cu pluta pe Olt',
-        text: 'Pe Olt, chiar lângă linie, coboară plutele! Bubu încearcă una. Mișcă degetul stânga-dreapta ca să ocolești stâncile.',
+        title: 'Frunzele de pe Olt',
+        text: 'Pe Olt plutesc frunze aurii, iar Bubu coboară râul cu pluta. Mișcă degetul stânga-dreapta ca să strângi cât mai multe frunze, dar ferește-te de stânci!',
         rocks: 12,
         fact: 'Defileul Oltului desparte munții Carpați. Pe vremuri, plutașii coborau pe Olt bușteni legați între ei, ca pe niște plute uriașe.',
       },
@@ -99,9 +99,9 @@ export const HARVEST_MISSIONS = {
       config: {
         id: 'garland-fair',
         title: 'Ghirlandele târgului',
-        text: 'Oamenii din târg au atârnat ghirlande cu stegulețe. Culorile se repetă, dar ultimul steguleț lipsește. Alege culoarea care vine la rând!',
+        text: 'Oamenii din târg au atârnat ghirlande cu stegulețe, fiecare de o singură culoare. Ultimul steguleț lipsește: alege-l pe cel de aceeași culoare!',
         count: 4,
-        patterns: [['red', 'yellow'], ['blue', 'green', 'green'], ['yellow', 'red', 'blue'], ['green', 'green', 'red']],
+        patterns: [['red'], ['blue'], ['yellow'], ['green']],
         doneText: 'Ghirlandele sunt gata. Târgul ne așteaptă!',
         fact: 'Călimăneștiul e o stațiune cu ape minerale calde. Oamenii vin aici din toată țara să se odihnească și să se plimbe pe malul Oltului.',
       },

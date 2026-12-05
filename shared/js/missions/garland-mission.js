@@ -3,20 +3,24 @@
  * the spa town, where the autumn fair is being got ready).
  *
  * By the line, the people of the fair have hung garlands of little flags
- * between two poles, the colours in a pattern that repeats (red, yellow,
- * red, yellow…). The last flag of each garland is missing: the child picks
- * its colour with the round buttons, drawn as flags. The right flag flies up
+ * between two poles, the colours in a pattern that repeats (one colour all
+ * along, or red, yellow, red, yellow…). The last flag of each garland is
+ * missing: the child picks its colour with the round buttons, drawn as
+ * flags, among more colours than the garlands use. The right flag flies up
  * into its place; a wrong one is a gentle mistake. The garlands are low,
  * well under the windows of the train.
  *
  * Configuration (besides RoadsideMission's):
- *   patterns   one per garland: the colours that repeat ('red' | 'yellow' | 'blue' | 'green')
+ *   patterns   one per garland: the colours that repeat (a key of COLORS); one colour
+ *              alone makes a garland all of that colour
  */
 
 import { clamp } from '../core/math.js';
 import { ROADSIDE_FAR_BANK, RoadsideMission } from './roadside-mission.js';
 
-const COLORS = { red: '#e53935', yellow: '#fdd835', blue: '#1e88e5', green: '#43a047' };
+const COLORS = {
+  red: '#e53935', orange: '#fb8c00', yellow: '#fdd835', green: '#43a047', blue: '#1e88e5', purple: '#8e24aa',
+};
 /** Flags shown on a garland before the missing one. */
 const SHOWN = 5;
 /** Units between two flags (before scaling). */
