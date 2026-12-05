@@ -78,6 +78,8 @@ const MIX = {
   owl: -13, crow: -16, twig: -17,
   // the sounds of the winter forest in the mountains
   woodpecker: -15, jay: -17, bullfinch: -16, snowPlop: -15, fox: -16,
+  // the tunnel of the bats: their squeaks and wings close by, water dripping far in the dark
+  batSqueak: -9, batWings: -8, drip: -14,
 };
 /** The effects that lower the music while they play, and for how long (seconds). */
 const DUCK = { success: 1, chime: 1.6, chapterEnd: 2, finale: 3, star: 0.5 };
@@ -431,6 +433,29 @@ const SOUNDS = {
       const base = 3000 + Math.random() * 600;
       sweep(ctx, out, { t: t + i * 0.11, from: base, to: base * 1.45, slide: 0.05, level: 0.06, length: 0.07, attack: 0.01 });
     }
+  },
+  /**
+   * A bat waking up: a quick run of very short, high squeaks, each falling
+   * a little (real bats are higher still: this is the part children hear).
+   */
+  batSqueak(ctx, out, t) {
+    const n = 3 + Math.floor(Math.random() * 2);
+    for (let i = 0; i < n; i++) {
+      const base = 4200 + Math.random() * 900;
+      sweep(ctx, out, { t: t + i * 0.075, from: base, to: base * 0.7, slide: 0.035, level: 0.06, length: 0.045, attack: 0.004 });
+    }
+  },
+  /** A bat flying off: its leathery wings, a quick flutter that goes away. */
+  batWings(ctx, out, t) {
+    for (let i = 0; i < 8; i++) {
+      const level = 0.11 * (1 - i / 9);
+      noisePuff(ctx, out, { t: t + i * 0.085, length: 0.06, level, type: 'bandpass', from: 1500, to: 700, q: 1.2, attack: 0.01 });
+    }
+  },
+  /** A drop of water falling from the vault of the tunnel into a puddle: a bright "plink". */
+  drip(ctx, out, t) {
+    const base = 1300 + Math.random() * 500;
+    sweep(ctx, out, { t, from: base, to: base * 2.1, slide: 0.05, level: 0.08, length: 0.12, attack: 0.002 });
   },
   /** Snow dug or a gift landing in the snow: a soft crunch. */
   crunch(ctx, out, t) {

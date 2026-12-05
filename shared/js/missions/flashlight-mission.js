@@ -17,6 +17,10 @@
  *           find is on one screen (e.g. lambs hiding in the niches of the
  *           wall, which hop into the train when found).
  *
+ * Sounds: water drips now and then from the vault in the dark; a bat
+ * squeaks as soon as the beam touches it, and flutters its wings when it
+ * flies away.
+ *
  * Help: the beam starts in the middle with a note "Mișcă lanterna"; if
  * nothing is found for a while, the nearest hidden thing shows itself a
  * little (two eyes glint, a bat squeaks): each such help costs a star, never
@@ -51,6 +55,9 @@ const CRAWL = 190;
 /** Width of a stone of the wall, and of the repeating piece of wall. */
 const STONE = 90;
 const WALL_TILE = 720;
+/** Seconds between two drops of water dripping in the tunnel (least, and random extra). */
+const DRIP_EVERY = 2.5;
+const DRIP_EXTRA = 3;
 /** Size of the darkness picture, in pixels (blurry on purpose: it is a soft light). */
 const DARK_PX = 128;
 
@@ -60,6 +67,7 @@ const DARK_PX = 128;
  * @property {number} v        0..1, from the vault (0) to the floor (1)
  * @property {boolean} found
  * @property {number} dwell    seconds the beam has rested on it
+ * @property {boolean} woken   the beam has touched it (a bat squeaks once)
  * @property {number} t        seconds since it was found
  * @property {number} phase
  *
@@ -97,6 +105,8 @@ export class FlashlightMission extends Mission {
     /** @type {number[]} where the niches of the wall are (stop), 0..1 across the screen */
     this.niches = [];
     this.particles = new Particles();
+    /** Seconds until the next drop of water drips. */
+    this.dripIn = 1.5;
     /** @type {{x0: number, x1: number} | null} */
     this.tunnel = null;
     /** @type {TrainPace | null} */
@@ -126,7 +136,7 @@ export class FlashlightMission extends Mission {
       this.hidden.push({
         u: crawl ? 900 + i * 820 + (i % 2) * 140 : taken[i],
         v: crawl ? 0.06 : 0.72,
-        found: false, dwell: 0, t: 0, phase: i * 1.7,
+        found: false, dwell: 0, woken: false, t: 0, phase: i * 1.7,
       });
     }
     this.ctx.hud.setCounter(this.icon, 0, n);
@@ -198,6 +208,7 @@ export class FlashlightMission extends Mission {
       return;
     }
     for (const h of this.hidden) if (h.found) h.t += dt;
+    this.drip(dt);
     if (this.config.mode === 'crawl') this.slide(dt);
     this.look(dt);
   }
@@ -208,6 +219,19 @@ export class FlashlightMission extends Mission {
     const a = this.area;
     this.beam = { x: (a.left + a.right) / 2, y: a.top + a.h * 0.45 };
     this.sound('whoosh');
+  }
+
+  /**
+   * Water drips from the vault now and then, somewhere in the dark.
+   * @private
+   * @param {number} dt
+   */
+  drip(dt) {
+    this.dripIn -= dt;
+    if (this.dripIn > 0) return;
+    this.dripIn = DRIP_EVERY + Math.random() * DRIP_EXTRA;
+    const a = this.area;
+    this.sound('drip', a.left + Math.random() * (a.right - a.left));
   }
 
   /**
@@ -241,6 +265,11 @@ export class FlashlightMission extends Mission {
       const q = this.at(h);
       const lit = Math.hypot(q.x - this.beam.x, q.y - this.beam.y) < reach;
       h.dwell = lit ? h.dwell + dt : Math.max(0, h.dwell - dt * 2);
+      // a bat in the light wakes up with a squeak (once), before it is found
+      if (lit && !h.woken) {
+        h.woken = true;
+        if (this.config.finds === 'bats') this.sound('batSqueak', q.x);
+      }
       if (h.dwell >= DWELL) this.found(h);
     }
     if (this.idle > HELP_AFTER && !this.helping) {
@@ -250,7 +279,7 @@ export class FlashlightMission extends Mission {
         this.helping = onScreen[0];
         this.helps += 1;
         this.idle = 0;
-        this.sound('chirp', this.at(this.helping).x);
+        this.sound(this.config.finds === 'bats' ? 'batSqueak' : 'chirp', this.at(this.helping).x);
       }
     }
   }
@@ -266,7 +295,7 @@ export class FlashlightMission extends Mission {
     if (this.helping === h) this.helping = null;
     const q = this.at(h);
     this.particles.burst(q.x, q.y, SPARKS, 16, 220);
-    this.sound(this.config.finds === 'bats' ? 'whoosh' : 'hop', q.x);
+    this.sound(this.config.finds === 'bats' ? 'batWings' : 'hop', q.x);
     this.sound('collect', q.x);
     const n = this.foundCount;
     this.ctx.hud.setCounter(this.icon, n, this.hidden.length);
