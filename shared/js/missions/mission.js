@@ -86,6 +86,14 @@ export class Mission {
   }
 
   /**
+   * True while the mission's picture covers the whole screen, so the world
+   * behind it need not be drawn (see SceneMission).
+   */
+  get coversWorld() {
+    return false;
+  }
+
+  /**
    * Starts the mission.
    * @param {{duration?: number, window?: {from: number, to: number}}} [hints]
    *        travel missions: expected play seconds, and the window in the segment

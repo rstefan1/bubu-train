@@ -278,7 +278,8 @@ function render() {
   ctx.beginPath();
   ctx.rect(stage.viewLeft, stage.viewTop, stage.viewRight - stage.viewLeft, stage.viewBottom - stage.viewTop);
   ctx.clip();
-  world.draw(ctx);
+  // (behind a mission's full-screen scene the world is not seen: it is not drawn)
+  if (!director.coversWorld) world.draw(ctx);
   director.draw(ctx);
   ctx.restore();
 }
