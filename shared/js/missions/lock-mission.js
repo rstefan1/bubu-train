@@ -18,6 +18,7 @@
  *   doneText
  */
 
+import { drawLandscape } from '../gfx/scenes/scenery.js';
 import { TAU, clamp } from '../core/math.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { drawTouchNote } from '../gfx/hints.js';
@@ -233,18 +234,31 @@ export class LockMission extends SceneMission {
     c.save();
     c.globalAlpha = this.fade;
     // the sky and the stone banks
-    c.fillStyle = '#a5dcf7';
-    c.fillRect(L.left, stage.viewTop, L.W, stage.viewBottom - stage.viewTop);
+    drawLandscape(c, stage, 'summer', ch.top - 18, { flowers: false });
     const stone = '#9e9e9e';
     const lowY = this.levelY(LOW);
     const highY = this.levelY(HIGH);
     const ground = ch.bottom + 30;
+    // the far stone walls of the canal and the chamber, in blocks
+    c.fillStyle = '#bdb3a0';
+    c.fillRect(L.left, ch.top - 2, L.W, ground - ch.top);
+    c.fillStyle = 'rgba(70,55,40,0.12)';
+    c.fillRect(ch.x0, ch.top - 2, ch.x1 - ch.x0, ground - ch.top);
+    c.fillStyle = 'rgba(90,75,55,0.22)';
+    for (let y = ch.top + 26, row = 0; y < ground; y += 28, row++) {
+      c.fillRect(L.left, y, L.W, 2);
+      for (let x = L.left + (row % 2) * 40; x < L.right; x += 80) c.fillRect(x, y - 26, 2, 26);
+    }
     // the low canal (left), the high canal (right), the chamber
     c.fillStyle = '#4fa3d9';
     c.fillRect(L.left, lowY, ch.x0 - L.left, ground - lowY);
     c.fillRect(ch.x1, highY, L.right - ch.x1, ground - highY);
-    c.fillStyle = stone;
+    const quay = c.createLinearGradient(0, ground, 0, stage.viewBottom);
+    quay.addColorStop(0, '#a8a8a8');
+    quay.addColorStop(1, '#8a8a8a');
+    c.fillStyle = quay;
     c.fillRect(L.left, ground, L.W, stage.viewBottom - ground);
+    c.fillStyle = stone;
     c.fillRect(ch.x1, highY + (ground - highY) * 0.6, L.right - ch.x1, ground);
     c.fillStyle = '#7cb342';
     c.fillRect(L.left, ch.top - 18, ch.x0 - L.left - 14, 18);
