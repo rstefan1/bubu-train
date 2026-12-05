@@ -222,16 +222,36 @@ export class EggTappingMission extends SceneMission {
     c.fillStyle = '#5d4037';
     fillTextIcons(c, 'Tu', ownX + back, L.cy + L.r * 1.4);
     fillTextIcons(c, other.name, otherX, L.cy + L.r * 1.4);
-    if (result) {
-      c.font = `800 ${Math.round(34 * stage.ui)}px "Baloo 2", system-ui, sans-serif`;
-      const said = this.outcome === 'won' ? 'Hristos a înviat! — Adevărat a înviat!' : this.outcome === 'soft' ? 'Mai tare!' : 'Mai încet!';
-      c.fillStyle = this.outcome === 'won' ? '#fff59d' : '#ffccbc';
-      fillTextIcons(c, said, L.cx, L.cy - L.r * 1.75);
-    }
+    if (result) this.drawSaying(c, L);
     this.drawGauge(c, L);
     this.particles.draw(c);
     if (!this.touched) drawTouchNote(c, stage, L.cx, L.cy - L.r * 1.45, 'Ține apăsat, apoi dă drumul');
     c.restore();
+  }
+
+  /**
+   * What is said over the eggs: the Easter greeting and its answer on two
+   * lines (one line does not fit on a phone held upright), or "Mai tare!" /
+   * "Mai încet!". The text shrinks to fit between the left edge and the gauge.
+   * @private
+   * @param {CanvasRenderingContext2D} c
+   * @param {EggTappingMission['layout']} L
+   */
+  drawSaying(c, L) {
+    const won = this.outcome === 'won';
+    const lines = won ? ['Hristos a înviat!', 'Adevărat a înviat!'] : [this.outcome === 'soft' ? 'Mai tare!' : 'Mai încet!'];
+    const font = (/** @type {number} */ px) => `800 ${Math.round(px)}px "Baloo 2", system-ui, sans-serif`;
+    let size = 34 * this.ctx.stage.ui;
+    c.font = font(size);
+    const half = Math.min(L.cx - L.left, L.gauge.x - L.gauge.w / 2 - 12 - L.cx) - 16;
+    const widest = Math.max(...lines.map(t => c.measureText(t).width));
+    if (widest / 2 > half) {
+      size *= (2 * half) / widest;
+      c.font = font(size);
+    }
+    c.fillStyle = won ? '#fff59d' : '#ffccbc';
+    const bottom = L.cy - L.r * 1.75;
+    lines.forEach((t, i) => fillTextIcons(c, t, L.cx, bottom - (lines.length - 1 - i) * size * 1.2));
   }
 
   /**
