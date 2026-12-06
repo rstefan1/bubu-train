@@ -26,6 +26,7 @@ import { TAU, approach, clamp } from '../core/math.js';
 import { drawBauble, drawGarland } from '../gfx/ornaments.js';
 import { fillCircle, glow } from '../gfx/shapes.js';
 import { drawBubuHat } from '../gfx/hats.js';
+import { firScaleOf } from '../gfx/fir-sprites.js';
 import { drawBubu } from './bubu.js';
 import { CAR_PAINTERS, WHEEL_R } from './cars.js';
 import { paintDecor } from './loco-decor.js';
@@ -740,27 +741,13 @@ export class TrainRenderer {
   drawWheels(c, f) {
     const angle = f.distance / WHEEL_R;
     const y = f.railY - WHEEL_R;
+    const sprite = wheelSprite(firScaleOf(c), angle);
+    const k = 1 / sprite.ratio;
+    const w = sprite.canvas.width * k;
+    const h = sprite.canvas.height * k;
     for (const car of this.cars) {
       const ox = f.frontX + car.left;
-      for (const wx of car.geo.wheels) {
-        const x = ox + wx;
-        c.fillStyle = '#2b2f38';
-        fillCircle(c, x, y, WHEEL_R);
-        c.fillStyle = '#8b95a5';
-        fillCircle(c, x, y, WHEEL_R - 4);
-        // spokes turn with the distance travelled
-        c.strokeStyle = '#4a5160';
-        c.lineWidth = 3;
-        c.beginPath();
-        for (let k = 0; k < 3; k++) {
-          const a = angle + (k * TAU) / 3;
-          c.moveTo(x, y);
-          c.lineTo(x + Math.cos(a) * (WHEEL_R - 4), y + Math.sin(a) * (WHEEL_R - 4));
-        }
-        c.stroke();
-        c.fillStyle = '#2b2f38';
-        fillCircle(c, x, y, 3.5);
-      }
+      for (const wx of car.geo.wheels) c.drawImage(sprite.canvas, ox + wx - WHEEL_HALF, y - WHEEL_HALF, w, h);
     }
   }
 
@@ -820,4 +807,62 @@ export class TrainRenderer {
       c.restore();
     }
   }
+}
+
+// ------------------------------------------------------------------ wheels
+
+/** Pictures of a wheel per turn of its spokes (three spokes: a third of a turn). */
+const WHEEL_FRAMES = 40;
+/** Half the side of a wheel's picture (stage units): the wheel and a margin for its edge. */
+const WHEEL_HALF = WHEEL_R + 2;
+
+/**
+ * The pictures of a wheel already painted, by density: a wheel is copied
+ * in one call instead of being drawn in a dozen (a long train has dozens
+ * of wheels, in every frame).
+ * @type {Map<number, Array<{canvas: HTMLCanvasElement, ratio: number} | undefined>>}
+ */
+const wheelSprites = new Map();
+
+/**
+ * The picture of a wheel turned by `angle`, painted at a density.
+ * @param {number} ratio  device pixels per stage unit (see firScaleOf)
+ * @param {number} angle  radians
+ */
+function wheelSprite(ratio, angle) {
+  let frames = wheelSprites.get(ratio);
+  if (!frames) wheelSprites.set(ratio, (frames = []));
+  const third = TAU / 3;
+  const i = Math.round((((angle % third) + third) % third) / third * WHEEL_FRAMES) % WHEEL_FRAMES;
+  let sprite = frames[i];
+  if (!sprite) {
+    const painted = createOffscreen({ x: -WHEEL_HALF, y: -WHEEL_HALF, width: 2 * WHEEL_HALF, height: 2 * WHEEL_HALF, ratio });
+    paintWheel(painted.ctx, (i / WHEEL_FRAMES) * third);
+    sprite = frames[i] = { canvas: painted.canvas, ratio };
+  }
+  return sprite;
+}
+
+/**
+ * A wheel at (0, 0): the tyre, the disc, three spokes and the hub.
+ * @param {CanvasRenderingContext2D} c
+ * @param {number} angle
+ */
+function paintWheel(c, angle) {
+  c.fillStyle = '#2b2f38';
+  fillCircle(c, 0, 0, WHEEL_R);
+  c.fillStyle = '#8b95a5';
+  fillCircle(c, 0, 0, WHEEL_R - 4);
+  // spokes turn with the distance travelled
+  c.strokeStyle = '#4a5160';
+  c.lineWidth = 3;
+  c.beginPath();
+  for (let k = 0; k < 3; k++) {
+    const a = angle + (k * TAU) / 3;
+    c.moveTo(0, 0);
+    c.lineTo(Math.cos(a) * (WHEEL_R - 4), Math.sin(a) * (WHEEL_R - 4));
+  }
+  c.stroke();
+  c.fillStyle = '#2b2f38';
+  fillCircle(c, 0, 0, 3.5);
 }
