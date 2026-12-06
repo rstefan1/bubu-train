@@ -142,7 +142,9 @@ const REWASHES_PER_FRAME = 1;
  * @property {HTMLCanvasElement | null} lights
  * @property {{canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, key: string, tint: Tint | null} | null} tinted
  *           the body washed with the layer's tint (far and mid layers; see "Haze" above)
+ * @property {boolean} near      a tile of the near layer (its tinted copy is made only when needed)
  * @property {number} usedIn     the last frame it was on screen
+ * @property {number} tintedIn   the last frame its tinted copy was drawn
  * @property {number} keepUntil  painted ahead: kept at least until this frame
  */
 
@@ -273,7 +275,9 @@ export class Landscape {
       // the tinted copies, straight onto the screen (see "Haze" above)
       const tint = tintOf(washes);
       for (const t of tiles) this.drawTileBody(c, layer, t, view.cover, tint);
-    } else if (layer.id === 'near' && extras.narrow && (nearTint = tintOf(washes))) {
+    } else if (layer.id === 'near' && extras.narrow && (view.cover <= 0.001 || view.cover >= 0.999) && (nearTint = tintOf(washes))) {
+      // (not while the ground turns white: both versions of the tiles are on
+      // screen then, and copies of both would take a lot of memory)
       this.drawNearTinted(c, layer, view, tiles, bottom, extras, washes, nearTint);
     } else this.compositor.draw(c, extras.bandTop ?? layer.top, bottom, b => {
       if (layer.id === 'near') this.drawNearGround(b, tiles, bottom, view.cover);
@@ -299,6 +303,7 @@ export class Landscape {
     }
     if (extraLights) extraLights(c);
     c.restore();
+    if (layer.id === 'near') this.dropNearCopies();
     this.planAhead(layer, view);
   }
 
@@ -339,6 +344,22 @@ export class Landscape {
     c.globalAlpha = 1;
     for (const t of tiles) this.drawTileBody(c, layer, t, view.cover, tint);
     if (extras.extra) this.compositor.draw(c, band[0], band[1], extras.extra, washes);
+  }
+
+  /**
+   * Frees the tinted copies of the near tiles not drawn in this frame: they
+   * are as large as the tiles, and one is washed again in a moment from its
+   * tile (the far and mid layers keep theirs: they are smaller, and always
+   * tinted).
+   * @private
+   */
+  dropNearCopies() {
+    for (const tile of this.cache.map.values()) {
+      if (!tile.near || !tile.tinted || tile.tintedIn === this.frame) continue;
+      this.cache.bytes -= canvasBytes(tile.tinted.canvas);
+      releaseCanvas(tile.tinted.canvas);
+      tile.tinted = null;
+    }
   }
 
   /**
@@ -497,6 +518,7 @@ export class Landscape {
    */
   bodyOf(tile, tint) {
     if (!tint) return tile.body;
+    tile.tintedIn = this.frame;
     let copy = tile.tinted;
     if (!copy) {
       // the near layer's copy is made only when it is first needed (dusk, night)
@@ -558,7 +580,7 @@ export class Landscape {
       fillLastColumn(body.canvas);
       // the layers with a haze are always drawn tinted: their copy is made with the tile
       const tinted = layer.haze > 0 ? { ...createOffscreen(req), key: '', tint: null } : null;
-      return { body: body.canvas, lights: lights ? lights.canvas : null, tinted, usedIn: -1, keepUntil: 0 };
+      return { body: body.canvas, lights: lights ? lights.canvas : null, tinted, near: layer.id === 'near', usedIn: -1, tintedIn: -1, keepUntil: 0 };
     });
     if (ahead) tile.keepUntil = this.frame + AHEAD_KEEP;
     else {
