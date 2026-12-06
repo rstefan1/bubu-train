@@ -84,6 +84,8 @@ function drawFirFast(c, x, groundY, h, o) {
 
 /** How far a station reaches on both sides of its centre. */
 const STATION_HALF = 460;
+/** Above the highest point of a station (the clock tower of a large one, its roof's peak 175 above the wall). */
+const STATION_TOP = 505 - 175 - 10;
 /** How much further behind a station (world units) its landmark may still be seen. */
 const BACKDROP_REACH = 2600;
 /** Top of a tunnel tube (just above the pantograph). */
@@ -230,6 +232,23 @@ export class TrackFeatures {
         const x0 = screenX(v, s.x0);
         return [x0, TUBE_TOP, screenX(v, s.x1) - x0, TRACK_Y + 28 - TUBE_TOP];
       });
+  }
+
+  /**
+   * The highest row drawBack paints now, if it paints only down to the track:
+   * Infinity with nothing on screen, the top of a station's clock tower with
+   * only stations; null with a tunnel, a valley or a station's landmark,
+   * which reach the top or the bottom of the screen.
+   * @param {FeatureView} v
+   * @returns {number | null}
+   */
+  backTop(v) {
+    let top = Infinity;
+    for (const f of this.visible(v)) {
+      if (f.type !== 'station' || f.backdrop) return null;
+      top = STATION_TOP;
+    }
+    return top;
   }
 
   /** @param {CanvasRenderingContext2D} c @param {FeatureView} v */
