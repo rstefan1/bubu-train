@@ -100,22 +100,27 @@ const MB = 1024 * 1024;
 /**
  * Memory the tiles may take, by device. The tiles on screen and the ones
  * painted ahead are kept whatever the limit (see the cache below); the
- * limit only decides how many old tiles are kept to be used again.
+ * limit only decides how many old tiles are kept to be used again (a tile
+ * painted again costs a spare moment, or a late frame on a busy device).
  *
- *   phones and tablets, and devices with little memory: 128 MB — Safari on
- *   iPhone and iPad has a hard limit for all the canvases of a page (past
- *   it, drawings stay blank), and small Android phones close a tab that
- *   takes too much;
- *   computers with plenty of memory (8 GB or more, as the browser reports):
- *   256 MB, so tiles are painted again less often;
- *   other computers (the browser does not tell its memory): 192 MB.
+ *   phones and tablets: 160 MB. Safari on iPhone and iPad has a hard limit
+ *   for all the canvases of a page (224 MB on older devices, more on newer
+ *   ones; past it, drawings stay blank). The cache goes a tile past its limit
+ *   while it paints one (about 175 MB), and with the screen, the compositor,
+ *   the train and a mission's pictures the page stays under it. Small Android
+ *   phones also close a tab that takes too much;
+ *   devices with very little memory (2 GB or less, as the browser reports): 128 MB;
+ *   computers with plenty of memory (8 GB or more): 384 MB, so tiles are
+ *   painted again less often;
+ *   other computers (the browser does not tell its memory): 256 MB.
  */
 function tilesMaxBytes() {
   const nav = /** @type {Navigator & {deviceMemory?: number}} */ (navigator);
+  if (nav.deviceMemory !== undefined && nav.deviceMemory <= 2) return 128 * MB;
   // a touch screen as the main pointer (also an iPad, which says it is a Mac)
   const touch = window.matchMedia?.('(pointer: coarse)').matches || nav.maxTouchPoints > 1;
-  if (touch || (nav.deviceMemory !== undefined && nav.deviceMemory < 8)) return 128 * MB;
-  return nav.deviceMemory !== undefined ? 256 * MB : 192 * MB;
+  if (touch || (nav.deviceMemory !== undefined && nav.deviceMemory < 8)) return 160 * MB;
+  return nav.deviceMemory !== undefined ? 384 * MB : 256 * MB;
 }
 /**
  * A tile painted ahead is kept for at least this many frames, waiting to come
