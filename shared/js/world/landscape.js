@@ -146,6 +146,7 @@ const TINT_RGB_STEP = 2;
  * @property {number} distance   distance travelled by the train (near-layer units)
  * @property {number} cameraY    vertical camera lift (positive = world moves up)
  * @property {number} cover      snow on the ground, 0..1
+ * @property {number} [coverSoon] snow on the ground a little ahead (its tiles are painted ahead)
  * @property {import('./lighting.js').Light} light
  * @property {number} viewBottom lowest visible row (stage units)
  */
@@ -308,16 +309,22 @@ export class Landscape {
    */
   planAhead(layer, view) {
     const offset = view.distance * layer.speed;
+    const first = Math.floor(offset / TILE_WIDTH);
     const last = Math.floor((offset + this.stage.width) / TILE_WIDTH);
-    // the ground can be bare, snowy, or both while it turns white
-    const covers = view.cover <= 0.001 ? [false] : view.cover >= 0.999 ? [true] : [false, true];
-    for (let i = last + 1; i <= last + AHEAD; i++) {
+    // the ground can be bare, snowy, or both while it turns white; when it
+    // is about to change, the tiles on screen get their other version too
+    // (else they would all be painted in the frame where the snow begins)
+    const soon = view.coverSoon ?? view.cover;
+    const low = Math.min(view.cover, soon);
+    const high = Math.max(view.cover, soon);
+    const covers = high <= 0.001 ? [false] : low >= 0.999 ? [true] : [false, true];
+    for (let i = covers.length > 1 ? first : last + 1; i <= last + AHEAD; i++) {
       const t = this.tileAt(layer, i);
       // how soon it comes into view (in stage units of the near layer: the far ones come later)
-      const soon = (i * TILE_WIDTH - offset - this.stage.width) / layer.speed;
+      const when = (i * TILE_WIDTH - offset - this.stage.width) / layer.speed;
       for (const snowy of covers) {
         const key = this.keyOf(layer, t.biome, t.variant, snowy, t.ends);
-        if (!this.cache.has(key) && !this.ahead.has(key)) this.ahead.set(key, { layer, ...t, snowy, soon });
+        if (!this.cache.has(key) && !this.ahead.has(key)) this.ahead.set(key, { layer, ...t, snowy, soon: when });
       }
     }
     if (this.ahead.size && !this.idleQueued) this.whenIdle();

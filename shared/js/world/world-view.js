@@ -34,6 +34,13 @@ const MAX_FRAME_LIFT = 320;
 
 /** How quickly a limited pan gathers or loses speed (stage units/s²; see WorldView#panMax). */
 const PAN_EASE = 320;
+/**
+ * How far ahead the landscape looks for a change of snow on the ground (stage
+ * units, or seconds at the train's speed, whichever is farther): the tiles
+ * of the new ground are painted in spare moments, not all in one frame.
+ */
+const COVER_AHEAD = 1500;
+const COVER_AHEAD_SECONDS = 15;
 
 export class WorldView {
   /**
@@ -349,10 +356,13 @@ export class WorldView {
 
     this.sky.draw(c, light, this.time);
 
+    // the snow a few seconds ahead: the tiles for it are painted before it shows
+    const ahead = j.distance + Math.max(COVER_AHEAD, j.speed * COVER_AHEAD_SECONDS);
     const view = {
       distance: j.distance + this.pan,
       cameraY: this.cameraY,
       cover: this.cover,
+      coverSoon: j.route.coverAt(ahead),
       light,
       viewBottom: stage.viewBottom,
     };

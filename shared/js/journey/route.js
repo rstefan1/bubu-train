@@ -211,4 +211,15 @@ export class Route {
   weather(seg, u) {
     return { snowfall: piecewise(seg.snowfall, u), cover: piecewise(seg.cover, u) };
   }
+
+  /**
+   * Snow on the ground at a world position (clamped to the route): where
+   * the ground will turn white, or bare, a little ahead of the train.
+   * @param {number} distance
+   */
+  coverAt(distance) {
+    const seg = this.segmentAt(Math.max(0, distance));
+    const u = Math.min(1, Math.max(0, (distance - seg.start) / seg.length));
+    return piecewise(seg.cover, u);
+  }
 }
