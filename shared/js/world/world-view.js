@@ -22,7 +22,7 @@ import { TrackFeatures } from './features.js';
 import { LAYERS, Landscape } from './landscape.js';
 import { lightAt } from './lighting.js';
 import { Sky } from './sky.js';
-import { TRACK_Y, drawCatenary, drawTrack } from './track.js';
+import { TRACK_Y, WIRE_Y, drawCatenary, drawTrack } from './track.js';
 import { Snowfall } from './weather.js';
 
 /** Fewer flakes when the user prefers less motion. */
@@ -397,6 +397,11 @@ export class WorldView {
         }
       },
       clip: b => this.features.addHoles(b, fview),
+      // the rows of the extras when they reach no higher than a station and no lower than the track
+      narrow: () => {
+        const top = this.features.backTop(fview);
+        return top === null ? null : [Math.min(top, electric ? WIRE_Y - 44 : TRACK_Y - 6), TRACK_Y + 28];
+      },
     });
 
     // the train and what passes in front of it share the camera of the near layer

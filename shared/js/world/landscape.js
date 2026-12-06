@@ -31,9 +31,12 @@
  * time of day). Tinting them through the compositor would cost a pass over
  * most of the screen in every frame; instead every tile of theirs keeps a
  * tinted copy, washed again only when the tint has changed visibly, and the
- * copies are drawn straight onto the screen. The near layer (with the
- * railway and the stations drawn into its band) still goes through the
- * compositor, and only while there is a tint at all (dusk, night).
+ * copies are drawn straight onto the screen (while the light changes, a
+ * frame washes only one copy that is just a little off). The near layer is
+ * tinted only at dusk and at night. Its tiles then get a tinted copy too,
+ * and only the rows of the railway go through the compositor; while a
+ * station, a tunnel or a valley is on screen (drawn into the same band, from
+ * the top of the screen down) the whole band goes through it.
  *
  * Performance. Tiles are painted once and cached (LRU); far tiles are
  * painted at reduced resolution since they are blurred by distance anyway.
@@ -129,13 +132,15 @@ const IDLE_TIMEOUT = 600;
 /** Steps the tint of a tinted copy is rounded to (a finer change is invisible, and is not worth a new wash). */
 const TINT_ALPHA_STEPS = 128;
 const TINT_RGB_STEP = 2;
+/** Tinted copies washed again in one frame, at most, while the light changes slowly (see bodyOf). */
+const REWASHES_PER_FRAME = 1;
 
 
 /**
  * @typedef {object} Tile
  * @property {HTMLCanvasElement} body
  * @property {HTMLCanvasElement | null} lights
- * @property {{canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, key: string} | null} tinted
+ * @property {{canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, key: string, tint: Tint | null} | null} tinted
  *           the body washed with the layer's tint (far and mid layers; see "Haze" above)
  * @property {number} usedIn     the last frame it was on screen
  * @property {number} keepUntil  painted ahead: kept at least until this frame
@@ -158,6 +163,9 @@ const TINT_RGB_STEP = 2;
  * @property {(c: CanvasRenderingContext2D) => void} [extraLights]  drawn after the tile lights
  * @property {(c: CanvasRenderingContext2D) => void} [clip]         adds holes to the tiles' clip path
  * @property {number} [bandTop]  top of the tinted band, if the extras reach higher than the tiles
+ * @property {() => [number, number] | null} [narrow]  the rows the extras paint now, if they
+ *           paint only there (null: anywhere in the band); with a tint, the tiles are then
+ *           drawn from their tinted copies and only these rows go through the compositor
  */
 
 export class Landscape {
@@ -244,7 +252,10 @@ export class Landscape {
    */
   drawLayer(c, layer, view, extras = {}) {
     const { extra, extraLights, clip } = extras;
-    if (layer === LAYERS[0]) this.frame++;   // the far layer is drawn first in every frame
+    if (layer === LAYERS[0]) {
+      this.frame++;   // the far layer is drawn first in every frame
+      this.rewashes = REWASHES_PER_FRAME;
+    }
     const { light } = view;
     const dy = -view.cameraY * layer.parallaxY;
     const washes = [
@@ -253,6 +264,8 @@ export class Landscape {
     ];
     const bottom = layer.id === 'near' ? view.viewBottom + view.cameraY + 4 : layer.bottom;
     const tiles = this.visibleTiles(layer, view);
+    /** @type {Tint | null} */
+    let nearTint = null;
 
     c.save();
     c.translate(0, dy);
@@ -260,22 +273,10 @@ export class Landscape {
       // the tinted copies, straight onto the screen (see "Haze" above)
       const tint = tintOf(washes);
       for (const t of tiles) this.drawTileBody(c, layer, t, view.cover, tint);
+    } else if (layer.id === 'near' && extras.narrow && (nearTint = tintOf(washes))) {
+      this.drawNearTinted(c, layer, view, tiles, bottom, extras, washes, nearTint);
     } else this.compositor.draw(c, extras.bandTop ?? layer.top, bottom, b => {
-      if (layer.id === 'near') {
-        // flat ground below the painted tiles (portrait screens, camera lift)…
-        b.fillStyle = css(mixRgb(this.groundDeep[0], this.groundDeep[1], view.cover));
-        b.fillRect(-1, NEAR_TILE_BOTTOM - 2, this.stage.width + 2, bottom - NEAR_TILE_BOTTOM + 2);
-        // …or what a landscape has there instead (the sea in front of the coast)
-        for (const t of tiles) {
-          const deep = this.biomes[t.biome]?.deep;
-          if (!deep) continue;
-          for (const [from, to, color] of deep(t.ends)) {
-            if (!color) continue;
-            b.fillStyle = color;
-            b.fillRect(t.x + from - 0.5, NEAR_TILE_BOTTOM - 2, to - from + 1, bottom - NEAR_TILE_BOTTOM + 2);
-          }
-        }
-      }
+      if (layer.id === 'near') this.drawNearGround(b, tiles, bottom, view.cover);
       if (clip) {
         b.save();
         b.beginPath();
@@ -299,6 +300,68 @@ export class Landscape {
     if (extraLights) extraLights(c);
     c.restore();
     this.planAhead(layer, view);
+  }
+
+  /**
+   * The near layer under a tint (dusk, night) when its extras paint only a
+   * few rows (no station, tunnel or valley on screen): the ground and the
+   * tiles go straight onto the screen, tinted (the tiles from their tinted
+   * copies, the opaque ground below them washed in place), and only the
+   * rows of the extras (the track, the overhead line) pass through the
+   * compositor. Otherwise the whole band, most of the screen, would be
+   * cleared, painted, washed and copied back in every frame.
+   * @private
+   * @param {CanvasRenderingContext2D} c
+   * @param {LayerSpec} layer
+   * @param {LandscapeView} view
+   * @param {Array<{x: number, biome: string, variant: number, ends: number}>} tiles
+   * @param {number} bottom
+   * @param {LayerExtras} extras
+   * @param {ReadonlyArray<import('../gfx/compositor.js').Wash>} washes
+   * @param {Tint} tint  the washes merged
+   */
+  drawNearTinted(c, layer, view, tiles, bottom, extras, washes, tint) {
+    const band = extras.narrow?.();
+    if (!band) {
+      // (the caller checked; a band that went away in between is drawn the usual way)
+      this.compositor.draw(c, extras.bandTop ?? layer.top, bottom, b => {
+        this.drawNearGround(b, tiles, bottom, view.cover);
+        for (const t of tiles) this.drawTileBody(b, layer, t, view.cover);
+        extras.extra?.(b);
+      }, washes);
+      return;
+    }
+    this.drawNearGround(c, tiles, bottom, view.cover);
+    // the ground is opaque: a wash laid over it is the same as one laid only on what is painted
+    c.globalAlpha = tint.alpha;
+    c.fillStyle = tint.color;
+    c.fillRect(-1, NEAR_TILE_BOTTOM - 2, this.stage.width + 2, bottom - NEAR_TILE_BOTTOM + 2);
+    c.globalAlpha = 1;
+    for (const t of tiles) this.drawTileBody(c, layer, t, view.cover, tint);
+    if (extras.extra) this.compositor.draw(c, band[0], band[1], extras.extra, washes);
+  }
+
+  /**
+   * The flat ground below the near tiles (portrait screens, camera lift), or
+   * what a landscape has there instead (the sea in front of the coast).
+   * @private
+   * @param {CanvasRenderingContext2D} b
+   * @param {Array<{x: number, biome: string, ends: number}>} tiles
+   * @param {number} bottom
+   * @param {number} cover
+   */
+  drawNearGround(b, tiles, bottom, cover) {
+    b.fillStyle = css(mixRgb(this.groundDeep[0], this.groundDeep[1], cover));
+    b.fillRect(-1, NEAR_TILE_BOTTOM - 2, this.stage.width + 2, bottom - NEAR_TILE_BOTTOM + 2);
+    for (const t of tiles) {
+      const deep = this.biomes[t.biome]?.deep;
+      if (!deep) continue;
+      for (const [from, to, color] of deep(t.ends)) {
+        if (!color) continue;
+        b.fillStyle = color;
+        b.fillRect(t.x + from - 0.5, NEAR_TILE_BOTTOM - 2, to - from + 1, bottom - NEAR_TILE_BOTTOM + 2);
+      }
+    }
   }
 
   /**
@@ -433,9 +496,20 @@ export class Landscape {
    * @returns {HTMLCanvasElement}
    */
   bodyOf(tile, tint) {
-    const copy = tile.tinted;
-    if (!tint || !copy) return tile.body;
-    if (copy.key !== tint.key) {
+    if (!tint) return tile.body;
+    let copy = tile.tinted;
+    if (!copy) {
+      // the near layer's copy is made only when it is first needed (dusk, night)
+      const canvas = document.createElement('canvas');
+      canvas.width = tile.body.width;
+      canvas.height = tile.body.height;
+      copy = tile.tinted = { canvas, ctx: /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d')), key: '', tint: null };
+      this.cache.bytes += canvasBytes(canvas);
+    }
+    // a copy only a little off the tint waits for a later frame, if this one has
+    // washed enough already (as the light changes, every tile on screen would
+    // otherwise be washed again in the same frame)
+    if (copy.key !== tint.key && (!closeTints(copy.tint, tint) || this.rewashes-- > 0)) {
       const x = copy.ctx;
       x.setTransform(1, 0, 0, 1, 0, 0);
       x.globalCompositeOperation = 'copy';
@@ -448,6 +522,7 @@ export class Landscape {
       x.globalCompositeOperation = 'source-over';
       x.globalAlpha = 1;
       copy.key = tint.key;
+      copy.tint = tint;
     }
     return copy.canvas;
   }
@@ -482,7 +557,7 @@ export class Landscape {
       biome[layer.id](body.ctx, ctx);
       fillLastColumn(body.canvas);
       // the layers with a haze are always drawn tinted: their copy is made with the tile
-      const tinted = layer.haze > 0 ? { ...createOffscreen(req), key: '' } : null;
+      const tinted = layer.haze > 0 ? { ...createOffscreen(req), key: '', tint: null } : null;
       return { body: body.canvas, lights: lights ? lights.canvas : null, tinted, usedIn: -1, keepUntil: 0 };
     });
     if (ahead) tile.keepUntil = this.frame + AHEAD_KEEP;
@@ -498,6 +573,7 @@ export class Landscape {
  * @typedef {object} Tint
  * @property {string} color
  * @property {number} alpha
+ * @property {import('../gfx/color.js').Rgb} rgb
  * @property {string} key   the same for tints that look the same
  */
 
@@ -514,7 +590,18 @@ function tintOf(washes) {
   if (alpha <= 0) return null;
   const [r, g, b] = wash.rgb.map(v => Math.min(255, Math.round(v / TINT_RGB_STEP) * TINT_RGB_STEP));
   const color = `rgb(${r},${g},${b})`;
-  return { color, alpha, key: `${color}|${alpha}` };
+  return { color, alpha, rgb: [r, g, b], key: `${color}|${alpha}` };
+}
+
+/**
+ * Are two tints so alike that a tile washed with one can stand for a frame
+ * or two beside tiles washed with the other?
+ * @param {Tint | null} a
+ * @param {Tint} b
+ */
+function closeTints(a, b) {
+  if (!a) return false;
+  return Math.abs(a.alpha - b.alpha) <= 2 / TINT_ALPHA_STEPS && a.rgb.every((v, i) => Math.abs(v - b.rgb[i]) <= 3 * TINT_RGB_STEP);
 }
 
 /**
