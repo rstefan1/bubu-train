@@ -107,6 +107,9 @@ export class MissionHud {
     /** @type {Map<string, number>} what was measured in this frame (see measure) */
     this.measured = new Map();
     this.measuredKey = '';
+    /** The bottom of the HUD, and the layout it was measured in (see hudBottom). */
+    this.hudMeasured = 0;
+    this.hudMeasuredAt = -1;
     this.watchHud();
     this.watchStack();
   }
@@ -287,7 +290,14 @@ export class MissionHud {
    * @returns {number}
    */
   get hudBottom() {
-    return this.measure('hud', () => this.measureHudBottom());
+    // measured again only when a box has appeared, gone or moved, or the HUD
+    // has changed size (see watchHud): it looks at every box of the HUD and
+    // their styles, which costs more than the other measurements
+    if (this.hudMeasuredAt !== layoutVersion) {
+      this.hudMeasured = this.measureHudBottom();
+      this.hudMeasuredAt = layoutVersion;
+    }
+    return this.hudMeasured;
   }
 
   /** @private */
