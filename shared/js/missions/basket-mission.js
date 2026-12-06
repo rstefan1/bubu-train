@@ -149,6 +149,8 @@ export class BasketMission extends SceneMission {
       if (y >= L.rim && y < L.rim + L.s * 0.5 && Math.abs(a.u - this.u) < reach) {
         this.apples.splice(i, 1);
         this.catchApple(a);
+        // the last apple filled the basket: the others are gone (see finish)
+        if (this.done) break;
       } else if (y > L.bottom + 40) {
         this.apples.splice(i, 1);
       }
