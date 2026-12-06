@@ -44,20 +44,37 @@ export function mergeWashes(washes) {
   return [{ color, alpha, rgb: /** @type {import('./color.js').Rgb} */ (rgb) }];
 }
 
+/**
+ * Frames without a tint after which the scratch canvas gives its memory back
+ * (about ten seconds; the daytime journeys never need it).
+ */
+const IDLE_FRAMES = 600;
+
 export class BandCompositor {
   constructor() {
+    /** The scratch canvas, as large as the screen: made only when a band is first tinted. */
     this.buffer = document.createElement('canvas');
+    this.buffer.width = 0;
+    this.buffer.height = 0;
     this.bctx = /** @type {CanvasRenderingContext2D} */ (this.buffer.getContext('2d'));
+    /** The size of the main canvas. */
+    this.width = 0;
+    this.height = 0;
+    /** Frames since a band was last tinted. */
+    this.idle = 0;
   }
 
   /**
-   * Matches the scratch canvas to the size of the main canvas.
+   * Notes the size of the main canvas (once per frame); the scratch canvas
+   * follows it when it is used, and is emptied after a while unused.
    * @param {HTMLCanvasElement} target
    */
   resize(target) {
-    if (this.buffer.width !== target.width || this.buffer.height !== target.height) {
-      this.buffer.width = target.width;
-      this.buffer.height = target.height;
+    this.width = target.width;
+    this.height = target.height;
+    if (++this.idle > IDLE_FRAMES && this.buffer.width) {
+      this.buffer.width = 0;
+      this.buffer.height = 0;
     }
   }
 
@@ -78,6 +95,14 @@ export class BandCompositor {
     if (active.length === 0) {
       paint(ctx);
       return;
+    }
+    this.idle = 0;
+    // (the main canvas's size, also when the world was not drawn yet: see resize)
+    const width = this.width || ctx.canvas.width;
+    const height = this.height || ctx.canvas.height;
+    if (this.buffer.width !== width || this.buffer.height !== height) {
+      this.buffer.width = width;
+      this.buffer.height = height;
     }
     const m = ctx.getTransform();
     const y0 = Math.max(0, Math.floor(m.d * top + m.f));
