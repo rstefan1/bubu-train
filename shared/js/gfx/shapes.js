@@ -88,11 +88,75 @@ export function fillCircle(c, x, y, r) {
  * @param {string} outer  colour at the rim (usually fully transparent)
  */
 export function glow(c, x, y, r, inner, outer) {
+  if (r <= 0) return;
+  // the usual glow (one colour fading out) is copied from a picture painted
+  // once, under the colour's opacity: no gradient made in every frame
+  const a = parseColor(inner);
+  const b = parseColor(outer);
+  if (a && b && b.alpha === 0 && a.rgb === b.rgb) {
+    if (a.alpha <= 0) return;
+    const before = c.globalAlpha;
+    c.globalAlpha = before * a.alpha;
+    c.drawImage(glowSprite(a.rgb), x - r, y - r, r * 2, r * 2);
+    c.globalAlpha = before;
+    return;
+  }
   const g = c.createRadialGradient(x, y, 0, x, y, r);
   g.addColorStop(0, inner);
   g.addColorStop(1, outer);
   c.fillStyle = g;
   c.fillRect(x - r, y - r, r * 2, r * 2);
+}
+
+/** Radius of a glow's picture (pixels): a soft gradient, enlarged, looks the same. */
+const GLOW_PX = 64;
+/** @type {Map<string, HTMLCanvasElement>} the glows painted, by colour ("r,g,b") */
+const glowSprites = new Map();
+/** @type {Map<string, {rgb: string, alpha: number} | null>} colours already read */
+const parsedColors = new Map();
+
+/**
+ * A glow of a colour, opaque in the middle and fading to nothing at the edge.
+ * @param {string} rgb  "r,g,b"
+ */
+function glowSprite(rgb) {
+  let sprite = glowSprites.get(rgb);
+  if (!sprite) {
+    sprite = document.createElement('canvas');
+    sprite.width = sprite.height = GLOW_PX * 2;
+    const c = /** @type {CanvasRenderingContext2D} */ (sprite.getContext('2d'));
+    const g = c.createRadialGradient(GLOW_PX, GLOW_PX, 0, GLOW_PX, GLOW_PX, GLOW_PX);
+    g.addColorStop(0, `rgba(${rgb},1)`);
+    g.addColorStop(1, `rgba(${rgb},0)`);
+    c.fillStyle = g;
+    c.fillRect(0, 0, GLOW_PX * 2, GLOW_PX * 2);
+    glowSprites.set(rgb, sprite);
+  }
+  return sprite;
+}
+
+/**
+ * Reads an "rgba(r,g,b,a)", "rgb(r,g,b)" or "#rrggbb[aa]" colour (null for
+ * any other kind).
+ * @param {string} color
+ * @returns {{rgb: string, alpha: number} | null}
+ */
+function parseColor(color) {
+  let out = parsedColors.get(color);
+  if (out !== undefined) return out;
+  out = null;
+  const m = /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/.exec(color);
+  const h = /^#([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(color);
+  if (m) {
+    out = { rgb: `${Math.round(+m[1])},${Math.round(+m[2])},${Math.round(+m[3])}`, alpha: m[4] === undefined ? 1 : Math.min(1, +m[4]) };
+  } else if (h) {
+    const n = parseInt(h[1], 16);
+    out = { rgb: `${n >> 16},${(n >> 8) & 255},${n & 255}`, alpha: h[2] === undefined ? 1 : parseInt(h[2], 16) / 255 };
+  }
+  // (colours made with a changing opacity are many: the memory of them is kept small)
+  if (parsedColors.size > 512) parsedColors.clear();
+  parsedColors.set(color, out);
+  return out;
 }
 
 /**
