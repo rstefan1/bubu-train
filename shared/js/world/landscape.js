@@ -610,7 +610,7 @@ export class Landscape {
  * @param {ReadonlyArray<import('../gfx/compositor.js').Wash>} washes
  * @returns {Tint | null}
  */
-function tintOf(washes) {
+export function tintOf(washes) {
   const [wash] = mergeWashes(washes.filter(w => w.alpha > 0.003));
   if (!wash || !wash.rgb) return null;
   const alpha = Math.round(Math.min(1, wash.alpha) * TINT_ALPHA_STEPS) / TINT_ALPHA_STEPS;
@@ -626,7 +626,7 @@ function tintOf(washes) {
  * @param {Tint | null} a
  * @param {Tint} b
  */
-function closeTints(a, b) {
+export function closeTints(a, b) {
   if (!a) return false;
   return Math.abs(a.alpha - b.alpha) <= 2 / TINT_ALPHA_STEPS && a.rgb.every((v, i) => Math.abs(v - b.rgb[i]) <= 3 * TINT_RGB_STEP);
 }

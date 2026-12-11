@@ -27,6 +27,7 @@ import { drawBauble, drawGarland } from '../gfx/ornaments.js';
 import { fillCircle, glow } from '../gfx/shapes.js';
 import { drawBubuHat } from '../gfx/hats.js';
 import { firScaleOf } from '../gfx/fir-sprites.js';
+import { closeTints } from '../world/landscape.js';
 import { drawBubu } from './bubu.js';
 import { CAR_PAINTERS, WHEEL_R } from './cars.js';
 import { paintDecor } from './loco-decor.js';
@@ -42,6 +43,8 @@ const BOTTOM = 6;
  * unit): sharper is hardly seen, and the copy of a locomotive stays a few MB.
  */
 const MAX_NEAR_RATIO = 4;
+/** While the light changes only a little, the tinted body is washed again at most this often (frames). */
+const REWASH_FRAMES = 8;
 /** Bubu's size on screen (her window is a normal one; she leans out of it). */
 const BUBU_SIZE = 80;
 /** Distance between two garland hooks. */
@@ -170,6 +173,15 @@ export class TrainRenderer {
     this.nearWanted = null;
     /** True while a close-up is waiting to be painted. */
     this.nearQueued = false;
+    /**
+     * The body washed with the light of the moment (dusk, night): copied as
+     * it is in every frame, instead of tinting the whole band of the train
+     * on the screen in every frame (see drawBodyTinted).
+     * @type {{canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, key: string, tint: import('../world/landscape.js').Tint | null, washedIn: number} | null}
+     */
+    this.bodyTint = null;
+    /** Frames drawn (for how often the tinted body is washed again). */
+    this.frameNo = 0;
     /** @type {string[]} colours of the baubles hanging on the train */
     this.baubles = [];
     /** How much of the string of lights is lit (0..1). */
@@ -239,6 +251,8 @@ export class TrainRenderer {
   dropBody() {
     releaseCanvas(this.body);
     this.body = null;
+    releaseCanvas(this.bodyTint?.canvas);
+    this.bodyTint = null;
     // (the close-up shows the same body: it is painted again too, if still wanted)
     releaseCanvas(this.near?.canvas);
     this.near = null;
@@ -661,6 +675,92 @@ export class TrainRenderer {
   }
 
   /**
+   * The same as drawBody tinted by the light of the moment (dusk, night),
+   * without tinting the whole band of the train on the screen in every
+   * frame: the body and the wheels come from copies washed with the light
+   * (washed again only when it has changed), and only the small parts that
+   * move (Bubu at her window, the garlands) are tinted on the screen, each
+   * in its own small box (`box`, see BandCompositor#draw).
+   * Returns false when it cannot (passengers walking about, a close-up):
+   * the caller then tints the whole band.
+   * @param {CanvasRenderingContext2D} c
+   * @param {TrainFrame} f
+   * @param {import('../world/landscape.js').Tint} tint
+   * @param {(top: number, bottom: number, left: number, right: number, paint: (b: CanvasRenderingContext2D) => void) => void} box
+   * @returns {boolean}
+   */
+  drawBodyTinted(c, f, tint, box) {
+    if (this.passengers.length || (this.near && this.stage.zoom > 1.01)) return false;
+    this.ensureBody();
+    this.frameNo++;
+    this.drawWheels(c, f, tint);
+    c.save();
+    c.translate(this.ride.dx, this.ride.dy);
+    c.drawImage(this.tintedBody(tint), f.frontX + this.rearX - 20, f.railY + TOP, -this.rearX + 40, BOTTOM - TOP);
+    const rows = this.decorRows();
+    if (rows) box(f.railY + rows[0], f.railY + rows[1], f.frontX + this.rearX - 20, f.frontX + 20, b => this.drawDecorations(b, f));
+    if (this.bubuShown >= 0.01) {
+      for (const car of this.cars) {
+        const r = car.geo.bubuWindow;
+        if (!r) continue;
+        const cx = f.frontX + car.left + r[0] + r[2] / 2;
+        const sill = f.railY + r[1] + r[3];
+        // (the box of drawBubu's clip, and a little more)
+        box(sill - BUBU_SIZE * 1.5 - 24, sill + 4, cx - BUBU_SIZE - 4, cx + BUBU_SIZE + 4, b => this.drawBubu(b, f));
+        break;   // (drawBubu draws her at every window she has: one box holds them all when there is one)
+      }
+    }
+    c.restore();
+    return true;
+  }
+
+  /**
+   * The rows of the garlands, the baubles and the string of lights (train y), or null if there are none.
+   * @private
+   * @returns {[number, number] | null}
+   */
+  decorRows() {
+    const bulbs = Math.round((this.bulbs?.length ?? 0) * this.lightBulbs) > 0;
+    const baubles = Math.min(this.baubles.length, this.baubleSlots?.length ?? 0) > 0;
+    if (!bulbs && !baubles) return null;
+    let top = Infinity;
+    let bottom = -Infinity;
+    for (const car of this.cars) top = Math.min(top, car.geo.roofY);
+    for (const b of this.bulbs ?? []) {
+      top = Math.min(top, b.y - 6);
+      bottom = Math.max(bottom, b.y + 6);
+    }
+    for (const s of this.slots ?? []) bottom = Math.max(bottom, s.y + HANGING_BAUBLE_R * 2);
+    return [top - 12, bottom + 12];
+  }
+
+  /**
+   * The body washed with a tint: washed again when the tint changes (when it
+   * changes only a little, at most every few frames).
+   * @private
+   * @param {import('../world/landscape.js').Tint} tint
+   * @returns {HTMLCanvasElement}
+   */
+  tintedBody(tint) {
+    const body = /** @type {HTMLCanvasElement} */ (this.body);
+    let copy = this.bodyTint;
+    if (!copy || copy.canvas.width !== body.width || copy.canvas.height !== body.height) {
+      releaseCanvas(copy?.canvas);
+      const canvas = document.createElement('canvas');
+      canvas.width = body.width;
+      canvas.height = body.height;
+      copy = this.bodyTint = { canvas, ctx: /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d')), key: '', tint: null, washedIn: -Infinity };
+    }
+    if (copy.key !== tint.key && (!closeTints(copy.tint, tint) || this.frameNo - copy.washedIn >= REWASH_FRAMES)) {
+      washInto(copy.ctx, body, tint);
+      copy.key = tint.key;
+      copy.tint = tint;
+      copy.washedIn = this.frameNo;
+    }
+    return copy.canvas;
+  }
+
+  /**
    * The painted body: the whole of it, or, while the camera is close, the
    * sharp copy of the cars seen up close and the body only on either side.
    * @private
@@ -846,16 +946,17 @@ export class TrainRenderer {
    * @param {CanvasRenderingContext2D} c
    * @param {TrainFrame} f
    */
-  drawWheels(c, f) {
+  drawWheels(c, f, tint = null) {
     const angle = f.distance / WHEEL_R;
     const y = f.railY - WHEEL_R;
     const sprite = wheelSprite(firScaleOf(c), angle);
     const k = 1 / sprite.ratio;
     const w = sprite.canvas.width * k;
     const h = sprite.canvas.height * k;
+    const picture = tint ? tintedWheel(sprite, tint) : sprite.canvas;
     for (const car of this.cars) {
       const ox = f.frontX + car.left;
-      for (const wx of car.geo.wheels) c.drawImage(sprite.canvas, ox + wx - WHEEL_HALF, y - WHEEL_HALF, w, h);
+      for (const wx of car.geo.wheels) c.drawImage(picture, ox + wx - WHEEL_HALF, y - WHEEL_HALF, w, h);
     }
   }
 
@@ -949,6 +1050,47 @@ function wheelSprite(ratio, angle) {
     sprite = frames[i] = { canvas: painted.canvas, ratio };
   }
   return sprite;
+}
+
+/**
+ * A wheel's picture washed with a tint (one copy per picture, washed again
+ * when the tint changes; only the picture of the turn shown is washed).
+ * @param {{canvas: HTMLCanvasElement, ratio: number, tinted?: {canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, key: string}}} sprite
+ * @param {import('../world/landscape.js').Tint} tint
+ */
+function tintedWheel(sprite, tint) {
+  let copy = sprite.tinted;
+  if (!copy) {
+    const canvas = document.createElement('canvas');
+    canvas.width = sprite.canvas.width;
+    canvas.height = sprite.canvas.height;
+    copy = sprite.tinted = { canvas, ctx: /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d')), key: '' };
+  }
+  if (copy.key !== tint.key) {
+    washInto(copy.ctx, sprite.canvas, tint);
+    copy.key = tint.key;
+  }
+  return copy.canvas;
+}
+
+/**
+ * Copies a picture into a canvas of its size and washes it with a tint (as
+ * BandCompositor does on the screen: only where the picture is painted).
+ * @param {CanvasRenderingContext2D} x
+ * @param {HTMLCanvasElement} picture
+ * @param {import('../world/landscape.js').Tint} tint
+ */
+function washInto(x, picture, tint) {
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  x.globalCompositeOperation = 'copy';
+  x.globalAlpha = 1;
+  x.drawImage(picture, 0, 0);
+  x.globalCompositeOperation = 'source-atop';
+  x.globalAlpha = tint.alpha;
+  x.fillStyle = tint.color;
+  x.fillRect(0, 0, x.canvas.width, x.canvas.height);
+  x.globalCompositeOperation = 'source-over';
+  x.globalAlpha = 1;
 }
 
 /**

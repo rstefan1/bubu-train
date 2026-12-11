@@ -19,7 +19,7 @@ import { TrainRenderer } from '../train/train-renderer.js';
 import { TRAINS } from '../train/specs.js';
 import { seasonPalette } from './biomes/terrain.js';
 import { TrackFeatures } from './features.js';
-import { LAYERS, Landscape } from './landscape.js';
+import { LAYERS, Landscape, tintOf } from './landscape.js';
 import { lightAt } from './lighting.js';
 import { Sky } from './sky.js';
 import { TRACK_Y, WIRE_Y, drawCatenary, drawTrack } from './track.js';
@@ -439,10 +439,18 @@ export class WorldView {
     // truss) are tinted together, in one pass; the band is as tall as the
     // screen only while something is in front of the train
     const front = this.features.hasFront(fview);
-    this.compositor.draw(c, front ? 0 : TRACK_Y - 280, front ? stage.viewBottom + this.cameraY : TRACK_Y + 30, b => {
-      this.train.drawBody(b, frame);
-      if (front) this.features.drawFront(b, fview);
-    }, [light.wash]);
+    // (at dusk and at night, without anything in front: the train from its tinted
+    // copies, and only its small moving parts tinted on the screen)
+    const tint = front ? null : tintOf([light.wash]);
+    const drawn = tint && this.train.drawBodyTinted(c, frame, tint, (top, bottom, left, right, paint) => {
+      this.compositor.draw(c, top, bottom, paint, [light.wash], left, right);
+    });
+    if (!drawn) {
+      this.compositor.draw(c, front ? 0 : TRACK_Y - 280, front ? stage.viewBottom + this.cameraY : TRACK_Y + 30, b => {
+        this.train.drawBody(b, frame);
+        if (front) this.features.drawFront(b, fview);
+      }, [light.wash]);
+    }
     if (tunnel.any) {
       // the part of the train inside a mountain stays hidden, lights included
       c.save();
