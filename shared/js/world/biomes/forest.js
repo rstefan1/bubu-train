@@ -6,6 +6,7 @@
 
 import { between } from '../../core/random.js';
 import { drawFir, drawHouse, lightWindows } from '../../gfx/shapes.js';
+import { drawFirSprite, firScaleOf } from '../../gfx/fir-sprites.js';
 import {
   EDGE_MARGIN, EDGE_Y, TILE_WIDTH,
   drawForegroundTufts, drawMountainRange, drawNearGround, fillUnder, softRidge,
@@ -23,6 +24,7 @@ export const forest = {
   },
 
   mid(c, p) {
+    const firScale = firScaleOf(c);   // (the many small firs copied from sprites: the tile is painted in a moment)
     const { rng, pal } = p;
     const ridge = softRidge(rng, EDGE_Y.mid, 230, 3);
     fillUnder(c, ridge, 800, pal.midGround);
@@ -31,7 +33,7 @@ export const forest = {
       let x = EDGE_MARGIN - 40 + row * 9;
       while (x < TILE_WIDTH - EDGE_MARGIN + 40) {
         const y = ridge(x) + 8 + row * between(rng, 18, 40);
-        drawFir(c, x, y, between(rng, 36, 62) + row * 8, {
+        drawFirSprite(c, firScale, x, y, between(rng, 36, 62) + row * 8, {
           color: row ? '#2f6e4f' : '#3a7a5b', shade: row ? '#245a41' : '#2e6a4d', snowy: pal.snowy,
         });
         x += between(rng, 11, 20);

@@ -6,6 +6,7 @@
 
 import { between, choose } from '../../core/random.js';
 import { drawFir, drawHouse, lightWindows } from '../../gfx/shapes.js';
+import { drawFirSprite, firScaleOf } from '../../gfx/fir-sprites.js';
 import { drawChurch } from './city.js';
 import {
   EDGE_MARGIN, EDGE_Y, ROOFS, TILE_WIDTH, WALLS,
@@ -21,6 +22,7 @@ export const hills = {
   },
 
   mid(c, p) {
+    const firScale = firScaleOf(c);   // (the many small firs copied from sprites: the tile is painted in a moment)
     const { rng, pal } = p;
     const ridge = softRidge(rng, EDGE_Y.mid, 150, 3);
     fillUnder(c, ridge, 800, pal.midGround);
@@ -39,7 +41,7 @@ export const hills = {
         if (rng() < 0.8) lightWindows(p.lights(), rects, 0.7);
         x += between(rng, 34, 60);
       } else if (r < 0.5) {
-        drawFir(c, x, y, between(rng, 34, 56), { snowy: pal.snowy });
+        drawFirSprite(c, firScale, x, y, between(rng, 34, 56), { snowy: pal.snowy });
         x += between(rng, 16, 30);
       } else if (r < 0.56 && x > 200 && x < TILE_WIDTH - 300) {
         drawChurch(c, p, x, y, 0.6);

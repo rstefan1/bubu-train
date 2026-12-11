@@ -17,7 +17,8 @@
 
 import { TAU } from '../../core/math.js';
 import { between, choose } from '../../core/random.js';
-import { drawFir, drawLeafyTree } from '../../gfx/shapes.js';
+import { drawLeafyTree } from '../../gfx/shapes.js';
+import { drawFirSprite, firScaleOf } from '../../gfx/fir-sprites.js';
 import {
   EDGE_MARGIN, EDGE_Y, TILE_WIDTH,
   drawForegroundTufts, drawMountainRange, drawNearGround, drawTree, fillUnder, softRidge,
@@ -50,6 +51,7 @@ export const gorge = {
   },
 
   mid(c, p) {
+    const firScale = firScaleOf(c);   // (the many small firs copied from sprites: the tile is painted in a moment)
     const { rng, pal } = p;
     const colors = pal.canopy ?? pal.crowns ?? [pal.bare];
     // a steep slope that rises high above the river
@@ -84,7 +86,7 @@ export const gorge = {
         if (y < EDGE_Y.mid + 60) {
           const r = between(rng, 14, 22);
           if (rng() < 0.15) {
-            drawFir(c, x, y + r, r * 2.6, { color: '#2f6e4f', shade: '#245a41' });
+            drawFirSprite(c, firScale, x, y + r, r * 2.6, { color: '#2f6e4f', shade: '#245a41' });
           } else {
             c.fillStyle = choose(rng, colors);
             c.beginPath();

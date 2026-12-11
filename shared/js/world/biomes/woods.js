@@ -12,6 +12,7 @@
 import { TAU } from '../../core/math.js';
 import { between, choose } from '../../core/random.js';
 import { drawFir, drawLeafyTree } from '../../gfx/shapes.js';
+import { drawFirSprite, firScaleOf } from '../../gfx/fir-sprites.js';
 import {
   EDGE_MARGIN, EDGE_Y, TILE_WIDTH,
   drawForegroundTufts, drawMountainRange, drawNearGround, drawTree, fillUnder, softRidge,
@@ -35,6 +36,7 @@ export const woods = {
   },
 
   mid(c, p) {
+    const firScale = firScaleOf(c);   // (the many small firs copied from sprites: the tile is painted in a moment)
     const { rng, pal } = p;
     const colors = canopyOf(pal);
     const ridge = softRidge(rng, EDGE_Y.mid, 200, 3);
@@ -46,7 +48,7 @@ export const woods = {
         const y = ridge(x) + 10 + row * between(rng, 22, 36);
         const r = between(rng, 16, 26) + row * 3;
         if (rng() < 0.12) {
-          drawFir(c, x, y + r, r * 2.6, { color: '#2f6e4f', shade: '#245a41' });
+          drawFirSprite(c, firScale, x, y + r, r * 2.6, { color: '#2f6e4f', shade: '#245a41' });
         } else {
           c.fillStyle = choose(rng, colors);
           c.beginPath();
