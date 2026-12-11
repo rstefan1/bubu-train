@@ -17,6 +17,8 @@
  * The teacher can open every chapter with a URL parameter, to check them.
  */
 
+import { emptySave } from './save.js';
+
 /**
  * @typedef {object} CampaignParts
  * @property {import('../journey/journey.js').Journey} journey
@@ -52,7 +54,7 @@ export class Campaign {
     /** @type {import('./chapters.js').ChapterBook} */ this.book = parts.book;
     /** @type {import('../ui/chapter-screens.js').ChapterScreens} */ this.screens = parts.screens;
     this.teacher = parts.teacher;
-    this.save = this.store.load();
+    this.save = this.checkedSave(this.store.load());
     /** @type {'menu' | 'main' | 'replay'} */
     this.mode = 'menu';
     /** @type {import('./chapters.js').Chapter | null} the chapter being replayed */
@@ -61,6 +63,30 @@ export class Campaign {
     this.director.holdAt = station => this.mode !== 'menu' && !!this.book.endingAt(station.index);
     this.director.on('ready', (/** @type {import('../journey/route.js').Station} */ s) => this.onReady(s));
     this.director.on('complete', () => this.onFinish());
+  }
+
+  /**
+   * A saved journey that still fits the route: the route may have changed
+   * since it was saved (a station added: its station is found again by its
+   * id; one taken away: the index may point past the end). A journey that
+   * cannot be placed starts over (the introduction stays seen).
+   * @private
+   * @param {import('./save.js').SaveData} save
+   * @returns {import('./save.js').SaveData}
+   */
+  checkedSave(save) {
+    const stations = this.journey.route.stations;
+    if (save.stationIndex === null) return save;
+    const byId = save.stationId ? stations.findIndex(s => s.id === save.stationId) : -1;
+    const index = byId >= 0 ? byId : save.stationIndex;
+    // (the journey waits at a station it leaves from; only a finished one waits at the last)
+    const last = stations.length - 1;
+    if (Number.isInteger(index) && index >= 0 && (index < last || (index === last && save.finished))) {
+      return { ...save, stationIndex: index, stationId: stations[index].id };
+    }
+    const fresh = { ...emptySave(), introSeen: save.introSeen };
+    this.store.save(fresh);
+    return fresh;
   }
 
   /** Shows the introduction the first time, then the menu. */
@@ -206,6 +232,7 @@ export class Campaign {
   async onReady(station) {
     if (this.mode === 'main') {
       this.save.stationIndex = station.index;
+      this.save.stationId = station.id;
       this.save.state = this.state.toJSON();
       const ending = this.book.endingAt(station.index);
       const next = ending && this.book.next(ending);
@@ -241,6 +268,7 @@ export class Campaign {
     if (this.mode === 'main') {
       this.save.finished = true;
       this.save.stationIndex = this.journey.station.index;
+      this.save.stationId = this.journey.station.id;
       this.save.state = this.state.toJSON();
       this.store.save(this.save);
     } else if (this.mode === 'replay') {

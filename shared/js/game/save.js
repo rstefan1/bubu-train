@@ -12,6 +12,8 @@
  * @property {boolean} introSeen
  * @property {number | null} stationIndex   station where the saved journey waits
  *                                          (its mission done), or null if not started
+ * @property {string} [stationId]            that station's id: if stations are added to
+ *                                          the route later, the index is found again from it
  * @property {import('./state.js').GameStateData | null} state
  * @property {Record<string, import('./state.js').GameStateData>} chapterStart
  *           the state at the start of every chapter played (for replays)
