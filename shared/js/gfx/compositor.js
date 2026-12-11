@@ -49,33 +49,75 @@ export function mergeWashes(washes) {
  * (about ten seconds; the daytime journeys never need it).
  */
 const IDLE_FRAMES = 600;
+/** Scratch canvases kept at most (the bands of one frame: the landscape, the train's small parts). */
+const MAX_SCRATCH = 4;
 
 export class BandCompositor {
   constructor() {
-    /** The scratch canvas, as large as the screen: made only when a band is first tinted. */
-    this.buffer = document.createElement('canvas');
-    this.buffer.width = 0;
-    this.buffer.height = 0;
-    this.bctx = /** @type {CanvasRenderingContext2D} */ (this.buffer.getContext('2d'));
+    /**
+     * The scratch canvases, each about as large as the bands painted in it:
+     * made only when a band is first tinted. (Copying a canvas onto the
+     * screen costs as much as the whole canvas, whatever part of it is
+     * copied: a small band — the train's garlands, Bubu — must not go
+     * through a canvas as large as the screen.)
+     * @type {Array<{canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, usedIn: number}>}
+     */
+    this.scratch = [];
     /** The size of the main canvas. */
     this.width = 0;
     this.height = 0;
-    /** Frames since a band was last tinted. */
-    this.idle = 0;
+    /** Frames drawn (see resize). */
+    this.frame = 0;
   }
 
   /**
-   * Notes the size of the main canvas (once per frame); the scratch canvas
-   * follows it when it is used, and is emptied after a while unused.
+   * Notes the size of the main canvas (once per frame); a scratch canvas
+   * unused for a while gives its memory back.
    * @param {HTMLCanvasElement} target
    */
   resize(target) {
     this.width = target.width;
     this.height = target.height;
-    if (++this.idle > IDLE_FRAMES && this.buffer.width) {
-      this.buffer.width = 0;
-      this.buffer.height = 0;
+    this.frame++;
+    for (const s of this.scratch) {
+      if (this.frame - s.usedIn > IDLE_FRAMES) {
+        s.canvas.width = 0;
+        s.canvas.height = 0;
+      }
     }
+    this.scratch = this.scratch.filter(s => s.canvas.width > 0);
+  }
+
+  /**
+   * A scratch canvas of at least w × h pixels, not much larger.
+   * @private
+   * @param {number} w
+   * @param {number} h
+   */
+  pick(w, h) {
+    let best = null;
+    for (const s of this.scratch) {
+      const c = s.canvas;
+      if (c.width < w || c.height < h || c.width * c.height > 2 * w * h + 64 * 64 * 4) continue;
+      if (!best || c.width * c.height < best.canvas.width * best.canvas.height) best = s;
+    }
+    if (!best) {
+      if (this.scratch.length >= MAX_SCRATCH) {
+        // the one unused longest makes room
+        const old = this.scratch.reduce((a, b) => (a.usedIn <= b.usedIn ? a : b));
+        old.canvas.width = 0;
+        old.canvas.height = 0;
+        this.scratch.splice(this.scratch.indexOf(old), 1);
+      }
+      const canvas = document.createElement('canvas');
+      // (a little larger: a band that grows by a few rows finds it again)
+      canvas.width = Math.min(Math.max(w, this.width), Math.ceil(w / 64) * 64 + 64);
+      canvas.height = Math.ceil(h / 32) * 32 + 32;
+      best = { canvas, ctx: /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d')), usedIn: this.frame };
+      this.scratch.push(best);
+    }
+    best.usedIn = this.frame;
+    return best;
   }
 
   /**
@@ -89,34 +131,37 @@ export class BandCompositor {
    * @param {number} bottom
    * @param {(c: CanvasRenderingContext2D) => void} paint
    * @param {ReadonlyArray<Wash>} washes
+   * @param {number} [left]   (with `right`) only this part of the rows: `paint`
+   *                          must then stay inside it too (a small box costs little)
+   * @param {number} [right]
    */
-  draw(ctx, top, bottom, paint, washes) {
+  draw(ctx, top, bottom, paint, washes, left, right) {
     const active = mergeWashes(washes.filter(w => w.alpha > 0.003));
     if (active.length === 0) {
       paint(ctx);
       return;
     }
-    this.idle = 0;
     // (the main canvas's size, also when the world was not drawn yet: see resize)
     const width = this.width || ctx.canvas.width;
     const height = this.height || ctx.canvas.height;
-    if (this.buffer.width !== width || this.buffer.height !== height) {
-      this.buffer.width = width;
-      this.buffer.height = height;
-    }
     const m = ctx.getTransform();
     const y0 = Math.max(0, Math.floor(m.d * top + m.f));
-    const y1 = Math.min(this.buffer.height, Math.ceil(m.d * bottom + m.f));
+    const y1 = Math.min(height, Math.ceil(m.d * bottom + m.f));
     if (y1 <= y0) return;
-    const w = this.buffer.width;
-    const b = this.bctx;
+    const x0 = left === undefined ? 0 : Math.max(0, Math.floor(m.a * left + m.e));
+    const x1 = right === undefined ? width : Math.min(width, Math.ceil(m.a * right + m.e));
+    if (x1 <= x0) return;
+    const w = x1 - x0;
+    const h = y1 - y0;
+    const { canvas: buffer, ctx: b } = this.pick(w, h);
 
     b.setTransform(1, 0, 0, 1, 0, 0);
     b.globalAlpha = 1;
     b.globalCompositeOperation = 'source-over';
-    b.clearRect(0, y0, w, y1 - y0);
+    b.clearRect(0, 0, w, h);
 
-    b.setTransform(m);
+    // the band's corner at the scratch canvas's corner
+    b.setTransform(m.a, m.b, m.c, m.d, m.e - x0, m.f - y0);
     b.save();
     paint(b);
     b.restore();
@@ -126,14 +171,14 @@ export class BandCompositor {
     for (const wash of active) {
       b.globalAlpha = Math.min(1, wash.alpha);
       b.fillStyle = wash.color;
-      b.fillRect(0, y0, w, y1 - y0);
+      b.fillRect(0, 0, w, h);
     }
     b.globalAlpha = 1;
     b.globalCompositeOperation = 'source-over';
 
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.drawImage(this.buffer, 0, y0, w, y1 - y0, 0, y0, w, y1 - y0);
+    ctx.drawImage(buffer, 0, 0, w, h, x0, y0, w, h);
     ctx.restore();
   }
 }
