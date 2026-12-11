@@ -37,6 +37,11 @@ import { TREE_WAGON } from './specs.js';
 /** Vertical extent of the painted train, relative to the rail. */
 const TOP = -262;
 const BOTTOM = 6;
+/**
+ * The sharpest a close-up of the train is painted (device pixels per stage
+ * unit): sharper is hardly seen, and the copy of a locomotive stays a few MB.
+ */
+const MAX_NEAR_RATIO = 4;
 /** Bubu's size on screen (her window is a normal one; she leans out of it). */
 const BUBU_SIZE = 80;
 /** Distance between two garland hooks. */
@@ -153,6 +158,18 @@ export class TrainRenderer {
     this.body = null;
     /** The density the body is painted at. */
     this.bodyRatio = 0;
+    /**
+     * A sharper copy of the cars the camera has moved in on (see closeUp):
+     * the body is painted for the screen as it is, and seen up close it
+     * would be blurred. Painted once, when the browser has time, and freed
+     * as soon as the camera is back.
+     * @type {{canvas: HTMLCanvasElement, x0: number, x1: number, ratio: number} | null}
+     */
+    this.near = null;
+    /** @type {{x0: number, x1: number, ratio: number} | null} the close-up wanted now */
+    this.nearWanted = null;
+    /** True while a close-up is waiting to be painted. */
+    this.nearQueued = false;
     /** @type {string[]} colours of the baubles hanging on the train */
     this.baubles = [];
     /** How much of the string of lights is lit (0..1). */
@@ -222,6 +239,62 @@ export class TrainRenderer {
   dropBody() {
     releaseCanvas(this.body);
     this.body = null;
+    // (the close-up shows the same body: it is painted again too, if still wanted)
+    releaseCanvas(this.near?.canvas);
+    this.near = null;
+    if (this.nearWanted) this.queueNear();
+  }
+
+  /**
+   * The camera is moving in on part of the train (or back, with null): the
+   * cars in `span` get a copy painted as sharp as they are seen, so that
+   * close up they are not blurred. Cheap to call every frame: it paints
+   * only when the wanted copy changes, and then outside the frame.
+   * @param {{left: number, right: number} | null} span  train x
+   * @param {number} [k]  how much the camera enlarges
+   */
+  closeUp(span, k = 1) {
+    const ratio = Math.min(MAX_NEAR_RATIO, this.stage.pixelRatio * k);
+    if (!span || ratio < this.stage.pixelRatio * 1.2) {
+      this.nearWanted = null;
+      releaseCanvas(this.near?.canvas);
+      this.near = null;
+      return;
+    }
+    // whole cars: the camera hopping from one part of the locomotive to another paints nothing new
+    let x0 = Infinity;
+    let x1 = -Infinity;
+    for (const car of this.cars) {
+      if (car.left > span.right || car.left + car.spec.length < span.left) continue;
+      x0 = Math.min(x0, car.left - 20);
+      x1 = Math.max(x1, car.left + car.spec.length + 20);
+    }
+    x0 = Math.max(x0, this.rearX - 20);
+    x1 = Math.min(x1, 20);
+    if (!(x1 > x0)) return;
+    const has = this.nearWanted ?? this.near;
+    // (a copy a little less sharp than wanted is kept: painting again would cost more than it shows)
+    if (has && has.x0 <= x0 && has.x1 >= x1 && has.ratio >= ratio * 0.85) return;
+    this.nearWanted = { x0, x1, ratio };
+    this.queueNear();
+  }
+
+  /** @private Paints the wanted close-up when the browser has a moment (never inside a frame). */
+  queueNear() {
+    if (this.nearQueued) return;
+    this.nearQueued = true;
+    const run = () => {
+      this.nearQueued = false;
+      const want = this.nearWanted;
+      if (!want) return;
+      this.ensureBody();
+      const { canvas, ctx } = createOffscreen({ x: want.x0, y: TOP, width: want.x1 - want.x0, height: BOTTOM - TOP, ratio: want.ratio });
+      this.paintCars(ctx, want);
+      releaseCanvas(this.near?.canvas);
+      this.near = { canvas, ...want };
+    };
+    if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 250 });
+    else setTimeout(run, 0);
   }
 
   /**
@@ -505,6 +578,19 @@ export class TrainRenderer {
     const { canvas, ctx } = createOffscreen({
       x: this.rearX - 20, y: TOP, width: -this.rearX + 40, height: BOTTOM - TOP, ratio,
     });
+    this.paintCars(ctx, null);
+    this.body = canvas;
+    this.layoutDecorations();
+  }
+
+  /**
+   * Paints the cars (all of them, computing their geometry; or only those in
+   * `only`, for a close-up).
+   * @private
+   * @param {CanvasRenderingContext2D} ctx
+   * @param {{x0: number, x1: number} | null} only
+   */
+  paintCars(ctx, only) {
     const last = this.cars.length - 1;
     let wagon = 0;
     this.cars.forEach((car, i) => {
@@ -513,20 +599,20 @@ export class TrainRenderer {
         const cargo = this.cargo[wagon++];
         if (cargo) spec = { ...spec, cargo };
       }
+      if (only && (car.left > only.x1 || car.left + car.spec.length < only.x0)) return;
       ctx.save();
       ctx.translate(car.left, 0);
       if (car.spec.helper) {
         // without Bubu (she drives the front one), and without lamps in the middle of the train
         const geo = CAR_PAINTERS[car.spec.kind](ctx, spec, { leading: false, trailing: false });
-        car.geo = { ...geo, bubuWindow: null, parts: undefined };
+        if (!only) car.geo = { ...geo, bubuWindow: null, parts: undefined };
       } else {
-        car.geo = CAR_PAINTERS[car.spec.kind](ctx, spec, { leading: i === 0, trailing: i === last });
+        const geo = CAR_PAINTERS[car.spec.kind](ctx, spec, { leading: i === 0, trailing: i === last });
+        if (!only) car.geo = geo;
       }
       paintDecor(ctx, spec, car.style);
       ctx.restore();
     });
-    this.body = canvas;
-    this.layoutDecorations();
   }
 
   /** @private Computes the garland hooks, the bauble slots and the light bulbs of every car. */
@@ -567,12 +653,34 @@ export class TrainRenderer {
     this.drawWheels(c, f);
     c.save();
     c.translate(this.ride.dx, this.ride.dy);
-    const x0 = f.frontX + this.rearX - 20;
-    c.drawImage(/** @type {HTMLCanvasElement} */ (this.body), x0, f.railY + TOP, -this.rearX + 40, BOTTOM - TOP);
+    this.drawBodyImage(c, f);
     this.drawDecorations(c, f);
     this.drawBubu(c, f);
     this.drawPassengers(c, f);
     c.restore();
+  }
+
+  /**
+   * The painted body: the whole of it, or, while the camera is close, the
+   * sharp copy of the cars seen up close and the body only on either side.
+   * @private
+   * @param {CanvasRenderingContext2D} c
+   * @param {TrainFrame} f
+   */
+  drawBodyImage(c, f) {
+    const body = /** @type {HTMLCanvasElement} */ (this.body);
+    const b0 = this.rearX - 20;
+    const y = f.railY + TOP;
+    const h = BOTTOM - TOP;
+    const near = this.stage.zoom > 1.01 ? this.near : null;
+    if (!near) {
+      c.drawImage(body, f.frontX + b0, y, -this.rearX + 40, h);
+      return;
+    }
+    const r = body.width / (-this.rearX + 40);
+    if (near.x0 > b0) c.drawImage(body, 0, 0, (near.x0 - b0) * r, body.height, f.frontX + b0, y, near.x0 - b0, h);
+    if (near.x1 < 20) c.drawImage(body, (near.x1 - b0) * r, 0, (20 - near.x1) * r, body.height, f.frontX + near.x1, y, 20 - near.x1, h);
+    c.drawImage(near.canvas, f.frontX + near.x0, y, near.x1 - near.x0, h);
   }
 
   /**

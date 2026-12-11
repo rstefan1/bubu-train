@@ -219,6 +219,23 @@ export class WorldView {
   }
 
   /**
+   * While the camera moves in, the train asks for a sharp copy of the cars
+   * that will fill the screen (painted once, ahead, outside the frame); it
+   * is freed once the camera is fully back out.
+   * @private
+   */
+  sharpenCloseUp() {
+    const f = this.zoomFocus;
+    if (this.zoomTarget > 0 && f.k > 1.2) {
+      // what the camera shows once fully in: the focus, as wide as the screen seen through the zoom
+      const half = (this.stage.viewRight - this.stage.viewLeft) / f.k / 2 + 40;
+      this.train.closeUp({ left: f.x - half - this.anchorX, right: f.x + half - this.anchorX }, f.k);
+    } else if (this.zoom === 0) {
+      this.train.closeUp(null);
+    }
+  }
+
+  /**
    * Converts a point seen on screen (stage units) to the stage point under
    * it, through the camera's zoom (for what the child touches).
    * @template {{x: number, y: number}} P
@@ -339,6 +356,7 @@ export class WorldView {
     this.zoom = approach(this.zoom, this.zoomTarget, 2.2, dt);
     if (Math.abs(this.zoom - this.zoomTarget) < 0.002) this.zoom = this.zoomTarget;
     this.stage.zoom = this.zoomTransform.k;
+    this.sharpenCloseUp();
     const w = j.weather;
     this.cover = approach(this.cover, w.cover, 3, dt);
     this.snow.update(dt, w.snowfall, j.speed, this.time);
