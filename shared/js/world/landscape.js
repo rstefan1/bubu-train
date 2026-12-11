@@ -280,9 +280,11 @@ export class Landscape {
       // the tinted copies, straight onto the screen (see "Haze" above)
       const tint = tintOf(washes);
       for (const t of tiles) this.drawTileBody(c, layer, t, view.cover, tint);
-    } else if (layer.id === 'near' && extras.narrow && (view.cover <= 0.001 || view.cover >= 0.999) && (nearTint = tintOf(washes))) {
-      // (not while the ground turns white: both versions of the tiles are on
-      // screen then, and copies of both would take a lot of memory)
+    } else if (layer.id === 'near' && extras.narrow && (nearTint = tintOf(washes))) {
+      // (also while the ground turns white: both versions of the tiles on
+      // screen then have a tinted copy, for that while only — a copy not
+      // drawn in a frame is freed — instead of the whole band going through
+      // the compositor in every frame of it)
       this.drawNearTinted(c, layer, view, tiles, bottom, extras, washes, nearTint);
     } else this.compositor.draw(c, extras.bandTop ?? layer.top, bottom, b => {
       if (layer.id === 'near') this.drawNearGround(b, tiles, bottom, view.cover);
