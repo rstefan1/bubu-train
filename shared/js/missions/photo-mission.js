@@ -15,6 +15,7 @@
 import { drawAnimalIcon, drawAnimalStanding } from '../gfx/animals.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { fillRoundRect, glow } from '../gfx/shapes.js';
+import { snapshot } from '../gfx/snapshot.js';
 import { NEAR_GROUND_Y } from '../world/biomes/terrain.js';
 import { Mission } from './mission.js';
 import { TrainPace } from './pace.js';
@@ -159,14 +160,12 @@ export class PhotoMission extends Mission {
     this.pending = null;
     const stage = this.ctx.stage;
     const q = this.at(s);
-    const k = stage.scale * stage.dpr;
-    const sx = (q.x - SHOT_W / 2) * k + stage.offsetX * stage.dpr;
-    const sy = (q.y - SHOT_H / 2 - 30) * k + stage.offsetY * stage.dpr;
-    const thumb = document.createElement('canvas');
-    thumb.width = THUMB_W;
-    thumb.height = THUMB_H;
-    const t = /** @type {CanvasRenderingContext2D} */ (thumb.getContext('2d'));
-    t.drawImage(stage.canvas, sx, sy, SHOT_W * k, SHOT_H * k, 0, 0, THUMB_W, THUMB_H);
+    const thumb = snapshot(stage, q.x, q.y - 30, SHOT_W, SHOT_H, THUMB_W, THUMB_H, (t, w, h) => {
+      // (the screen could not be copied: the photo is drawn instead)
+      t.fillStyle = '#2c3e66';
+      t.fillRect(0, 0, w, h);
+      drawAnimalIcon(t, s.animal, w / 2, h / 2, h * 0.75, this.time);
+    });
     this.album.push(thumb);
     this.flash = 1;
     this.particles.burst(q.x, q.y, SPARKS, 18, 220);

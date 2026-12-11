@@ -17,6 +17,7 @@
 
 import { fillRoundRect } from '../gfx/shapes.js';
 import { drawRiverBird } from '../gfx/summer.js';
+import { snapshot } from '../gfx/snapshot.js';
 import { RoadsideMission } from './roadside-mission.js';
 
 /** The snapshot taken around a bird (stage units), and its thumbnail (pixels). */
@@ -123,12 +124,12 @@ export class RiverBirdsMission extends RoadsideMission {
     this.pending = null;
     const stage = this.ctx.stage;
     const q = this.centerOf(th);
-    const k = stage.scale * stage.dpr;
-    const thumb = document.createElement('canvas');
-    thumb.width = THUMB_W;
-    thumb.height = THUMB_H;
-    const t = /** @type {CanvasRenderingContext2D} */ (thumb.getContext('2d'));
-    t.drawImage(stage.canvas, (q.x - SHOT_W / 2) * k + stage.offsetX * stage.dpr, (q.y - SHOT_H / 2) * k + stage.offsetY * stage.dpr, SHOT_W * k, SHOT_H * k, 0, 0, THUMB_W, THUMB_H);
+    const thumb = snapshot(stage, q.x, q.y, SHOT_W, SHOT_H, THUMB_W, THUMB_H, (t, w, h) => {
+      // (the screen could not be copied: the photo is drawn instead)
+      t.fillStyle = '#9fd3ea';
+      t.fillRect(0, 0, w, h);
+      drawRiverBird(t, th.data.kind, w / 2, h * 0.9, h / 130, this.time + th.index);   // (a heron about two thirds of the photo)
+    });
     this.album.push(thumb);
     this.flash = 1;
   }
