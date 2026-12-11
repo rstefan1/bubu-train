@@ -45,6 +45,12 @@ const BOTTOM = 6;
 const MAX_NEAR_RATIO = 4;
 /** While the light changes only a little, the tinted body is washed again at most this often (frames). */
 const REWASH_FRAMES = 8;
+/**
+ * Frames the train is drawn without its tinted copies (by day) before they
+ * are freed (about ten seconds, as BandCompositor does with its scratch
+ * canvases): the copy of the body is as large as the body itself.
+ */
+const TINT_IDLE_FRAMES = 600;
 /** Bubu's size on screen (her window is a normal one; she leans out of it). */
 const BUBU_SIZE = 80;
 /** Distance between two garland hooks. */
@@ -180,8 +186,10 @@ export class TrainRenderer {
      * @type {{canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, key: string, tint: import('../world/landscape.js').Tint | null, washedIn: number} | null}
      */
     this.bodyTint = null;
-    /** Frames drawn (for how often the tinted body is washed again). */
+    /** Frames drawn (for how often the tinted body is washed again, and when it is freed). */
     this.frameNo = 0;
+    /** The last frame drawn from the tinted copies (see drawBodyTinted). */
+    this.tintedIn = 0;
     /** @type {string[]} colours of the baubles hanging on the train */
     this.baubles = [];
     /** How much of the string of lights is lit (0..1). */
@@ -664,6 +672,7 @@ export class TrainRenderer {
    */
   drawBody(c, f) {
     this.ensureBody();
+    if (++this.frameNo - this.tintedIn > TINT_IDLE_FRAMES) this.dropTinted();
     this.drawWheels(c, f);
     c.save();
     c.translate(this.ride.dx, this.ride.dy);
@@ -692,7 +701,7 @@ export class TrainRenderer {
   drawBodyTinted(c, f, tint, box) {
     if (this.passengers.length || (this.near && this.stage.zoom > 1.01)) return false;
     this.ensureBody();
-    this.frameNo++;
+    this.tintedIn = ++this.frameNo;
     this.drawWheels(c, f, tint);
     c.save();
     c.translate(this.ride.dx, this.ride.dy);
@@ -712,6 +721,27 @@ export class TrainRenderer {
     }
     c.restore();
     return true;
+  }
+
+  /**
+   * Frees the copies washed with the light (the body's, the wheels'): the
+   * train has been drawn without them for a while (it is day again).
+   * @private
+   */
+  dropTinted() {
+    // (once: nothing is left to free until they are drawn again)
+    this.tintedIn = Infinity;
+    if (this.bodyTint) {
+      releaseCanvas(this.bodyTint.canvas);
+      this.bodyTint = null;
+    }
+    for (const frames of wheelSprites.values()) {
+      for (const sprite of frames) {
+        if (!sprite?.tinted) continue;
+        releaseCanvas(sprite.tinted.canvas);
+        sprite.tinted = undefined;
+      }
+    }
   }
 
   /**
