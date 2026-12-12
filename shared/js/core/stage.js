@@ -23,6 +23,22 @@ export const MAX_WIDTH = 2400;
 
 /** Device pixel ratio cap: sharper than this is invisible but costs a lot. */
 const MAX_DPR = 2;
+/** The least the density is lowered to when frames take too long (see {@link Stage#reportWork}). */
+const MIN_DPR = 1;
+/**
+ * Milliseconds a frame may take to compute and draw (the median of a sample)
+ * before the canvas gets fewer pixels. A browser that draws the canvas on the
+ * graphics card (Chrome) spends a millisecond or two; one that draws it on
+ * the processor (Firefox on many phones) spends time for every pixel, and at
+ * full density takes longer than a frame lasts.
+ */
+const WORK_BUDGET = 10;
+/** What a lowered density aims at, in milliseconds a frame. */
+const WORK_TARGET = 7;
+/** Frames in one sample of the work. */
+const SAMPLE_FRAMES = 60;
+/** Frames not sampled after the canvas changes (the landscape is painted again meanwhile). */
+const SETTLE_FRAMES = 90;
 
 /**
  * Screen pixels per stage unit below which what the child must see or touch
@@ -46,6 +62,16 @@ export class Stage extends Emitter {
     this.scale = 1;
     /** Device pixels per CSS pixel (capped). */
     this.dpr = 1;
+    /** The density cap now: lowered when the device draws too slowly (see reportWork). */
+    this.maxDpr = MAX_DPR;
+    /** @private the work of the frames sampled so far, in milliseconds */
+    this.samples = [];
+    /** @private frames still to let pass before sampling */
+    this.settle = SETTLE_FRAMES;
+    /** @private the density before the last lowering and the work it took, while its effect is being checked */
+    this.lowered = null;
+    /** @private set once lowering did not help: the density stays as it is */
+    this.adaptive = true;
     this.offsetX = 0;
     this.offsetY = 0;
     this.viewTop = 0;
@@ -81,11 +107,13 @@ export class Stage extends Emitter {
   resize() {
     const cw = window.innerWidth;
     const ch = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+    const dpr = Math.min(window.devicePixelRatio || 1, this.maxDpr);
     const measured = `${cw}|${ch}|${dpr}`;
     if (measured === this.measured) return;
     this.measured = measured;
     this.dpr = dpr;
+    this.samples.length = 0;
+    this.settle = SETTLE_FRAMES;
     this.canvas.width = Math.max(1, Math.round(cw * this.dpr));
     this.canvas.height = Math.max(1, Math.round(ch * this.dpr));
 
@@ -99,6 +127,51 @@ export class Stage extends Emitter {
     this.viewTop = -this.offsetY / this.scale;
     this.viewBottom = (ch - this.offsetY) / this.scale;
     this.emit('resize', this);
+  }
+
+  /**
+   * Notes how long a frame took to compute and draw (called by the loop once
+   * a frame). When the median of a sample is over {@link WORK_BUDGET}, the
+   * canvas gets fewer pixels: the work grows about with their number (the
+   * square of the density), so the density is lowered in one step to what
+   * should take about {@link WORK_TARGET}. If the next sample is hardly
+   * faster, the time does not go on pixels: the density is put back and left
+   * alone. It is never raised again during a visit (it would only go up and
+   * down).
+   * @param {number} ms
+   */
+  reportWork(ms) {
+    if (!this.adaptive) return;
+    if (this.settle > 0) {
+      this.settle--;
+      return;
+    }
+    this.samples.push(ms);
+    if (this.samples.length < SAMPLE_FRAMES) return;
+    const sorted = this.samples.sort((a, b) => a - b);
+    const median = sorted[sorted.length >> 1];
+    this.samples.length = 0;
+    const lowered = this.lowered;
+    this.lowered = null;
+    if (lowered && median > lowered.median * 0.8) {
+      this.adaptive = false;
+      this.setMaxDpr(lowered.dpr);
+      return;
+    }
+    if (median <= WORK_BUDGET || this.dpr <= MIN_DPR) return;
+    const aim = Math.floor(this.dpr * Math.sqrt(WORK_TARGET / median) * 4) / 4;
+    this.lowered = { dpr: this.dpr, median };
+    this.setMaxDpr(clamp(aim, MIN_DPR, this.dpr - 0.25));
+  }
+
+  /**
+   * @private
+   * @param {number} cap
+   */
+  setMaxDpr(cap) {
+    this.maxDpr = cap;
+    this.measured = '';
+    this.resize();
   }
 
   /** Device pixels per stage unit (what offscreen canvases should use). */

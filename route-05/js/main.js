@@ -211,7 +211,7 @@ const loop = new GameLoop(dt => {
   // (set only when it changes: a style written in every frame makes the browser recheck the page)
   const cursor = director.wantsPointer ? 'pointer' : 'default';
   if (canvas.style.cursor !== cursor) canvas.style.cursor = cursor;
-});
+}, ms => stage.reportWork(ms));
 
 /** How much the place echoes: a tunnel most, a station a little, the open valley almost not at all. */
 function roomNow() {
