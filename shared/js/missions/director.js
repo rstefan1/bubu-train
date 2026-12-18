@@ -20,7 +20,7 @@
  *
  * When the train is ready to leave a station (its mission finished, or the
  * short stop over, and the messages on screen read), the director emits "ready" (station), the locomotive
- * whistles and the train leaves once the whistle is over; at the last
+ * whistles and the train moves off halfway through the whistle; at the last
  * station it emits "complete" (station) instead: the journey is over. If the `holdAt`
  * policy says so (e.g. at the end of a chapter), the train then waits until
  * {@link MissionDirector#release} is called.
@@ -67,11 +67,16 @@ const PLAIN_STOP = 4;
 const BEFORE_STATION_MISSION = 2;
 /** Seconds between the end of a station mission and the next one at the same station. */
 const BETWEEN_STATION_MISSIONS = 0.6;
-/** Seconds between the result of a station mission and the departure. */
-const AFTER_RESULT = 2.4;
+/**
+ * Seconds between closing the result of a station mission and the doors
+ * closing (the child has just pressed "Mai departe": no need to wait long).
+ */
+const AFTER_RESULT = 0.5;
 
 /** Seconds the doors take to close before the whistle. */
 const DOORS_CLOSE = 1.1;
+/** Part of the whistle heard before the train starts (it moves off slowly, still whistling). */
+const WHISTLE_BEFORE_START = 0.5;
 
 export class MissionDirector extends Emitter {
   /**
@@ -154,7 +159,7 @@ export class MissionDirector extends Emitter {
     this.departIn = DOORS_CLOSE;
     if (audio.canPlay('whistle')) {
       this.whistleIn = DOORS_CLOSE;
-      this.departIn += audio.duration('whistle');
+      this.departIn += audio.duration('whistle') * WHISTLE_BEFORE_START;
     }
   }
 
