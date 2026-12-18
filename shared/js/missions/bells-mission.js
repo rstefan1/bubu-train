@@ -88,6 +88,8 @@ export class BellsMission extends Mission {
     this.gearbox = null;
     /** @type {Gear} */
     this.gear = 'fast';
+    /** @type {Gear | null | undefined} the button twinkling now (see updateHint) */
+    this.hinted = undefined;
     /** @type {{left: number, right: number} | null} where the next bells' card may go (sideways phones) */
     this.cardRoom = null;
     /** @type {(e: KeyboardEvent) => void} */
@@ -159,6 +161,21 @@ export class BellsMission extends Mission {
     }
   }
 
+  /**
+   * The button of the speed the next bell needs twinkles while the other
+   * speed is chosen, so that the child knows which one to press.
+   * @private
+   */
+  updateHint() {
+    const next = this.nextBell;
+    const want = next && next.band !== this.gear ? next.band : null;
+    if (want === this.hinted) return;
+    this.hinted = want;
+    for (const b of this.gearbox?.querySelectorAll('button') ?? []) {
+      b.classList.toggle('is-hint', /** @type {HTMLElement} */ (b).dataset.gear === want);
+    }
+  }
+
   /** @private */
   updateCounter() {
     this.ctx.hud.setCounter('🔔', this.rung, this.bells.length);
@@ -200,6 +217,8 @@ export class BellsMission extends Mission {
       }
       this.updateCounter();
     }
+
+    this.updateHint();
 
     const allPassed = !this.nextBell;
     if (this.phase === 'wrapping' || allPassed) {
