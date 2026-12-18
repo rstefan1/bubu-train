@@ -162,13 +162,14 @@ export class BellsMission extends Mission {
   }
 
   /**
-   * The button of the speed the next bell needs twinkles while the other
-   * speed is chosen, so that the child knows which one to press.
+   * For the first bell only, as a little tutorial: the button of the speed
+   * it needs twinkles while the other speed is chosen. The other bells get
+   * no help, so that the child reads their signs on her own.
    * @private
    */
   updateHint() {
     const next = this.nextBell;
-    const want = next && next.band !== this.gear ? next.band : null;
+    const want = next && next === this.bells[0] && next.band !== this.gear ? next.band : null;
     if (want === this.hinted) return;
     this.hinted = want;
     for (const b of this.gearbox?.querySelectorAll('button') ?? []) {
