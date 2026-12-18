@@ -25,12 +25,19 @@
 
 /* ------------------------------------------------------------ shape helpers */
 
+/*
+ * Every shape below is drawn clockwise, like R: shapes of one layer that
+ * overlap then add up. (A circle drawn the other way round, in the same
+ * path as a rectangle, cut a hole where they met: the bear's legs.)
+ * Holes are made with 'evenodd', never by the direction of a shape.
+ */
+
 /** A circle. */
 const C = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ r) =>
-  `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+  `M${x - r} ${y}a${r} ${r} 0 1 1 ${2 * r} 0a${r} ${r} 0 1 1 ${-2 * r} 0Z`;
 /** An ellipse. */
 const E = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ rx, /** @type {number} */ ry) =>
-  `M${x - rx} ${y}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0Z`;
+  `M${x - rx} ${y}a${rx} ${ry} 0 1 1 ${2 * rx} 0a${rx} ${ry} 0 1 1 ${-2 * rx} 0Z`;
 /** A rectangle, its corners rounded by r. */
 function R(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, r = 0) {
   if (!r) return `M${x} ${y}h${w}v${h}h${-w}Z`;
