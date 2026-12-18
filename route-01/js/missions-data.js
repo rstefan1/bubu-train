@@ -225,7 +225,7 @@ export const WINTER_MISSIONS = {
       config: {
         id: 'departure-timisoara',
         title: 'Plecarea din Timișoara',
-        text: 'Înainte de drum, completează biletul lui Bubu.',
+        text: 'Înainte de drum, citește biletul lui Bubu, fă-i bagajul și găsește-i vagonul.',
         ticket: {
           train: 'IR 1765',
           from: 'Timișoara Nord',
