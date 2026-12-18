@@ -153,7 +153,7 @@ export class BalanceMission extends Mission {
       this.ui.toLeft?.classList.toggle('is-hint', hint && lighter === this.ui.toLeft);
       this.ui.toRight?.classList.toggle('is-hint', hint && lighter === this.ui.toRight);
     }
-    if (this.step === 'done' && this.time - this.doneAt > 2) {
+    if (this.step === 'done' && this.time - this.doneAt > 1.2) {
       this.complete(starsForMistakes(this.mistakes, 2, 0), this.mistakes === 0
         ? 'Perfect! Vagonul stă drept, iar lada misterioasă e în tren.'
         : 'Bravo! Vagonul e echilibrat, iar lada misterioasă e în tren.');

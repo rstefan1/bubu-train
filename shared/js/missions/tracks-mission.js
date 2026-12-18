@@ -32,7 +32,7 @@ import { Mission, starsForMistakes } from './mission.js';
 /** Seconds between the right animal and the next track (the fact stays in Bubu's bubble meanwhile). */
 const NEXT_TRACK = 1.2;
 /** Seconds after the last animal before the mission's end (time to read its fact). */
-const LAST_FACT = 3.5;
+const LAST_FACT = 2.5;
 /** Wrong choices on a track before Bubu says something about its shape. */
 const HINT_AFTER_MISTAKES = 2;
 

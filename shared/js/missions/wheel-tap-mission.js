@@ -231,7 +231,7 @@ export class WheelTapMission extends Mission {
     // (the train waits for Bubu to climb back in)
     if (this.step === 'done' && this.worker.aboard) {
       this.doneT += dt;
-      if (this.doneT > 2.5 && this.phase !== 'finished') {
+      if (this.doneT > 1.2 && this.phase !== 'finished') {
         this.complete(starsForMistakes(this.mistakes, 1, 0), this.mistakes === 0
           ? 'Perfect! Ai auzit fiecare roată crăpată.'
           : 'Bravo! Roțile vagoanelor sunt bune pentru urcuș.');

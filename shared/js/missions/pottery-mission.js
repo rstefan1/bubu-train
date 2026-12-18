@@ -80,7 +80,7 @@ function patternSvg(d) {
 }
 
 /** Seconds the black jug stays in the panel before the mission's end. */
-const ADMIRE_SECONDS = 2.2;
+const ADMIRE_SECONDS = 1.6;
 
 export class PotteryMission extends Mission {
   /**

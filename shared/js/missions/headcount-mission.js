@@ -356,7 +356,7 @@ export class HeadcountMission extends Mission {
       const settled = this.kids.every(k => k.aboard || !k.walker.busy);
       this.settleT = settled ? (this.settleT ?? 0) + dt : 0;
       if (this.settleT > 0.8) this.ask();
-    } else if (this.step === 'done' && this.stepT > 2.5 && this.phase !== 'finished') {
+    } else if (this.step === 'done' && this.stepT > 1.2 && this.phase !== 'finished') {
       this.complete(starsForMistakes(this.mistakes, 1, 0), this.mistakes === 0
         ? 'Perfect! Ai numărat bine și ai găsit copilul ascuns.'
         : 'Bravo! Nimeni nu rămâne în urmă: toți copiii sunt în tren.');

@@ -164,7 +164,7 @@ export class EasterLightMission extends SceneMission {
       fact: this.config.fact ?? '',
       stars: 3,
       result: 'Lumina a ajuns la toată lumea. Hristos a înviat!',
-      delay: 2.2,
+      delay: 1.5,
     });
   }
 

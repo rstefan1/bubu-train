@@ -263,7 +263,7 @@ export class DepartureSignalMission extends Mission {
       this.button.classList.toggle('is-urgent', this.step === 'paddle');
       this.button.disabled = this.step !== 'lever' && this.step !== 'paddle';
     }
-    if (this.step === 'done' && this.stepT > 2.5 && this.phase !== 'finished') {
+    if (this.step === 'done' && this.stepT > 1.8 && this.phase !== 'finished') {
       this.complete(starsForMistakes(this.mistakes, 1, 0), this.mistakes === 0
         ? 'Perfect! Ai trimis trenurile la drum ca un impiegat de mișcare adevărat.'
         : 'Bravo! Trenurile au plecat, iar linia e liberă pentru noi.');

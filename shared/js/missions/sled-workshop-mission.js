@@ -220,7 +220,7 @@ export class SledWorkshopMission extends Mission {
       const hint = this.mistakes > 0 || this.time - this.idleSince > HINT_AFTER;
       this.buttons.get(next.id)?.classList.toggle('is-hint', hint);
     }
-    if (this.step === 'done' && this.time - this.doneAt > 2.2) {
+    if (this.step === 'done' && this.time - this.doneAt > 1.2) {
       this.complete(starsForMistakes(this.mistakes, 2, 0), this.mistakes === 0
         ? 'Perfect! Ai făcut sania ca un meșter adevărat.'
         : 'Bravo! Sania e gata, iar săniile sunt în tren.');

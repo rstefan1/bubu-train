@@ -222,7 +222,7 @@ export class NestMission extends SceneMission {
       fact: this.config.fact ?? '',
       stars: starsForMistakes(this.mistakes, 4, 1),
       result: 'Cuibul e gata, iar rândunelele s-au mutat în el!',
-      delay: 2.4,
+      delay: 1.5,
     });
   }
 
