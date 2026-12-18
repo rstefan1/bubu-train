@@ -61,6 +61,11 @@ export class WorldView {
     this.cameraY = 0;
     /** The camera rises at least this much (a mission that wants a valley seen early sets it). */
     this.minLift = 0;
+    /**
+     * The camera rises at most this much over a valley (a mission that needs
+     * room above the train sets it; minLift still wins).
+     */
+    this.maxLift = Infinity;
     /** How far the view is panned forward (the whole world moves left), and where it is heading. */
     this.pan = 0;
     this.panTarget = 0;
@@ -280,7 +285,8 @@ export class WorldView {
 
   /** @private Where the camera wants to be now. */
   liftNow() {
-    return Math.max(this.minLift, this.baseLift + this.features.cameraLift(this.journey.distance, this.train.length));
+    const natural = this.baseLift + this.features.cameraLift(this.journey.distance, this.train.length);
+    return Math.max(this.minLift, Math.min(this.maxLift, natural));
   }
 
   /**

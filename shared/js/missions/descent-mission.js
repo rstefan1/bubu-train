@@ -116,6 +116,7 @@ export class DescentMission extends Mission {
     }
     this.button?.classList.toggle('is-urgent', this.speed > ZONE[1]);
     if (this.controls) this.controls.target = this.speed;
+    this.ctx.world.maxLift = this.liftLeavingRoom();
     if (this.phase === 'wrapping') this.finishMission();
   }
 
@@ -197,6 +198,22 @@ export class DescentMission extends Mission {
   }
 
   /**
+   * How high the camera may rise over the valleys: just as much as leaves
+   * the speedometer its full size between the heads-up display and the roof
+   * of the train (on a laptop, rising over the deep valleys of the viaducts,
+   * the train would otherwise come so close to the heads-up display that the
+   * speedometer shrank until it could hardly be read).
+   * @private
+   */
+  liftLeavingRoom() {
+    const stage = this.ctx.stage;
+    const hudY = stage.toStage(0, this.ctx.hud.hudBottom).y;
+    const need = hudY + ANNOUNCE_MIN + GAUGE_H * stage.ui * GAUGE_ZOOM + ROOF_GAP;
+    // (the roof goes up on the screen exactly as much as the camera rises)
+    return Math.max(0, this.ctx.world.cameraY + this.roofY() - need);
+  }
+
+  /**
    * @private
    * The roof of the train on the stage (the highest part of the locomotive).
    */
@@ -208,6 +225,7 @@ export class DescentMission extends Mission {
   }
 
   dispose() {
+    this.ctx.world.maxLift = Infinity;
     if (this.controls) this.ctx.journey.releaseControl();
     leave(this.button);
     window.removeEventListener('keydown', this.onKeyDown);
