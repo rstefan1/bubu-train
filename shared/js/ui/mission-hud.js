@@ -12,7 +12,7 @@
  * child presses "Mai departe".
  */
 
-import { setText } from './dom.js';
+import { layoutRect, setText } from './dom.js';
 
 /**
  * @param {string} id
@@ -307,7 +307,7 @@ export class MissionHud {
       // the help button and the counter float below the HUD on large screens
       // (and are not part of it there); on phones they are inside it
       if (getComputedStyle(node).position === 'fixed') continue;
-      const r = node.getBoundingClientRect();
+      const r = layoutRect(node);
       if (r.width && r.top < window.innerHeight / 2) bottom = Math.max(bottom, r.bottom);
     }
     return bottom;
@@ -323,7 +323,7 @@ export class MissionHud {
     return this.measure('controls', () => {
       let bottom = this.hudBottom;
       for (const node of [this.el.help, this.el.counter]) {
-        if (!node.hidden) bottom = Math.max(bottom, node.getBoundingClientRect().bottom);
+        if (!node.hidden) bottom = Math.max(bottom, layoutRect(node).bottom);
       }
       return bottom;
     });
@@ -336,7 +336,7 @@ export class MissionHud {
    */
   get cardBottom() {
     const { card } = this.el;
-    return card.hidden ? 0 : this.measure('card', () => card.getBoundingClientRect().bottom);
+    return card.hidden ? 0 : this.measure('card', () => layoutRect(card).bottom);
   }
 
   hideAnnouncement() {

@@ -19,7 +19,7 @@ import { approach, clamp, easeInOut, lerp } from '../core/math.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { drawBubu } from '../train/bubu.js';
 import { TRACK_Y } from '../world/track.js';
-import { el } from '../ui/dom.js';
+import { el, layoutRect } from '../ui/dom.js';
 import { Mission, starsForMistakes } from './mission.js';
 import { leave, showBrief, showPanel } from '../ui/panel.js';
 
@@ -260,7 +260,7 @@ export class DepartureMission extends Mission {
     // while a panel is shown in front of her, she waits beside it, not
     // half hidden behind it (only her feet would show under it)
     const card = this.step === 'ticket' || this.step === 'luggage' ? this.ctx.panel.firstElementChild : null;
-    const r = card && !this.ctx.panel.hidden ? card.getBoundingClientRect() : null;
+    const r = card && !this.ctx.panel.hidden ? layoutRect(card) : null;
     if (r && r.width) {
       const a = stage.toStage(r.left, r.top);
       const z = stage.toStage(r.right, r.bottom);

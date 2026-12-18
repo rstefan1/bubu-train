@@ -17,7 +17,7 @@ import { Particles, SPARKS } from '../gfx/particles.js';
 import { HATS, drawBubuHat } from '../gfx/hats.js';
 import { fillCircle, fillRoundRect, fillStar, glow } from '../gfx/shapes.js';
 import { drawBubu } from '../train/bubu.js';
-import { el } from '../ui/dom.js';
+import { el, layoutRect } from '../ui/dom.js';
 import { SceneMission } from './scene-mission.js';
 
 /** Phones held sideways: the hats beside Bubu, not under her. */
@@ -112,10 +112,10 @@ export class CostumeMission extends SceneMission {
     const hud = this.ctx.hud;
     const top = stage.toStage(0, Math.max(hud.hudBottom, hud.cardBottom)).y + 20;
     const card = this.ctx.panel.hidden ? null : this.ctx.panel.firstElementChild;
-    const panel = card ? card.getBoundingClientRect() : null;
+    const panel = card ? layoutRect(card) : null;
     // phones held sideways: the hats stand left and right of Bubu, who gets
     // the whole height down to the "Gata!" button, so every hat is seen big
-    const ready = this.ready?.getBoundingClientRect();
+    const ready = this.ready && layoutRect(this.ready);
     if (SIDEWAYS?.matches) {
       // (after "Gata!" the button is gone: Bubu stays where she was)
       if (card && ready?.height) this.readyTop = stage.toStage(0, ready.top).y;

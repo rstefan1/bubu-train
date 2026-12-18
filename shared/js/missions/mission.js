@@ -20,6 +20,7 @@
  */
 
 import { oopsSound, playSound } from '../audio/effects.js';
+import { layoutRect } from '../ui/dom.js';
 
 /** How far to the sides the missions' sounds go (1 = fully into one speaker). */
 const PAN_WIDTH = 0.7;
@@ -169,7 +170,7 @@ export class Mission {
   frameBand(band, o = {}) {
     const { stage, hud, world } = this.ctx;
     const top = stage.toStage(0, hud.hudBottom).y + (o.below ?? 0);
-    const r = o.button?.getBoundingClientRect();
+    const r = o.button && layoutRect(o.button);
     const bottom = r && r.height ? stage.toStage(0, r.top).y : stage.viewBottom;
     world.frameBand(band, { top, bottom }, o.anyScreen);
   }

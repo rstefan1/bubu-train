@@ -22,7 +22,7 @@ import { Particles } from '../gfx/particles.js';
 import { fillCircle, fillRoundRect, glow } from '../gfx/shapes.js';
 import { TRACK_Y, WIRE_Y } from '../world/track.js';
 import { MANUAL } from '../journey/journey.js';
-import { el } from '../ui/dom.js';
+import { el, layoutRect } from '../ui/dom.js';
 import { ringBell } from '../audio/instruments.js';
 import { Mission } from './mission.js';
 import { drawGlassBox, zoomed } from '../gfx/ui-style.js';
@@ -217,7 +217,7 @@ export class BellsMission extends Mission {
    */
   liftOverGearbox() {
     if (!this.gearbox || this.ctx.stage.viewBottom <= this.ctx.stage.height) return 0;
-    const top = this.ctx.stage.toStage(0, this.gearbox.getBoundingClientRect().top).y;
+    const top = this.ctx.stage.toStage(0, layoutRect(this.gearbox).top).y;
     return Math.max(0, TRACK_Y + TRAIN_BOTTOM + GEARBOX_GAP - top);
   }
 
@@ -334,7 +334,7 @@ export class BellsMission extends Mission {
    */
   drawDashboard(c) {
     const stage = this.ctx.stage;
-    const box = this.gearbox?.getBoundingClientRect();
+    const box = this.gearbox && layoutRect(this.gearbox);
     this.cardRoom = null;
     if (box && box.height && SIDEWAYS?.matches) {
       const top = stage.toStage(box.left, box.top);

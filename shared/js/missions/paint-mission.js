@@ -17,7 +17,7 @@ import { fillCircle, fillRoundRect, glow } from '../gfx/shapes.js';
 import { drawWinterValley } from '../gfx/scenes/winter-valley.js';
 import { drawBubuHat } from '../gfx/hats.js';
 import { drawBubu } from '../train/bubu.js';
-import { el } from '../ui/dom.js';
+import { el, layoutRect } from '../ui/dom.js';
 import { SceneMission } from './scene-mission.js';
 
 /** Size of the drawing in its own units. */
@@ -127,7 +127,7 @@ export class PaintMission extends SceneMission {
     const hud = this.ctx.hud;
     const top = stage.toStage(0, Math.max(hud.hudBottom, hud.cardBottom)).y + 20;
     const card = this.ctx.panel.hidden ? null : this.ctx.panel.firstElementChild;
-    const panel = card ? card.getBoundingClientRect() : null;
+    const panel = card ? layoutRect(card) : null;
     // phones held sideways: the palette stands on the right, and the drawing
     // gets the whole height beside it (with the tower and Bubu)
     if (panel && panel.left > window.innerWidth / 2) {

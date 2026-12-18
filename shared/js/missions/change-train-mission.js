@@ -25,7 +25,7 @@ import { clamp, easeInOut, lerp } from '../core/math.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { fillCircle, fillRoundRect, glow } from '../gfx/shapes.js';
 import { drawBubu } from '../train/bubu.js';
-import { el } from '../ui/dom.js';
+import { el, layoutRect } from '../ui/dom.js';
 import { SceneMission } from './scene-mission.js';
 import { leave } from '../ui/panel.js';
 
@@ -87,7 +87,7 @@ export class ChangeTrainMission extends SceneMission {
     const stage = this.ctx.stage;
     const hud = this.ctx.hud;
     const top = stage.toStage(0, Math.max(hud.hudBottom, hud.cardBottom)).y + 20;
-    const chip = this.ticket ? this.ticket.getBoundingClientRect() : null;
+    const chip = this.ticket ? layoutRect(this.ticket) : null;
     // phones held sideways: the ticket stands on the left, beside the board
     if (chip && chip.width && chip.top < window.innerHeight / 2) {
       return { left: stage.toStage(chip.right, 0).x + 30, right: stage.viewRight - 30, top, bottom: stage.viewBottom - 30 };

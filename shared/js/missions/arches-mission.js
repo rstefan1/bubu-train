@@ -29,7 +29,7 @@ import { drawTouchNote, touchNoteHeight } from '../gfx/hints.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { fillCircle } from '../gfx/shapes.js';
 import { TRACK_Y } from '../world/track.js';
-import { el } from '../ui/dom.js';
+import { el, layoutRect } from '../ui/dom.js';
 import { leave } from '../ui/panel.js';
 import { Mission } from './mission.js';
 
@@ -288,7 +288,7 @@ export class ArchesMission extends Mission {
     // sideways, with little room above the track), under the top of the arch,
     // inside it, pointing up at it
     const stage = this.ctx.stage;
-    const box = this.bar?.getBoundingClientRect();
+    const box = this.bar && layoutRect(this.bar);
     const boxBottom = box && box.height ? stage.toStage(0, box.bottom).y : -Infinity;
     const above = spring - r - 4;
     const below = above - touchNoteHeight(stage) < boxBottom + 8;

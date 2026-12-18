@@ -31,3 +31,23 @@ export function el(tag, attrs = {}, children = []) {
   }
   return node;
 }
+
+/**
+ * Where an element sits on screen, without the scale of its animations
+ * (a counter's bump, a button's pulse): getBoundingClientRect includes
+ * them, so what is placed after it would shake with every pulse. The box
+ * keeps its centre and takes its layout size (offsetWidth/offsetHeight).
+ * @param {Element} node
+ * @returns {{left: number, top: number, right: number, bottom: number, width: number, height: number}}
+ */
+export function layoutRect(node) {
+  const r = node.getBoundingClientRect();
+  if (!(node instanceof HTMLElement)) return r;
+  const w = node.offsetWidth;
+  const h = node.offsetHeight;
+  // (an element with no layout box, e.g. hidden: as it is)
+  if (!w && !h) return r;
+  const cx = (r.left + r.right) / 2;
+  const cy = (r.top + r.bottom) / 2;
+  return { left: cx - w / 2, top: cy - h / 2, right: cx + w / 2, bottom: cy + h / 2, width: w, height: h };
+}

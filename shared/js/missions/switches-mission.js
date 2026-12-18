@@ -22,7 +22,7 @@
 import { approach, clamp, lerp } from '../core/math.js';
 import { Particles, SPARKS } from '../gfx/particles.js';
 import { fillCircle, fillRoundRect, fillStar, glow } from '../gfx/shapes.js';
-import { el } from '../ui/dom.js';
+import { el, layoutRect } from '../ui/dom.js';
 import { zoomed } from '../gfx/ui-style.js';
 import { starsForMistakes } from './mission.js';
 import { SceneMission } from './scene-mission.js';
@@ -181,7 +181,7 @@ export class SwitchesMission extends SceneMission {
     const top = Math.max(stage.viewTop + 200, stage.toStage(0, hud.controlsBottom + 16).y,
       cardBottom ? stage.toStage(0, cardBottom + 24).y : -Infinity);
     const panel = this.ctx.panel.firstElementChild;
-    const panelTop = panel ? panel.getBoundingClientRect().top : window.innerHeight;
+    const panelTop = panel ? layoutRect(panel).top : window.innerHeight;
     const bottom = Math.min(stage.viewBottom - 20, stage.toStage(0, panelTop - 12).y);
     return { left: stage.viewLeft + 60, top, right: stage.viewRight - 60, bottom: Math.max(top + 200, bottom) };
   }

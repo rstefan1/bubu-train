@@ -22,7 +22,7 @@ import { Particles, SPARKS } from '../gfx/particles.js';
 import { drawTouchNote } from '../gfx/hints.js';
 import { fillCircle, fillRoundRect } from '../gfx/shapes.js';
 import { drawBubu } from '../train/bubu.js';
-import { el } from '../ui/dom.js';
+import { el, layoutRect } from '../ui/dom.js';
 import { fillTextIcons } from '../ui/icons.js';
 import { SceneMission } from './scene-mission.js';
 import { starsForMistakes } from './mission.js';
@@ -103,7 +103,7 @@ export class StationClockMission extends SceneMission {
     const { stage, hud } = this.ctx;
     const card = hud.cardBottom;
     const top = Math.max(stage.viewTop + 90, stage.toStage(0, hud.controlsBottom + 12).y, card ? stage.toStage(0, card + 12).y : -Infinity);
-    const panel = this.okButton?.getBoundingClientRect() ?? { height: 0, top: 0 };
+    const panel = (this.okButton && layoutRect(this.okButton)) ?? { height: 0, top: 0 };
     // above the "Gata!" button (never squeezed to nothing, e.g. while a briefing is read)
     const bottom = Math.max(top + 260, Math.min(stage.viewBottom - 20, panel.height ? stage.toStage(0, panel.top).y - 16 : Infinity));
     const left = stage.viewLeft + 20;

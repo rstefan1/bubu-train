@@ -25,7 +25,7 @@ import { drawTouchNote } from '../gfx/hints.js';
 import { fillCircle, roundRectPath } from '../gfx/shapes.js';
 import { drawBubu } from '../train/bubu.js';
 import { TRACK_Y } from '../world/track.js';
-import { el } from '../ui/dom.js';
+import { el, layoutRect } from '../ui/dom.js';
 import { leave, showPanel } from '../ui/panel.js';
 import { Mission, starsForMistakes } from './mission.js';
 
@@ -256,7 +256,7 @@ export class DriverCheckMission extends Mission {
     const stage = this.ctx.stage;
     const top = stage.toStage(0, this.ctx.hud.hudBottom).y;
     let left = stage.viewLeft;
-    const r = this.chip?.getBoundingClientRect();
+    const r = this.chip && layoutRect(this.chip);
     // the checklist takes a column on the left when it reaches above the middle of the free height
     if (r && r.width && stage.toStage(0, r.top).y < (top + stage.viewBottom) / 2) left = Math.max(left, stage.toStage(r.right, 0).x);
     return { left, right: stage.viewRight, top, bottom: stage.viewBottom };
