@@ -78,18 +78,4 @@ export const ROUTES = [
     season: 'winter',
     picture: 'mocanita',
   },
-  {
-    number: 4,
-    path: 'route-04/',
-    title: 'Trenul de Paște',
-    from: 'Oravița',
-    to: 'Anina',
-    when: '1–2 mai',
-    blurb: 'De Paște, Bubu merge pe cea mai veche cale ferată de munte din țară, prin 14 tuneluri și peste 10 viaducte.',
-    chapters: 1,
-    stations: 7,
-    saveKey: 'train/route-04',
-    season: 'spring',
-    picture: 'easter',
-  },
 ];
