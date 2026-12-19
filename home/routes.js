@@ -78,4 +78,18 @@ export const ROUTES = [
     season: 'winter',
     picture: 'mocanita',
   },
+  {
+    number: 6,
+    path: 'route-06/',
+    title: 'Trenul recoltei',
+    from: 'Sibiu',
+    to: 'Călimănești',
+    when: '3 octombrie',
+    blurb: 'Bubu e mecanic pe trenul recoltei și duce fructele de pe Valea Oltului la târgul de toamnă.',
+    chapters: 1,
+    stations: 7,
+    saveKey: 'train/route-06',
+    season: 'autumn',
+    picture: 'harvest',
+  },
 ];
