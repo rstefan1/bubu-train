@@ -18,6 +18,7 @@ shared/          code and assets shared by every journey of the game
 route-01/        the first journey (winter: Timișoara → Putna)
 route-02/        the second journey (winter, by day: Putna → Vișeu de Jos, freight train)
 route-03/        the third journey (New Year's Eve: Vișeu de Sus → Paltin, on the forest railway)
+route-04/        the spring journey (Easter: Oravița → Anina, 14 tunnels and 10 viaducts)
 depot/           Bubu's depot: the children pick a locomotive and decorate it
 ```
 
