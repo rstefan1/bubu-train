@@ -20,7 +20,6 @@ route-02/        the second journey (winter, by day: Putna → Vișeu de Jos, fr
 route-03/        the third journey (New Year's Eve: Vișeu de Sus → Paltin, on the forest railway)
 route-04/        the spring journey (Easter: Oravița → Anina, 14 tunnels and 10 viaducts)
 route-05/        the summer journey (to the seaside: București → Mangalia, over the Danube)
-route-06/        the autumn journey (the harvest train: Sibiu → Călimănești, down the Olt valley)
 depot/           Bubu's depot: the children pick a locomotive and decorate it
 ```
 
