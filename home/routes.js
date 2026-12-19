@@ -78,4 +78,18 @@ export const ROUTES = [
     season: 'winter',
     picture: 'mocanita',
   },
+  {
+    number: 5,
+    path: 'route-05/',
+    title: 'Trenul spre mare',
+    from: 'București',
+    to: 'Mangalia',
+    when: '21 iunie',
+    blurb: 'În prima zi de vacanță, Bubu merge cu trenul la mare, prin Bărăgan și peste Dunăre.',
+    chapters: 1,
+    stations: 9,
+    saveKey: 'train/route-05',
+    season: 'summer',
+    picture: 'seaside',
+  },
 ];
