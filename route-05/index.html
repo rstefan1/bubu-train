@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bubu în tren – Trenul spre mare</title>
+  <meta name="description" content="Joc de vară: Bubu, o buburuză de pluș, merge cu trenul la mare, din București până la Mangalia, peste Dunăre. Merge pe calculator, tabletă și telefon.">
+  <meta name="theme-color" content="#13295a">
+  <link rel="icon" href="../shared/assets/favicon.ico" sizes="48x48">
+  <link rel="icon" href="../shared/assets/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="preload" href="../shared/assets/bubu.webp" as="image" type="image/webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/css/tokens.css">
+  <link rel="stylesheet" href="../shared/css/game.css">
+</head>
+<body>
+  <!-- The world is drawn on this canvas (shared/js/world/world-view.js). -->
+  <canvas id="game" aria-label="Trenul lui Bubu merge spre mare, prin Bărăgan și peste Dunăre"></canvas>
+
+  <!-- ===== Heads-up display ===== -->
+  <header class="hud" aria-label="Informații despre călătorie">
+    <button class="hud-btn back-btn" id="btnExit" type="button" title="Înapoi" aria-label="Înapoi: ieși din călătorie">←</button>
+    <div class="hud-card clock-card" aria-live="off">
+      <span class="clock-time" id="hudTime">07:00</span>
+      <span class="clock-date" id="hudDate">21 iunie</span>
+    </div>
+    <!-- the mission's help and progress: below the HUD on large screens,
+         inside it on phones (shared/css/game.css) -->
+    <button class="hud-btn help-btn" id="btnHelp" type="button" title="Ce am de făcut?" aria-label="Ce am de făcut?" hidden>?</button>
+    <div class="mission-counter" id="missionCounter" aria-live="polite" hidden></div>
+    <div class="hud-card route-card">
+      <div class="route-line">
+        <ol class="route-track" id="hudTrack" aria-hidden="true">
+          <!-- Bubu herself travels along the line -->
+          <li class="route-marker" id="hudMarker">
+            <img class="route-marker__bubu" src="../shared/assets/bubu.webp" alt="" width="34" height="34">
+          </li>
+        </ol>
+      </div>
+      <p class="route-next" id="hudNext">Suntem în gara <b>București</b></p>
+    </div>
+    <div class="hud-card stars-card" title="Stelele câștigate în misiuni">
+      <span class="stars-icon" aria-hidden="true">★</span>
+      <span class="stars-count" id="hudStars" aria-label="Stele">0</span>
+    </div>
+    <button class="hud-btn" id="btnSound" type="button" title="Oprește sunetul" aria-label="Oprește sunetul">🔊</button>
+    <button class="hud-btn" id="btnFullscreen" type="button" title="Ecran complet" aria-label="Ecran complet">⛶</button>
+  </header>
+
+  <!-- ===== Missions: announcement, progress, result, panels ===== -->
+  <div class="mission-card" id="missionCard" role="status" hidden>
+    <p class="mission-kicker" id="missionKicker">Misiune</p>
+    <h2 class="mission-title" id="missionTitle"></h2>
+    <p class="mission-text" id="missionText"></p>
+  </div>
+  <div class="briefing" id="briefing" role="dialog" aria-modal="true" aria-labelledby="briefingTitle" hidden>
+    <div class="briefing__card">
+      <img class="briefing__bubu" src="../shared/assets/bubu.webp" alt="" width="96" height="96">
+      <p class="mission-kicker" id="briefingKicker">Misiune</p>
+      <h2 class="mission-title" id="briefingTitle"></h2>
+      <p class="briefing__text" id="briefingText"></p>
+      <button class="big-btn" id="btnBriefingOk" type="button">Am înțeles! ▶</button>
+      <p class="briefing__note">Jocul așteaptă până apeși butonul.</p>
+    </div>
+  </div>
+  <!-- leaving the journey (the ← button of the HUD): back to the chapters or to the list of journeys -->
+  <div class="briefing exit-dialog" id="exitDialog" role="dialog" aria-modal="true" aria-labelledby="exitTitle" hidden>
+    <div class="briefing__card">
+      <img class="briefing__bubu" src="../shared/assets/bubu.webp" alt="" width="96" height="96">
+      <h2 class="mission-title" id="exitTitle">Ieși din călătorie?</h2>
+      <p class="briefing__text">Ce ai făcut până la ultima gară rămâne salvat. Poți continua altă dată.</p>
+      <div class="exit-dialog__buttons">
+        <button class="big-btn exit-dialog__leave exit-dialog__chapters" id="btnExitChapters" type="button">📖 La capitolele călătoriei</button>
+        <a class="big-btn exit-dialog__leave" href="../">🏠 La toate călătoriile</a>
+        <button class="link-btn" id="btnExitStay" type="button">Nu, rămân în tren</button>
+      </div>
+    </div>
+  </div>
+  <!-- the end of a mission: the game waits on it until "Mai departe" (shared/js/ui/mission-hud.js) -->
+  <div class="briefing mission-result" id="missionResult" role="dialog" aria-modal="true" aria-labelledby="missionResultText" hidden>
+    <div class="briefing__card">
+      <p class="mission-result__title" id="missionResultTitle" hidden></p>
+      <div class="mission-result__stars" id="missionResultStars" aria-hidden="true"></div>
+      <p class="mission-result__text" id="missionResultText"></p>
+      <p class="fact mission-result__fact" id="missionResultFact" hidden><b>Știai că?</b> <span id="missionResultFactText"></span></p>
+      <button class="big-btn" id="btnResultNext" type="button">Mai departe ▶</button>
+    </div>
+  </div>
+  <section class="mission-panel" id="missionPanel" aria-label="Misiune" hidden></section>
+
+  <!-- ===== Station sign, shown when the train stops ===== -->
+  <div class="station-banner" id="stationBanner" role="status" hidden>
+    <span class="station-banner__label">Gara</span>
+    <span class="station-banner__name" id="stationBannerName"></span>
+  </div>
+
+  <!-- ===== Intro: Bubu introduces herself ===== -->
+  <section class="overlay intro" id="intro" aria-labelledby="introTitle" hidden>
+    <div class="overlay-card intro-card">
+      <h1 class="intro-title" id="introTitle">Bubu în tren</h1>
+      <p class="intro-subtitle">Trenul spre mare</p>
+      <div class="intro-body">
+        <img class="intro-bubu" src="../shared/assets/bubu.webp" alt="Bubu, o buburuză de pluș" width="200" height="200">
+        <div class="speech">
+          <p class="speech-hello">Eu sunt Bubu!</p>
+          <p>A început vacanța de vară! Plec din București cu trenul, până la mare.</p>
+          <p>Trecem prin Bărăgan și peste Dunăre, apoi pe lângă plajele de la Eforie și Costinești, până la Mangalia.</p>
+          <p class="speech-ask">Vii cu mine la mare?</p>
+        </div>
+      </div>
+      <div class="menu-actions">
+        <button class="big-btn" id="btnStart" type="button">🚂 Urc în tren!</button>
+        <a class="link-btn" href="../">🏠 Toate călătoriile</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Main menu: the chapters ===== -->
+  <section class="overlay menu" id="menu" aria-labelledby="menuTitle" hidden>
+    <div class="overlay-card menu-card">
+      <div class="menu-head">
+        <img class="menu-bubu" src="../shared/assets/bubu.webp" alt="" width="96" height="96">
+        <div>
+          <h1 class="intro-title" id="menuTitle">Bubu în tren</h1>
+          <p class="intro-subtitle">Trenul spre mare</p>
+        </div>
+      </div>
+      <ol class="chapter-list" id="chapterList"></ol>
+      <div class="menu-actions">
+        <button class="big-btn" id="btnContinue" type="button">🚂 Începe călătoria</button>
+        <button class="link-btn" id="btnReset" type="button" hidden>🔄 Încep de la capăt</button>
+        <a class="link-btn" href="../">🏠 Toate călătoriile</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== End of a chapter ===== -->
+  <section class="overlay chapter-end" id="chapterEnd" aria-labelledby="chapterEndTitle" hidden>
+    <div class="overlay-card">
+      <p class="mission-kicker" id="chapterEndKicker">Capitolul 1 – terminat!</p>
+      <h2 class="intro-title" id="chapterEndTitle"></h2>
+      <p class="chapter-end-stars" id="chapterEndStars"></p>
+      <p class="chapter-end-next" id="chapterEndNext"></p>
+      <div class="menu-actions chapter-end-buttons">
+        <button class="big-btn" id="btnNextChapter" type="button">Mergi mai departe 🚂</button>
+        <button class="link-btn" id="btnPause" type="button">☕ Fac o pauză</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== End of the journey ===== -->
+  <section class="overlay finale" id="finale" aria-labelledby="finaleTitle" hidden>
+    <div class="overlay-card">
+      <img class="intro-bubu" src="../shared/assets/bubu.webp" alt="" width="160" height="160">
+      <h2 class="intro-title" id="finaleTitle">Vacanță plăcută!</h2>
+      <p class="intro-subtitle">La mare, la Mangalia ☀️</p>
+      <p class="intro-text">Bubu a ajuns la mare, la Mangalia. Îți mulțumește că ai călătorit alături de ea!</p>
+      <p class="finale-stars" id="finaleStars" hidden></p>
+      <div class="menu-actions">
+        <button class="big-btn" id="btnAgain" type="button">📋 Înapoi la meniu</button>
+      </div>
+    </div>
+  </section>
+
+  <noscript><p class="noscript">Pentru acest joc trebuie activat JavaScript în browser.</p></noscript>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
