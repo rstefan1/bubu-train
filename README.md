@@ -5,9 +5,9 @@ train across Romania and completes missions at the stations and along the
 way. Each journey is a route of its own, with its own stations, landscapes
 and missions.
 
-The game runs entirely in the browser (laptop, tablet and phone) and is
-published with GitHub Pages. It uses plain HTML, CSS and JavaScript modules,
-with no libraries and no build step.
+The game runs entirely in the browser (laptop, tablet and phone). It
+uses plain HTML, CSS and JavaScript modules, with no libraries and no build
+step.
 
 ## Structure
 
@@ -76,7 +76,7 @@ do not save anything):
 They can be combined: `?from=ilva-mica&speed=3` shows the viaducts quickly.
 Station ids are listed in the `js/route-data.js` file of every journey (`route-01/` … `route-06/`).
 
-The game is published inside [lumea-lui-bubu](../lumea-lui-bubu), in its
+The game is part of [lumea-lui-bubu](../lumea-lui-bubu), in its
 folder `train/`: the “← Lumea lui Bubu” button of the home page
 goes back to the village (`../`).
 
