@@ -127,7 +127,7 @@ with Bubu, where it is included as a git submodule in `train/`. All its paths ar
 
 ## License
 
-- **Code**, including the drawings made in code: [MIT](LICENSE).
+- **Code**, including the drawings and sound effects it makes: [MIT](LICENSE).
 - **Pictures, musical arrangements and texts:** [CC BY-NC-ND 4.0](LICENSE-CONTENT.txt). They may be shared with
   attribution, but not sold or published in a modified form.
 - **Not covered:** the likeness of Bubu, which is based on a commercially sold plush toy; the recordings, which are

@@ -9,7 +9,7 @@ whose full text is below:
 - the musical arrangements in shared/js/audio/songs.js
 - the texts of the game, in the HTML and JavaScript files
 
-The landscapes, trains and other drawings made by the game are code, under the MIT License in LICENSE.
+The landscapes, trains, other drawings and sound effects made by the code are under the MIT License in LICENSE.
 
 Not covered by this license, nor by the MIT License in LICENSE:
 
