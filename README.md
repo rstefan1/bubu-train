@@ -1,102 +1,135 @@
 # Bubu în tren
 
-A browser game for children: Bubu, a plush ladybug, travels by
-train across Romania and completes missions at the stations and along the
-way. Each journey is a route of its own, with its own stations, landscapes
-and missions.
+**A browser game for children: a train journey across Romania, with a mission at every station and along the way.**
 
-The game runs entirely in the browser (laptop, tablet and phone). It
-uses plain HTML, CSS and JavaScript modules, with no libraries and no build
-step.
+Bubu, a plush ladybug, takes the night train to Putna on Christmas Eve, drives a freight train over the mountains and
+works on a forest steam railway on New Year's Eve. The children help her, and learn something true about the places
+and the railway as they go. The game is in Romanian.
 
-## Structure
+![The home page: a steam train in the snow and a ticket for every journey](docs/home.jpg)
 
-```
-index.html       home page: the list of journeys
-home/            the home page's script and style, and the list of journeys (routes.js)
-shared/          code and assets shared by every journey of the game
-route-01/        the first journey (winter: Timișoara → Putna)
-route-02/        the second journey (winter, by day: Putna → Vișeu de Jos, freight train)
-route-03/        the third journey (New Year's Eve: Vișeu de Sus → Paltin, on the forest railway)
-depot/           Bubu's depot: the children pick a locomotive and decorate it
-```
+| | |
+|---|---|
+| ![The night train crosses a viaduct under the full moon, with a deer in the valley](docs/viaduct.jpg) | ![A crane loads crates of different weights on the freight train](docs/crane.jpg) |
+| ![Bubu brakes the freight train on its way down over a viaduct](docs/descent.jpg) | ![Bubu keeps up the steam of the forest locomotive](docs/steam.jpg) |
 
-Every new journey gets a folder of its own (`route-02/`, `route-03/`, …),
-reuses `shared/`, and is added to `home/routes.js` with its season (winter,
-spring, summer or autumn) and the drawing on its ticket.
+## Highlights
 
-In the depot (its ticket is under the journeys) the children decorate the
-locomotives: colours, a pattern, a bow, a little flag, stickers and a name
-plate (nothing tied to a season, as the locomotives pull journeys of every
-season). The
-decorations are kept in the browser and every journey pulled by that
-locomotive shows them; the colour chosen at the start of a journey lasts
-only while the child stays on it.
+- **Three journeys, 58 missions.** Loading a crane, tapping wheels, painting Voroneț, photographing animals from viaducts and more.
+- **Real places.** The stations are real, and missions end with a fact about the region or the railway.
+- **Made for children.** Short instructions, one to three stars for every mission, and no way to lose.
+- **A depot to play in.** Children decorate their locomotives, then see them pull the trains.
+- **Works on laptops, tablets and phones**, in both orientations. It lowers its resolution by itself on slow devices.
+- **Drawn and played in code.** The landscapes, trains, carols and most sound effects are made with Canvas and Web Audio.
+- **No dependencies and no build step.** Plain HTML, CSS and JavaScript modules.
+- **Private.** No accounts and no tracking; progress stays in the browser. The only outside request is for the fonts, from Google Fonts.
 
-## Playing
+## The journeys
 
-A journey is divided into chapters, which unlock one after another. Progress is
-saved in the browser after every station (no accounts, nothing leaves the
-device), so it can be continued another day with “Continuă călătoria”.
-Finished chapters can be replayed for more stars.
+| | Journey | Route | When | Train | Chapters | Stations | Missions |
+|--:|---|---|---|---|--:|--:|--:|
+| 1 | Drumul de Crăciun | Timișoara → Putna | 24–25 December | electric night train | 4 | 14 | 27 |
+| 2 | Trenul de marfă | Putna → Vișeu de Jos | 28 December | diesel freight train | 2 | 9 | 17 |
+| 3 | Mocănița de Revelion | Vișeu de Sus → Paltin | 31 December | narrow-gauge steam train | 1 | 7 | 14 |
 
-The teacher can open every chapter with `?profesor`, e.g.
-`route-01/?profesor`.
+Chapters unlock one after another and can be replayed for more stars. Progress is saved at every station, so a journey
+can be continued another day.
 
-## Running locally
+## Getting started
 
-The game uses JavaScript modules, so it must be served over HTTP (opening
-`index.html` directly from disk does not work). The small development server
-in the repository also turns off the browser cache, so a changed file is
-always loaded fresh:
+You need a modern browser and Python 3, which only serves the files.
 
 ```sh
+git clone https://github.com/rstefan1/bubu-train.git
+cd bubu-train
 python3 serve.py
 ```
 
-Then open <http://localhost:8000/route-01/>.
+Open <http://localhost:8000>. Opening `index.html` directly from disk does not work, because browsers load JavaScript
+modules only over HTTP.
 
-To try it on a phone or tablet in the same Wi-Fi network, start it with
-`python3 serve.py 8000 0.0.0.0` and open `http://<computer IP>:8000/route-01/`
-on the device.
+To play on a phone or tablet in the same network, run `python3 serve.py 8000 0.0.0.0` and open
+`http://<your computer's address>:8000` on it.
+
+## For teachers
+
+Add `?profesor` to the address of a journey to open all its chapters at once, for example
+<http://localhost:8000/route-01/?profesor>.
+
+## Project structure
+
+```text
+index.html, home/      the home page and the list of journeys (home/routes.js)
+depot/                 the depot, where the locomotives are decorated
+route-01/ … route-03/  one folder for every journey: its data and its entry point
+shared/js/
+  core/                canvas stage, game loop, input, maths
+  world/               sky, light, weather, landscapes, railway
+  train/               locomotives, coaches and Bubu
+  journey/             the route, the motion of the train, the timetable
+  missions/            the mission types and the director that starts them
+  game/                chapters, stars, saved progress
+  depot/               the locomotives and their decorations
+  gfx/                 drawing helpers, scenes, animals, particles
+  audio/               recordings, synthesised effects, songs
+  ui/                  HUD, panels, icons
+shared/css/, assets/   styles, pictures and recordings (in shared/)
+docs/                  the pictures in this file
+serve.py               development server, with the browser cache turned off
+```
+
+The journeys share the engine in `shared/`; a journey itself is mostly data:
+
+| File in `route-NN/js/` | Describes |
+|---|---|
+| `route-data.js` | stations, timetable, landscapes, viaducts, tunnels, snow |
+| `chapters-data.js` | how the journey is split into chapters |
+| `missions-data.js` | which mission runs where, with its texts and facts |
+| `ambience-data.js` | the sounds of the places |
+| `main.js` | connects the data to the engine and registers the mission types |
+
+### Adding a journey
+
+1. Copy the closest existing `route-NN/` folder and change its data.
+2. In its `main.js`, register the mission types it uses and give it its own `SaveStore` key.
+3. Add it to `home/routes.js` and to the `<noscript>` list in `index.html`.
+
+A new kind of mission is a class in `shared/js/missions/` that extends `Mission` (see
+[`mission.js`](shared/js/missions/mission.js)).
 
 ## Testing helpers
 
-URL parameters that make testing faster (the first four skip the menu and
-do not save anything):
+These parameters go in the address of a journey and can be combined, as in
+`route-01/?from=ilva-mica&speed=3`.
 
-| Parameter        | Effect                                                    |
-|------------------|-----------------------------------------------------------|
-| `?skip`          | skip Bubu's introduction                                  |
-| `?from=<id>`     | start at a station, e.g. `?from=ilva-mica`                |
-| `?speed=<n>`     | run the journey `n` times faster, e.g. `?speed=4`         |
-| `?at=<seconds>`  | skip the intro and the first mission, fast-forward        |
-| `?debug`         | expose the game objects as `window.trenulDebug`           |
+| Parameter | Effect |
+|---|---|
+| `?skip` | starts at the first station, without the menu |
+| `?from=<id>` | starts at a station; the ids are in `route-data.js` |
+| `?at=<seconds>` | skips the station's mission and fast-forwards the journey |
+| `?speed=<n>` | runs the journey `n` times faster |
+| `?debug` | exposes the game objects as `window.trenulDebug` |
 
-They can be combined: `?from=ilva-mica&speed=3` shows the viaducts quickly.
-Station ids are listed in the `js/route-data.js` file of every journey (`route-01/` … `route-06/`).
+With `skip`, `from` or `at`, nothing is saved. On the home page, `?mode=winter`, `spring`, `summer` or `autumn` shows
+another season; otherwise the calendar chooses it.
 
-The game is part of [lumea-lui-bubu](../lumea-lui-bubu), in its
-folder `train/`: the “← Lumea lui Bubu” button of the home page
-goes back to the village (`../`).
+## Part of Lumea lui Bubu
 
-The home page shows a landscape with a train in the colours of the season
-(winter, spring, summer or autumn), chosen from the calendar like the modes
-of lumea-lui-bubu (`home/season.js`, where `MODE` can also keep one season
-on). To see another season, add it to the address of the home page:
-`?mode=winter`, `?mode=spring`, `?mode=summer` or `?mode=autumn`.
+The game is one of the buildings in [Lumea lui Bubu](https://github.com/rstefan1/lumea-lui-bubu), a village of games
+with Bubu, where it is included as a git submodule in `train/`. All its paths are relative, so it runs from any folder.
 
-## Code overview
+## Credits
 
-```
-shared/js/core/      stage (resolution-independent canvas), loop, cache, math
-shared/js/gfx/       colours, drawing primitives, time-of-day tinting
-shared/js/world/     sky, lighting, landscape (biomes), railway, features, snow
-shared/js/train/     train compositions, car painters, Bubu
-shared/js/journey/   route model, motion planning, journey state machine
-shared/js/game/      player state (name, stars, ornaments)
-shared/js/depot/     the depot's locomotives, their decorations (saved) and pictures
-shared/js/missions/  mission base class, director and mission types
-shared/js/ui/        HUD, mission HUD and overlays
-route-01/js/         winter route, winter missions and entry point
-```
+- Created by Robert Ștefan.
+- The recordings come from [Pixabay](https://pixabay.com), under the Pixabay Content License. Their authors are listed in
+  [`shared/assets/sounds/README.md`](shared/assets/sounds/README.md).
+- The fonts are Baloo 2 and Fredoka, under the SIL Open Font License 1.1.
+
+## License
+
+- **Code**, including the drawings made in code: [MIT](LICENSE).
+- **Pictures, musical arrangements and texts:** [CC BY-NC-ND 4.0](LICENSE-CONTENT.txt). They may be shared with
+  attribution, but not sold or published in a modified form.
+- **Not covered:** the likeness of Bubu, which is based on a commercially sold plush toy; the recordings, which are
+  under the [Pixabay Content License](shared/assets/sounds/README.md); and the melodies of the carols, which are
+  traditional or in the public domain.
